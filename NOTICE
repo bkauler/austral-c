@@ -1,0 +1,15 @@
+austral-c
+
+The compiler in src/ is a C port of the Austral bootstrapping compiler,
+https://github.com/austral/austral, commit 0962d2a8, by Fernando Borretti and
+contributors, licensed under Apache 2.0 with LLVM exceptions.
+
+standard/, examples/ and test/suites/ are copied from that repository, as are
+the built-in modules and C runtime embedded in src/. Changes: the String module
+is renamed back to ByteString; one borrow type, a use-after-free and two aborts
+on empty input are fixed in the standard library; two tests are adjusted for stricter checking; the built-in
+Printable instances are corrected; example and library Makefiles use austral-c.
+
+spec/ is the Austral Language Specification, copyright Fernando Borretti, from
+https://github.com/austral/austral.github.io. It is licensed under the GNU Free
+Documentation License, not the Apache License. See spec/README.md.

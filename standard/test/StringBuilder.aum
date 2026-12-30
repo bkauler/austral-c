@@ -1,0 +1,69 @@
+--
+-- Part of the Austral project, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    assertSuccess,
+    assertFailure,
+    suiteHeading,
+    testHeading
+);
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    nth,
+    length,
+    fromLiteral
+);
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    writeByte,
+    writeString,
+    finalize
+);
+
+module body Standard.Test.StringBuilder is
+    function stringBuilderTestSuite(): Unit is
+        suiteHeading("Standard.StringBuilder");
+        basicTest();
+        return nil;
+    end;
+
+    function basicTest(): Unit is
+        testHeading("basic");
+        var sb: StringBuilder := makeStringBuilder();
+        writeByte(&!sb, 'a');
+        writeByte(&!sb, 'b');
+        writeByte(&!sb, 'c');
+        let empty: ByteString := fromLiteral("");
+        writeString(&!sb, &empty);
+        destroyByteString(empty);
+        let str: ByteString := fromLiteral("def");
+        writeString(&!sb, &str);
+        let last: ByteString := finalize(sb);
+        assertLength(&last, 6);
+        assertTrue(nth(&last, 0) = 'a', "[0] = a");
+        assertTrue(nth(&last, 1) = 'b', "[1] = b");
+        assertTrue(nth(&last, 2) = 'c', "[2] = c");
+        assertTrue(nth(&last, 3) = 'd', "[3] = d");
+        assertTrue(nth(&last, 4) = 'e', "[4] = e");
+        assertTrue(nth(&last, 5) = 'f', "[5] = f");
+        destroyByteString(str);
+        destroyByteString(last);
+        return nil;
+    end;
+
+    ---
+    --- Utilities
+    ---
+
+    generic [R: Region]
+    function assertLength(ref: &[ByteString, R], len: Index): Unit is
+        assertTrue(length(ref) = len, "length");
+        return nil;
+    end;
+end module body.

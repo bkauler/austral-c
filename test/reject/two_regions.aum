@@ -1,0 +1,10 @@
+module body Test is
+
+    generic [A: Region, B: Region]
+    function f(a: &[Int32, A], b: &[Int32, B]): &[Int32, A] is
+        return b;
+    end;
+    function main(): ExitCode is
+        return ExitSuccess();
+    end;
+end module body.

@@ -1,0 +1,15 @@
+module body Test is
+
+    generic [R: Region]
+    function f(r: &[Int32, R]): Unit is
+        var out: &[Int32, R] := r;
+        let x: Int32 := 1;
+        borrow xr: &[Int32, X] := &x do
+            out := xr;
+        end borrow;
+        return nil;
+    end;
+    function main(): ExitCode is
+        return ExitSuccess();
+    end;
+end module body.

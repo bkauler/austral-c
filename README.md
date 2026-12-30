@@ -1,0 +1,77 @@
+# austral-c
+
+A compiler for the [Austral](https://austral-lang.org/) programming language,
+written in C. It generates C and runs your C compiler on it. OCaml is not used.
+
+austral-c is an independent project derived from the original OCaml compiler.
+It is not part of, or endorsed by, the Austral project. See `NOTICE`.
+
+## Acknowledgement
+Austral was designed and written by Fernando Borretti, with contributors to the
+Austral project: https://austral-lang.org/ and
+https://github.com/austral/austral. austral-c is built on their work.
+
+## Build and use
+Needs make and a C compiler (GCC or Clang).
+
+    make
+    ./austral-c compile [A.aui,]A.aum ... --entrypoint=Module:name --output=prog
+    ./austral-c compile ... --target-type=c --output=prog.c    # C only
+    ./austral-c check [--list] [A.aui,]A.aum ...               # check only
+    ./austral-c parse [--dump] file.aui file.aum ...
+
+List dependencies first. Austral.Pervasive and Austral.Memory are built in.
+`compile` writes prog.c next to prog and runs $CC (default cc).
+
+## Static programs and other C libraries
+`compile` uses the command in $CC, so no extra option is needed:
+
+    CC="gcc -static -s"       ./austral-c compile ...   # glibc
+    CC="musl-gcc -static -s"  ./austral-c compile ...   # Debian: musl-tools
+    CC="diet -Os gcc -s"      ./austral-c compile ...   # Debian: dietlibc-dev
+
+The compiler itself can be built the same way, for example
+`make CC="musl-gcc -static"`. A C compiler is still needed to use it.
+
+musl is MIT licensed. dietlibc is GPLv2: if you distribute a program linked
+with it, you must meet the GPL's terms.
+
+## Layout
+    src/       the compiler
+    standard/  standard library and its tests
+    examples/  example programs (`make examples`)
+    test/      test programs (`make test`)
+    docs/      problems found in the original compiler and library
+    spec/      the Austral language specification, by Fernando Borretti
+
+## Differences from the original
+- `ByteString` keeps its name (the original renamed it to `String`), leaving
+  room for a separate UTF-8 string type.
+- Only a `pragma Unsafe_Module;` module may use `@embed` or `Foreign_Import`.
+- The type written in a `borrow` statement must match.
+- Regions and type variables must match exactly.
+- Instance methods must match the typeclass, and all must be present.
+- A variable cannot be assigned to while it is borrowed, or used in its own
+  initialiser.
+- Every function, including a foreign export, must end in a return.
+- In the standard library, a use-after-free in `Buffer` is fixed, and writing
+  an empty string or filling an empty buffer no longer aborts.
+
+The older borrow syntax is accepted as well as the current one:
+
+    borrow x as r in R do ... end;     -- read
+    borrow! x as r in R do ... end;    -- write
+    borrow~ r as s in R do ... end;    -- reborrow
+
+## Limits
+- The safety checks have not been proved or audited. Do not treat a successful
+  compile as proof that a program is memory-safe.
+- Error messages are brief.
+- A generic call whose type can only come from context, such as a cast on its
+  result, is accepted where the original may reject it. So is an integer literal
+  assigned to a non-Int32 variable.
+- Only code reachable from the entry point and foreign exports is generated.
+- The compiler does not free memory; it runs once and exits.
+
+## Licence
+Apache 2.0 with LLVM exceptions. See `LICENSE`.

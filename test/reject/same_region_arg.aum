@@ -1,0 +1,14 @@
+module body Test is
+
+    generic [R: Region]
+    function g(a: &[Int32, R], b: &[Int32, R]): Unit is
+        return nil;
+    end;
+    generic [A: Region, B: Region]
+    function f(a: &[Int32, A], b: &[Int32, B]): Unit is
+        return g(a, b);
+    end;
+    function main(): ExitCode is
+        return ExitSuccess();
+    end;
+end module body.

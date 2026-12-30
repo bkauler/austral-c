@@ -1,0 +1,95 @@
+#!/bin/sh
+# Run all tests. Usage: sh test/run.sh (from anywhere)
+root=$(cd "$(dirname "$0")/.." && pwd)
+bin=$root/austral-c
+tmp=$(mktemp -d)
+status=0
+
+report() { echo "$1: $2 passed, $3 failed"; [ "$3" -eq 0 ] || status=1; }
+
+# Programs that must be rejected: each is unsafe or ill-typed.
+pass=0 fail=0
+for f in "$root"/test/reject/*.aum; do
+    "$bin" check "$f" >/dev/null 2>&1
+    if [ $? -eq 1 ]; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "not rejected: $f"; fi
+done
+report reject $pass $fail
+
+# Programs that must compile, run and print what NAME.out says.
+pass=0 fail=0
+for f in "$root"/test/accept/*.aum; do
+    n=$(basename "$f" .aum)
+    if "$bin" compile "$f" --entrypoint=Test:main --output="$tmp/$n" &&
+            "$tmp/$n" >"$tmp/$n.out" && cmp -s "$tmp/$n.out" "${f%.aum}.out"; then
+        pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "failed: $f"; fi
+done
+report accept $pass $fail
+
+# Suites: a test with austral-stderr.txt must not get as far as a binary if it
+# is a declaration error; the rest must pass `check`.
+pass=0 fail=0
+for d in "$root"/test/suites/*/*/; do
+    specs=
+    for m in "$d"*.aum; do
+        b=${m%.aum}
+        [ "$(basename "$b")" = Test ] && continue
+        if [ -f "$b.aui" ]; then specs="$specs $b.aui,$m"; else specs="$specs $m"; fi
+    done
+    if [ -f "${d}Test.aui" ]; then specs="$specs ${d}Test.aui,${d}Test.aum"
+    else specs="$specs ${d}Test.aum"; fi
+    if "$bin" check $specs >/dev/null 2>&1; then accepted=1; else accepted=0; fi
+    if [ -f "${d}austral-stderr.txt" ]; then
+        # only declaration errors are certain to be found by `check`
+        if [ $accepted -eq 0 ] || ! grep -q 'Declaration Error' "${d}austral-stderr.txt"
+        then pass=$((pass + 1))
+        else fail=$((fail + 1)); echo "not rejected: $d"; fi
+    elif [ $accepted -eq 1 ]; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "rejected: $d"; fi
+done
+report check $pass $fail
+
+# Suites that should run: compare output with what is expected.
+pass=0 fail=0
+for dir in "$root"/test/suites/*/*/; do
+    dir=${dir%/}
+    [ -f "$dir/austral-stderr.txt" ] && continue
+    id=$(basename "$(dirname "$dir")")_$(basename "$dir")
+    if [ -f "$dir/cli.txt" ]; then
+        files=$(sed -e 's/.*--target-type=c//' -e 's/--entrypoint.*//' -e "s|\$DIR|$dir|g" "$dir/cli.txt")
+    elif [ -f "$dir/Test.aui" ]; then files="$dir/Test.aui,$dir/Test.aum"
+    else files="$dir/Test.aum"; fi
+    ok=0
+    if "$bin" compile $files --entrypoint=Test:main --target-type=c --output="$tmp/$id.c" 2>/dev/null &&
+            ${CC:-cc} -w -o "$tmp/$id.bin" "$tmp/$id.c"; then
+        # one test prints its own name, as given by the original test runner
+        run=/tmp/austral_e2e_$id.bin
+        cp "$tmp/$id.bin" "$run"
+        timeout 20 "$run" >"$tmp/$id.out" 2>"$tmp/$id.err"
+        code=$?
+        rm -f "$run"
+        if [ -f "$dir/program-stderr.txt" ]; then
+            [ $code -ne 0 ] && [ "$(cat "$tmp/$id.err")" = "$(cat "$dir/program-stderr.txt")" ] && ok=1
+        elif [ $code -eq 0 ]; then
+            if [ -f "$dir/program-stdout.txt" ]; then
+                [ "$(cat "$tmp/$id.out")" = "$(cat "$dir/program-stdout.txt")" ] && ok=1
+            else ok=1; fi
+        fi
+    fi
+    if [ $ok -eq 1 ]; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "failed: $dir"; fi
+done
+report run $pass $fail
+
+# The standard library and its own tests.
+pass=0 fail=0
+if (cd "$root/standard" && "$bin" compile \
+        $(sed -n '/^MODULES/,/Main.aum/p' Makefile | grep -o '[^[:space:]]*\.aui,[^[:space:]]*\.aum') \
+        --entrypoint=Standard.Test:Main --output="$tmp/std") &&
+        (cd "$tmp" && ./std >std.log 2>&1); then pass=1
+else fail=1; tail -5 "$tmp/std.log" 2>/dev/null; fi
+report standard $pass $fail
+
+rm -rf "$tmp"
+exit $status

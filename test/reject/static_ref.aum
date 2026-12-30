@@ -1,0 +1,10 @@
+module body Test is
+
+    generic [R: Region]
+    function f(a: Span[Nat8, R]): Span[Nat8, Static] is
+        return a;
+    end;
+    function main(): ExitCode is
+        return ExitSuccess();
+    end;
+end module body.

@@ -1,0 +1,11 @@
+module body Miss is
+    typeclass C(T: Free) is
+        method make(x: T): T;
+    end;
+    instance C(Int32) is
+    end;
+    function main(): ExitCode is
+        printLn(make(1));
+        return ExitSuccess();
+    end;
+end module body.

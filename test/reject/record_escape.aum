@@ -1,0 +1,14 @@
+module body Test is
+
+    record B[R: Region]: Free is r: &[Int32, R]; end;
+    generic [R: Region]
+    function f(r: &[Int32, R]): B[R] is
+        let x: Int32 := 1;
+        borrow xr: &[Int32, X] := &x do
+            return B(r => xr);
+        end borrow;
+    end;
+    function main(): ExitCode is
+        return ExitSuccess();
+    end;
+end module body.

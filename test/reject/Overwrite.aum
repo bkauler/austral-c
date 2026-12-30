@@ -1,0 +1,26 @@
+module body Overwrite is
+    union Slot[R: Region]: Free is
+        case Number is
+            n: Int64;
+        case Pointer is
+            p: &[Int64, R];
+    end;
+
+    function main(): ExitCode is
+        let target: Int64 := 1;
+        borrow t: &[Int64, T] := &target do
+            var slot: Slot[T] := Pointer(p => t);
+            borrow view: &[Slot[T], V] := &slot do
+                case view of
+                    when Pointer(p: &[&[Int64, T], V]) do
+                        let other: Slot[T] := Number(n => 4919 : Int64);
+                        slot := other;
+                        printLn(!(!p));
+                    when Number(n: &[Int64, V]) do
+                        skip;
+                end case;
+            end borrow;
+        end borrow;
+        return ExitSuccess();
+    end;
+end module body.
