@@ -33,6 +33,10 @@ List dependencies first. Austral.Pervasive and Austral.Memory are built in.
 The compiler itself can be built the same way, for example
 `make CC="musl-gcc -static"`. A C compiler is still needed to use it.
 
+Built with dietlibc for x86_64, the statically-linked compiler executable
+austral-c is only 194KB (after stripping).
+Compiled like this: `make CC="diet -Os gcc"`
+
 musl is MIT licensed. dietlibc is GPLv2: if you distribute a program linked
 with it, you must meet the GPL's terms.
 
