@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Running Linux utilities from Austral</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Running Linux utilities from Austral</h1>
+<p>This is for you if you think in shell scripts: when there is a job to do, you
+reach for <code>sed</code>, <code>awk</code>, <code>grep</code> or <code>ls</code>. It follows
+<a href="TUTORIAL.html">Hello World</a>, <a href="TUTORIAL-greet.html">Greet</a> and
+<a href="TUTORIAL-args.html">the command line</a>.</p>
+<p><strong>The short answer:</strong> yes, an Austral program can run any utility, by calling
+functions in the C library. Austral does not do this for you, and doing it
+steps outside most of the protection Austral gives.</p>
+<h2>Before you start</h2>
+<p>You need <code>austral-c</code> at commit <code>850c9dd</code> or later. Earlier versions pass text to
+C functions wrongly. If yours is older, run <code>git pull</code> and <code>make</code>.</p>
+<h2>1. The quickest way</h2>
+<p>C has a function called <code>system</code>, which hands a line of text to <code>/bin/sh</code>.
+Austral lets you declare a C function and call it. Save this as
+<code>hello-shell.aum</code>:</p>
+<div class="code"><pre><span></span><span class="k">pragma</span> <span class="n">Unsafe_Module</span><span class="p">;</span>
+
+<span class="k">module</span> <span class="k">body</span> <span class="n">HelloShell</span> <span class="k">is</span>
+    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"system"</span><span class="p">);</span>
+    <span class="k">function</span> <span class="nf">system</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span> <span class="k">is</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="nf">system</span><span class="p">(</span><span class="s">"uname -s"</span><span class="p">);</span>
+        <span class="nf">system</span><span class="p">(</span><span class="s">"printf 'one two\\nthree four\\n' | awk '{print $2}' | sed 's/^/&gt; /'"</span><span class="p">);</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<pre><code>./austral-c compile hello-shell.aum --entrypoint=HelloShell:main --output=hello-shell
+./hello-shell
+</code></pre>
+<p>On Linux you should see:</p>
+<pre><code>Linux
+&gt; two
+&gt; four
+</code></pre>
+<p>The pipe, the quoting and <code>$2</code> all work as usual, because a real shell runs
+them.</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pragma Unsafe_Module;</code></td>
+<td>"This module goes outside Austral's checks." Required</td>
+</tr>
+<tr>
+<td><code>pragma Foreign_Import(External_Name =&gt; "system");</code></td>
+<td>The next function is really the C function <code>system</code></td>
+</tr>
+<tr>
+<td><code>function system(...) is end;</code></td>
+<td>How it looks from Austral. The body is empty</td>
+</tr>
+<tr>
+<td><code>Span[Nat8, Static]</code></td>
+<td>Text fixed for the life of the program, such as a quoted string</td>
+</tr>
+</tbody>
+</table>
+<p>Inside an Austral string, write <code>\n</code> as <code>\\n</code> if you want <code>printf</code>, <code>sed</code> or
+<code>awk</code> to see the backslash, and write a double quote as <code>\"</code>.</p>
+<h2>2. A better way: put the danger in one place</h2>
+<p><code>hello-shell.aum</code> works, but the whole program is now unsafe. The Austral habit
+is to keep the unsafe part in a small module, and give it a safe front door:</p>
+<ul>
+<li>the unsafe code lives in one file that you can check carefully;</li>
+<li>using it requires a <strong>capability</strong>, so a function's heading shows that it can
+  run commands.</li>
+</ul>
+<p>The interface, <code>Shell.aui</code>, is all that other code sees:</p>
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span>
+<span class="p">);</span>
+
+<span class="k">module</span> <span class="n">Shell</span> <span class="k">is</span>
+    <span class="n">type</span> <span class="n">ShellCapability</span><span class="p">:</span> <span class="kt">Linear</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ShellCapability</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span><span class="p">):</span> <span class="kt">Unit</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">run</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">capture</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="n">ByteString</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">setVariable</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Unit</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span><span class="p">.</span>
+</pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Like, in bash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run(&amp;!shell, "command")</code></td>
+<td><code>command</code>, and gives you <code>$?</code></td>
+</tr>
+<tr>
+<td><code>capture(&amp;!shell, "command")</code></td>
+<td><code>$(command)</code>, but keeping the final newline</td>
+</tr>
+<tr>
+<td><code>setVariable(&amp;!shell, "NAME", value)</code></td>
+<td><code>export NAME="$value"</code></td>
+</tr>
+</tbody>
+</table>
+<p>The body, <code>Shell.aum</code>:</p>
+<div class="code"><pre><span></span><span class="k">pragma</span> <span class="n">Unsafe_Module</span><span class="p">;</span>
+
+<span class="k">import</span> <span class="n">Austral</span><span class="p">.</span><span class="n">Memory</span> <span class="p">(</span>
+    <span class="kt">Address</span><span class="p">,</span>
+    <span class="kt">Pointer</span><span class="p">,</span>
+    <span class="n">nullCheck</span>
+<span class="p">);</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span>
+<span class="p">);</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">StringBuilder</span> <span class="p">(</span>
+    <span class="n">StringBuilder</span><span class="p">,</span>
+    <span class="n">makeStringBuilder</span><span class="p">,</span>
+    <span class="n">finalize</span><span class="p">,</span>
+    <span class="n">writeByte</span>
+<span class="p">);</span>
+
+<span class="k">module</span> <span class="k">body</span> <span class="n">Shell</span> <span class="k">is</span>
+    <span class="k">record</span> <span class="n">ShellCapability</span><span class="p">:</span> <span class="kt">Linear</span> <span class="k">is</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"system"</span><span class="p">);</span>
+    <span class="k">function</span> <span class="nf">c_system</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span> <span class="k">is</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"popen"</span><span class="p">);</span>
+    <span class="k">function</span> <span class="nf">c_popen</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">mode</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]</span> <span class="k">is</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"pclose"</span><span class="p">);</span>
+    <span class="k">function</span> <span class="nf">c_pclose</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]):</span> <span class="kt">Int32</span> <span class="k">is</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"fgetc"</span><span class="p">);</span>
+    <span class="k">function</span> <span class="nf">c_fgetc</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]):</span> <span class="kt">Int32</span> <span class="k">is</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"setenv"</span><span class="p">);</span>
+    <span class="k">function</span> <span class="nf">c_setenv</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">overwrite</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span> <span class="k">is</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="c1">-- Write out anything we have printed, so it appears before the</span>
+    <span class="c1">-- command's own output.</span>
+    <span class="k">function</span> <span class="nf">flush</span><span class="p">():</span> <span class="kt">Unit</span> <span class="k">is</span>
+        <span class="c1">-- fflush(0) is C for "flush every output stream".</span>
+        <span class="k">let</span> <span class="n">ignored</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="p">@</span><span class="nf">embed</span><span class="p">(</span><span class="kt">Int32</span><span class="p">,</span> <span class="s">"fflush(0)"</span><span class="p">);</span>
+        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ShellCapability</span> <span class="k">is</span>
+        <span class="k">return</span> <span class="nf">ShellCapability</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span><span class="p">):</span> <span class="kt">Unit</span> <span class="k">is</span>
+        <span class="k">let</span> <span class="p">{}</span> <span class="o">:=</span> <span class="n">shell</span><span class="p">;</span>
+        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">run</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span> <span class="k">is</span>
+        <span class="nf">flush</span><span class="p">();</span>
+        <span class="k">let</span> <span class="n">status</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">c_system</span><span class="p">(</span><span class="n">command</span><span class="p">);</span>
+        <span class="c1">-- On Linux the exit status is in the second byte.</span>
+        <span class="k">let</span> <span class="n">code</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="n">status</span> <span class="o">/</span> <span class="m">256</span><span class="p">;</span>
+        <span class="c1">-- Anything else non-zero means it was killed, or never started.</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">status</span> <span class="o">/=</span> <span class="m">0</span><span class="p">)</span> <span class="k">and</span> <span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="m">0</span><span class="p">)</span> <span class="k">then</span>
+            <span class="k">return</span> <span class="m">255</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+        <span class="k">return</span> <span class="n">code</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">capture</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="n">ByteString</span> <span class="k">is</span>
+        <span class="nf">flush</span><span class="p">();</span>
+        <span class="k">var</span> <span class="n">sb</span><span class="p">:</span> <span class="n">StringBuilder</span> <span class="o">:=</span> <span class="nf">makeStringBuilder</span><span class="p">();</span>
+        <span class="k">let</span> <span class="n">pipe</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">c_popen</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="s">"r"</span><span class="p">);</span>
+        <span class="k">case</span> <span class="nf">nullCheck</span><span class="p">(</span><span class="n">pipe</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Pointer</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">])</span> <span class="k">do</span>
+                <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span><span class="p">;</span>
+                <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
+                    <span class="k">let</span> <span class="n">c</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">c_fgetc</span><span class="p">(</span><span class="n">pipe</span><span class="p">);</span>
+                    <span class="k">case</span> <span class="nf">toNat8</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">of</span>
+                        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span><span class="p">)</span> <span class="k">do</span>
+                            <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">sb</span><span class="p">,</span> <span class="n">byte</span><span class="p">);</span>
+                        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                            <span class="c1">-- End of file is -1, which is not a byte.</span>
+                            <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+                    <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+                <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
+                <span class="nf">c_pclose</span><span class="p">(</span><span class="n">pipe</span><span class="p">);</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="k">skip</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+        <span class="k">return</span> <span class="nf">finalize</span><span class="p">(</span><span class="n">sb</span><span class="p">);</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">setVariable</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Unit</span> <span class="k">is</span>
+        <span class="nf">c_setenv</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="m">1</span><span class="p">);</span>
+        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<p>Points worth noticing:</p>
+<ul>
+<li><code>system</code> and <code>popen</code> are C's two ways in. <code>popen</code> gives a stream that we read
+  one byte at a time, like reading a file.</li>
+<li><code>Address[Nat8]</code> is a raw C pointer. <code>nullCheck</code> tests whether <code>popen</code> failed.</li>
+<li>The <code>flush</code> line matters. Austral prints through C's buffers, but the command
+  writes directly. Without it, your output and the command's can appear in the
+  wrong order, especially in a pipe.</li>
+<li><code>@embed</code> pastes a line of C into the program.</li>
+<li><code>capture</code> returns a <code>ByteString</code>, which is linear, so the caller has to
+  destroy it. It does not report the command's exit status.</li>
+</ul>
+<h2>3. Use it</h2>
+<p>Save this as <code>report.aum</code>:</p>
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Shell</span> <span class="p">(</span>
+    <span class="n">ShellCapability</span><span class="p">,</span>
+    <span class="n">acquireShell</span><span class="p">,</span>
+    <span class="n">releaseShell</span><span class="p">,</span>
+    <span class="n">run</span><span class="p">,</span>
+    <span class="n">capture</span><span class="p">,</span>
+    <span class="n">setVariable</span>
+<span class="p">);</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span><span class="p">,</span>
+    <span class="n">destroyByteString</span><span class="p">,</span>
+    <span class="n">getSpan</span><span class="p">,</span>
+    <span class="n">length</span>
+<span class="p">);</span>
+
+<span class="k">module</span> <span class="k">body</span> <span class="n">Report</span> <span class="k">is</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span> <span class="o">:=</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
+
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Kernel:"</span><span class="p">);</span>
+        <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"uname -s"</span><span class="p">);</span>
+
+        <span class="k">let</span> <span class="n">count</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">capture</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"printf 'a\\nb\\nc\\n' | wc -l"</span><span class="p">);</span>
+        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">count</span><span class="p">);</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"Lines counted: "</span><span class="p">);</span>
+            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">count</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">));</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">count</span><span class="p">);</span>
+
+        <span class="k">if</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="o">=</span> <span class="m">2</span> <span class="k">then</span>
+            <span class="nf">setVariable</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"TARGET"</span><span class="p">,</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="m">1</span><span class="p">));</span>
+            <span class="k">let</span> <span class="n">status</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"ls -d -- \"$TARGET\""</span><span class="p">);</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"ls exit status: "</span><span class="p">);</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">status</span><span class="p">);</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+
+        <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">);</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<p>The library files and <code>Shell</code> must come before the program that imports them:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum"
+
+./austral-c compile $LIBS Shell.aui,Shell.aum report.aum \
+    --entrypoint=Report:main --output=report
+./report /tmp
+</code></pre>
+<p>Output:</p>
+<pre><code>Kernel:
+Linux
+Lines counted: 3
+/tmp
+ls exit status: 0
+</code></pre>
+<h2>4. Never paste user input into a command</h2>
+<p>Every shell scripter has met this: a file name with a space or a <code>;</code> in it, and
+the script does something else entirely.</p>
+<p><code>run</code> accepts only <code>Static</code> text. You cannot build a command from something read
+at run time, such as a line from the keyboard: the compiler refuses it. There is
+one gap. Command-line arguments are also <code>Static</code>, so <code>run(&amp;!shell,
+nthArgument(1))</code> compiles, and <strong>runs whatever the user typed</strong>. Don't.</p>
+<p>To hand a value to a command, put it in an environment variable and quote it in
+the command, as <code>report.aum</code> does:</p>
+<pre><code>setVariable(&amp;!shell, "TARGET", nthArgument(1));
+run(&amp;!shell, "ls -d -- \"$TARGET\"");
+</code></pre>
+<p>The shell treats the value as data:</p>
+<pre><code>$ ./report '/tmp; echo INJECTED'
+...
+ls: cannot access '/tmp; echo INJECTED': No such file or directory
+ls exit status: 2
+</code></pre>
+<p>The quotes around <code>$TARGET</code> are essential, <code>--</code> stops a value starting with <code>-</code>
+being read as an option, and you should never pass such a variable to <code>eval</code>.</p>
+<h2>5. What you give up</h2>
+<table>
+<thead>
+<tr>
+<th>Downside</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capabilities stop at the door</td>
+<td>A command can do anything you can. <code>ShellCapability</code> is in effect as powerful as <code>RootCapability</code></td>
+</tr>
+<tr>
+<td>No checking inside the command</td>
+<td>A typing mistake in your <code>awk</code> is found only when it runs</td>
+</tr>
+<tr>
+<td>Everything is text</td>
+<td>You get bytes back and must pick them apart yourself</td>
+</tr>
+<tr>
+<td>Weak error reporting</td>
+<td>An exit status, and messages on the screen</td>
+</tr>
+<tr>
+<td>Depends on the machine</td>
+<td><code>/bin/sh</code> and every utility must be there, even if your program is statically linked. BusyBox and GNU versions differ</td>
+</tr>
+<tr>
+<td>Slower</td>
+<td>Each call starts a shell, plus each program in the pipeline</td>
+</tr>
+<tr>
+<td>Trust</td>
+<td>Commands are found through <code>PATH</code>, which the person running your program controls</td>
+</tr>
+</tbody>
+</table>
+<p>The first row is the important one. Declaring your own foreign functions needs
+no capability at all, so check every <code>Unsafe_Module</code> in a program you did not
+write.</p>
+<h2>6. So should you?</h2>
+<p>Use it for quick tools on machines you control, and where an existing program
+does a hard job well. If your program is mostly pipes, a shell script is the
+better tool. Austral earns its keep when the program handles its data itself.</p>
+<h2>7. What the standard library could add</h2>
+<p>It is small. For files you do not need the shell: see
+<a href="TUTORIAL-files.html">Working with files</a>. Two further additions would help a
+shell scripter most:</p>
+<ol>
+<li><strong>Text:</strong> compare, find, split, replace, and number conversion. This removes
+   many small uses of <code>grep</code>, <code>cut</code> and <code>sed</code>.</li>
+<li><strong>Running programs without a shell:</strong> give a program name and a list of
+   arguments (C's <code>posix_spawnp</code>). Nothing is interpreted, so there is nothing
+   to inject.</li>
+</ol>
+<p>The second is safer than the <code>Shell</code> module here, and would be the one to put
+in a standard library. These are all library work; the language does not need
+to change.</p>
+</body></html>

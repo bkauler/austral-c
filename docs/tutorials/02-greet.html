@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Austral &quot;Greet&quot;: linear types and capabilities</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Austral "Greet": linear types and capabilities</h1>
+<p>This follows the Hello World tutorial (<a href="TUTORIAL.html">Hello World</a>). You will meet the two
+ideas that make Austral different from C, Python and BASIC:</p>
+<ul>
+<li><strong>Linear types:</strong> some values must be used up exactly once.</li>
+<li><strong>Capabilities:</strong> code needs to be handed permission before it can do things
+  such as reading the keyboard.</li>
+</ul>
+<p>We take linear types first, with a small program that uses no libraries. Then
+we use them to understand capabilities and the <code>greet</code> example.</p>
+<hr />
+<h1>Part 1: Linear types</h1>
+<h2>The problem they solve</h2>
+<p>Many things in a program must be given back when you have finished with them:
+memory, open files, network connections, locks. In C you do this by hand:</p>
+<div class="code"><pre><span></span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+<span class="cm">/* ... */</span>
+<span class="n">free</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+</pre></div>
+
+<p>Three mistakes are easy to make, and a C compiler will usually accept all of
+them:</p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What you wrote</th>
+<th>What can happen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leak</td>
+<td>Forgot <code>free(p)</code></td>
+<td>The program holds more and more memory</td>
+</tr>
+<tr>
+<td>Double free</td>
+<td>Called <code>free(p)</code> twice</td>
+<td>Crash, or a security hole</td>
+</tr>
+<tr>
+<td>Use after free</td>
+<td>Used <code>p</code> after <code>free(p)</code></td>
+<td>Garbage, crash, or a security hole</td>
+</tr>
+</tbody>
+</table>
+<p>Python and many other languages have a <strong>garbage collector</strong>, which frees
+memory for you while the program runs. It does less well with files and
+connections: you still have to remember <code>close()</code> or <code>with</code>.</p>
+<p>Austral takes a third path. The <strong>compiler</strong> checks, before the program ever
+runs, that each such value is given back once and only once.</p>
+<h2>The rule</h2>
+<p>Every Austral type belongs to one of two groups:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Free</code></td>
+<td>Copy it, ignore it, use it as often as you like</td>
+<td><code>Int32</code>, <code>Bool</code>, <code>Index</code></td>
+</tr>
+<tr>
+<td><code>Linear</code></td>
+<td>Must be used <strong>exactly once</strong></td>
+<td><code>ByteString</code>, <code>RootCapability</code></td>
+</tr>
+</tbody>
+</table>
+<p>Using a linear value up is called <strong>consuming</strong> it. You consume a value by
+handing it to someone else (passing it to a function, or returning it) or by
+taking it apart. After that, its name is dead.</p>
+<h2>An experiment: tickets</h2>
+<p>Think of a cinema ticket. You may look at it as often as you like, but you can
+hand it in only once. Save this as <code>tickets.aum</code>:</p>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Tickets</span> <span class="k">is</span>
+    <span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span> <span class="k">is</span>
+        <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">look</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Ticket</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span> <span class="k">is</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Looking at ticket "</span><span class="p">);</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">ticket</span><span class="o">-&gt;</span><span class="n">number</span><span class="p">);</span>
+        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">redeem</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span> <span class="k">is</span>
+        <span class="k">let</span> <span class="p">{</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span><span class="p">;</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Redeemed ticket "</span><span class="p">);</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">number</span><span class="p">);</span>
+        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="k">let</span> <span class="n">t</span><span class="p">:</span> <span class="n">Ticket</span> <span class="o">:=</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">number</span> <span class="o">=&gt;</span> <span class="m">7</span><span class="p">);</span>
+        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">);</span>
+        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">);</span>
+        <span class="nf">redeem</span><span class="p">(</span><span class="n">t</span><span class="p">);</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<p>Build and run it:</p>
+<pre><code>./austral-c compile tickets.aum --entrypoint=Tickets:main --output=tickets
+./tickets
+</code></pre>
+<p>Output:</p>
+<pre><code>Looking at ticket 7
+Looking at ticket 7
+Redeemed ticket 7
+</code></pre>
+<h3>What the new parts mean</h3>
+<ul>
+<li><code>record Ticket: Linear is ... end;</code> defines a new type with one <strong>field</strong>,
+  <code>number</code>. It is like a <code>struct</code> in C. <code>: Linear</code> puts it under the
+  "exactly once" rule.</li>
+<li><code>Ticket(number =&gt; 7)</code> makes a ticket. <code>=&gt;</code> says which field gets which value.</li>
+<li><code>let { number: Int32 } := ticket;</code> takes the ticket <strong>apart</strong>. The number
+  comes out as an ordinary value and the ticket no longer exists. This is how a
+  linear value finally ends its life.</li>
+<li><code>look(&amp;t)</code> <strong>lends</strong> the ticket. This is explained next.</li>
+</ul>
+<h2>Borrowing: looking without using up</h2>
+<p>If every use consumed a value, you could not even read a ticket without losing
+it. <strong>Borrowing</strong> solves this. You lend a <strong>reference</strong> to the value, and you
+still own the value afterwards.</p>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th>Name</th>
+<th>The borrower may</th>
+<th>Type it receives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t</code></td>
+<td>hand over</td>
+<td>do anything, and must consume it</td>
+<td><code>Ticket</code></td>
+</tr>
+<tr>
+<td><code>&amp;t</code></td>
+<td>read borrow</td>
+<td>look</td>
+<td><code>&amp;[Ticket, R]</code></td>
+</tr>
+<tr>
+<td><code>&amp;!t</code></td>
+<td>write borrow</td>
+<td>look and change</td>
+<td><code>&amp;![Ticket, R]</code></td>
+</tr>
+</tbody>
+</table>
+<p>A write borrow needs a <code>var</code>, not a <code>let</code>, because the value may change.</p>
+<p><code>R</code> is a <strong>region</strong>: a name for the stretch of time the loan lasts. The
+compiler uses it to make sure no reference is kept after the loan is over.
+<code>generic [R: Region]</code> means "this function works for a loan of any length".
+You write it, and the compiler works out what <code>R</code> is at each call.</p>
+<p>Inside <code>look</code>, <code>ticket-&gt;number</code> reads a field through a reference, much like
+<code>-&gt;</code> in C.</p>
+<h2>Break the rule on purpose</h2>
+<p>Make one change at a time to <code>main</code>, compile, then undo it.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete <code>redeem(t);</code></td>
+<td><code>tickets.aum:24: `t` is not consumed before this return.</code></td>
+</tr>
+<tr>
+<td>Write <code>redeem(t);</code> twice</td>
+<td><code>tickets.aum:25: `t` was already consumed.</code></td>
+</tr>
+<tr>
+<td>Move <code>look(&amp;t);</code> below <code>redeem(t);</code></td>
+<td><code>tickets.aum:23: Cannot borrow `t`: it was already consumed.</code></td>
+</tr>
+<tr>
+<td>Replace <code>redeem(t);</code> with <code>if true then redeem(t); end if;</code></td>
+<td><code>tickets.aum:24: `t` is used inconsistently between branches.</code></td>
+</tr>
+<tr>
+<td>Replace <code>redeem(t);</code> with <code>for i from 1 to 3 do redeem(t); end for;</code></td>
+<td><code>tickets.aum:24: `t` is consumed in the loop without being reassigned.</code></td>
+</tr>
+</tbody>
+</table>
+<p>These are the leak, the double free and the use after free, all refused before
+the program exists. The last two show that the compiler considers <strong>every
+path</strong>. It does not care that <code>true</code> is always true. A value must be consumed
+in all branches of an <code>if</code> or in none of them, and a loop cannot consume
+something made outside it, because the loop might run more or less than once.</p>
+<hr />
+<h1>Part 2: Capabilities</h1>
+<h2>The problem they solve</h2>
+<p>In C or Python, any code can do anything your program can do. You install a
+library to format dates, and nothing in the language stops it reading your
+files or using the network. To know that it does not, you must read all of it.</p>
+<p>A <strong>capability</strong> is a value that stands for permission to do something. A
+function that needs the keyboard asks for the capability as a parameter. If you
+do not pass it one, it has no way to ask for the keyboard. So the first line of
+a function tells you what it can touch.</p>
+<h2>Why capabilities are linear</h2>
+<p>Think of a capability as a key. A key is only useful as a control if it cannot
+be conjured from nothing, cannot be quietly copied, and can be handed back so
+that it stops working. A linear value cannot be copied, and once you give it
+away you no longer have it. So Austral needs no special machinery:
+capabilities are ordinary linear values.</p>
+<h2>The chain of permission</h2>
+<p>Every capability comes from a more powerful one. At the top is
+<code>RootCapability</code>, which the system gives to <code>main</code>:</p>
+<pre><code>RootCapability              &quot;may do anything&quot;      given to main
+  └─ TerminalCapability     &quot;may use the terminal&quot; made from root
+       └─ StandardInput     &quot;may read the keyboard&quot; made from terminal
+</code></pre>
+<hr />
+<h1>Part 3: The greet program</h1>
+<p>Now for a program that asks for your name. Save this as <code>greet.aum</code>:</p>
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span> <span class="p">(</span>
+    <span class="n">TerminalCapability</span><span class="p">,</span>
+    <span class="n">acquireTerminal</span><span class="p">,</span>
+    <span class="n">releaseTerminal</span>
+<span class="p">);</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">Terminal</span> <span class="p">(</span>
+    <span class="n">StandardInput</span><span class="p">,</span>
+    <span class="n">acquireInput</span><span class="p">,</span>
+    <span class="n">releaseInput</span><span class="p">,</span>
+    <span class="n">readLine</span>
+<span class="p">);</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span><span class="p">,</span>
+    <span class="n">destroyByteString</span><span class="p">,</span>
+    <span class="n">getSpan</span><span class="p">,</span>
+    <span class="n">length</span>
+<span class="p">);</span>
+
+<span class="k">module</span> <span class="k">body</span> <span class="n">Greet</span> <span class="k">is</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">terminal</span><span class="p">:</span> <span class="n">TerminalCapability</span> <span class="o">:=</span> <span class="nf">acquireTerminal</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="k">var</span> <span class="n">input</span><span class="p">:</span> <span class="n">StandardInput</span> <span class="o">:=</span> <span class="nf">acquireInput</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">terminal</span><span class="p">);</span>
+
+        <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">);</span>
+        <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">);</span>
+        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">);</span>
+
+        <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">);</span>
+            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">));</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">);</span>
+        <span class="k">else</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, stranger!"</span><span class="p">);</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+
+        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+        <span class="nf">releaseInput</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+        <span class="nf">releaseTerminal</span><span class="p">(</span><span class="n">terminal</span><span class="p">);</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<h2>Compile it</h2>
+<p>Unlike Hello World, this needs the standard library, so the library files go on
+the command line. A module must be listed <strong>after</strong> the modules it imports.
+Typing them once into a shell variable saves effort:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/IO/IO.aui,$S/IO/IO.aum
+      $S/IO/Terminal.aui,$S/IO/Terminal.aum"
+
+./austral-c compile $LIBS greet.aum --entrypoint=Greet:main --output=greet
+./greet
+</code></pre>
+<p>A session looks like this:</p>
+<pre><code>What is your name? Barry
+Hello, Barry!
+</code></pre>
+<h2>Line by line</h2>
+<h3>The imports</h3>
+<p><code>import Module (names);</code> brings in just the names you list. <code>length</code> comes from
+<code>Standard.ByteString</code>. <code>print</code>, <code>printLn</code> and <code>surrenderRoot</code> are built in, so
+they need no import.</p>
+<h3><code>function main(root: RootCapability): ExitCode is</code></h3>
+<p>By asking for <code>root</code>, <code>main</code> receives all the authority the program has. It is
+linear, so <code>main</code> is now obliged to consume it.</p>
+<h3><code>var myRoot: RootCapability := root;</code></h3>
+<p>This moves the capability from <code>root</code> into <code>myRoot</code>; <code>root</code> is now dead. We do
+it because we want to write-borrow it, which needs a <code>var</code>.</p>
+<h3>The two <code>acquire</code> lines</h3>
+<p><code>acquireTerminal(&amp;!myRoot)</code> borrows the root capability as proof of authority
+and returns a narrower one. <code>acquireInput(&amp;!terminal)</code> does the same again.
+Because these are borrows, we still own <code>myRoot</code> and <code>terminal</code>.</p>
+<h3>Reading and greeting</h3>
+<p><code>readLine(&amp;!input)</code> borrows the input and returns a <code>ByteString</code>: the bytes you
+typed, without the Enter. It lives in allocated memory, so it is linear.</p>
+<p><code>length(&amp;line)</code> borrows it to count the bytes. <code>getSpan(&amp;line, 0, size - 1)</code>
+gives a <strong>span</strong>, a view of a run of bytes, which <code>print</code> understands.
+Positions start at 0, and both ends are included, so five letters are positions
+0 to 4.</p>
+<p>The <code>if</code> matters. An <code>Index</code> cannot be negative, so with an empty line
+<code>size - 1</code> would stop the program with an overflow error.</p>
+<h3>Giving everything back</h3>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it consumes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>destroyByteString(line);</code></td>
+<td>the string, freeing its memory</td>
+</tr>
+<tr>
+<td><code>releaseInput(input);</code></td>
+<td>permission to read the keyboard</td>
+</tr>
+<tr>
+<td><code>releaseTerminal(terminal);</code></td>
+<td>permission to use the terminal</td>
+</tr>
+<tr>
+<td><code>surrenderRoot(myRoot);</code></td>
+<td>all remaining authority</td>
+</tr>
+</tbody>
+</table>
+<p>We release in the reverse order of acquiring, which is a tidy habit. Every
+linear value we created appears once in this list.</p>
+<h2>Try breaking it</h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete <code>destroyByteString(line);</code></td>
+<td><code>greet.aum:40: `line` is not consumed before this return.</code></td>
+</tr>
+<tr>
+<td>Delete <code>releaseInput(input);</code></td>
+<td><code>greet.aum:40: `input` is not consumed before this return.</code></td>
+</tr>
+<tr>
+<td>Delete <code>surrenderRoot(myRoot);</code></td>
+<td><code>greet.aum:40: `myRoot` is not consumed before this return.</code></td>
+</tr>
+<tr>
+<td>Add a second <code>releaseTerminal(terminal);</code></td>
+<td><code>greet.aum:40: `terminal` was already consumed.</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Passing permission to your own function</h2>
+<p>Add this function inside the module, above <code>main</code>:</p>
+<div class="code"><pre><span></span>    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">askName</span><span class="p">(</span><span class="n">input</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">StandardInput</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ByteString</span> <span class="k">is</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">);</span>
+        <span class="k">return</span> <span class="nf">readLine</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+    <span class="k">end</span><span class="p">;</span>
+</pre></div>
+
+<p>Then, in <code>main</code>, replace the <code>print("What is your name? ");</code> and <code>readLine</code>
+lines with:</p>
+<div class="code"><pre><span></span>        <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">askName</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">);</span>
+</pre></div>
+
+<p>The heading of <code>askName</code> says what it gets: a loan of the keyboard, and nothing
+else. It returns a <code>ByteString</code>, so whoever calls it now owns that string and
+must destroy it.</p>
+<hr />
+<h1>What capabilities do not protect</h1>
+<p>It is worth being exact about the limits:</p>
+<ul>
+<li><code>print</code> and <code>printLn</code> are built in and need <strong>no</strong> capability. Any code can
+  write to the screen.</li>
+<li>Modules marked <code>pragma Unsafe_Module;</code> may call C directly, and C is not
+  bound by these rules. <code>Standard.IO.Terminal</code> is one: it wraps C's <code>fgetc</code> in
+  an interface that requires a capability. To trust a program, you still have
+  to check its unsafe modules.</li>
+<li>The checks in austral-c have not been proved or audited (see its README). A
+  successful compile is not proof that a program is safe.</li>
+</ul>
+<h1>Summary</h1>
+<table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>In one line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear value</td>
+<td>Must be consumed exactly once</td>
+</tr>
+<tr>
+<td>Consume</td>
+<td>Pass it on, return it, or take it apart</td>
+</tr>
+<tr>
+<td>Borrow <code>&amp;x</code>, <code>&amp;!x</code></td>
+<td>Lend it for a while and keep ownership</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>A linear value that stands for permission</td>
+</tr>
+<tr>
+<td><code>RootCapability</code></td>
+<td>Where all other capabilities come from</td>
+</tr>
+</tbody>
+</table>
+</body></html>

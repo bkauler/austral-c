@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Austral and the command line</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Austral and the command line</h1>
+<p>This is the third tutorial, after <a href="TUTORIAL.html">Hello World</a> and
+<a href="TUTORIAL-greet.html">Greet</a>. You will write programs that read what was typed
+after their name, such as:</p>
+<pre><code>./hail --times 3 Barry
+</code></pre>
+<h2>1. The two functions</h2>
+<table>
+<thead>
+<tr>
+<th>C</th>
+<th>Austral</th>
+<th>Gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>argc</code></td>
+<td><code>argumentCount()</code></td>
+<td>How many arguments there are</td>
+</tr>
+<tr>
+<td><code>argv[i]</code></td>
+<td><code>nthArgument(i)</code></td>
+<td>Argument number <code>i</code>, counting from 0</td>
+</tr>
+</tbody>
+</table>
+<p>Both are built into the compiler, like <code>printLn</code>. There is nothing to import,
+no library files to list, and no capability is needed. <code>main</code> takes no
+parameters.</p>
+<h2>2. List the arguments</h2>
+<p>Save this as <code>args.aum</code>:</p>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Args</span> <span class="k">is</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="k">let</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">argumentCount</span><span class="p">();</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="k">from</span> <span class="m">0</span> <span class="k">to</span> <span class="n">count</span> <span class="o">-</span> <span class="m">1</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">": "</span><span class="p">);</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">));</span>
+        <span class="k">end</span> <span class="k">for</span><span class="p">;</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<p>Compile and run:</p>
+<pre><code>./austral-c compile args.aum --entrypoint=Args:main --output=args
+./args one "two words" -v
+</code></pre>
+<p>Output:</p>
+<pre><code>0: ./args
+1: one
+2: two words
+3: -v
+</code></pre>
+<p>As in C, argument 0 is the name of the program, so the first one the user typed
+is number 1. The shell splits the line into arguments before your program
+starts, which is why the quotes keep <code>two words</code> together.</p>
+<ul>
+<li><code>Index</code> is the type for counts and positions. It cannot be negative.</li>
+<li><code>for i from 0 to count - 1</code> includes both ends.</li>
+</ul>
+<p>Asking for an argument that does not exist, such as <code>nthArgument(10)</code> here,
+stops the program:</p>
+<pre><code>Command line argument access out of bounds.
+</code></pre>
+<p>C would carry on with whatever happened to be in memory. In Austral, check
+<code>argumentCount()</code> first.</p>
+<h2>3. What is a span?</h2>
+<p><code>nthArgument</code> returns a <code>Span[Nat8, Static]</code>. Taking that apart:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Span</code></td>
+<td>A view of a run of items in memory: where it starts and how many</td>
+</tr>
+<tr>
+<td><code>Nat8</code></td>
+<td>Each item is a byte, a whole number from 0 to 255</td>
+</tr>
+<tr>
+<td><code>Static</code></td>
+<td>The bytes stay put for as long as the program runs</td>
+</tr>
+</tbody>
+</table>
+<p>A string in double quotes, such as <code>"--help"</code>, has this same type.</p>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spanLength(s)</code></td>
+<td>The number of bytes</td>
+</tr>
+<tr>
+<td><code>s[i]</code></td>
+<td>The byte at position <code>i</code>, counting from 0</td>
+</tr>
+</tbody>
+</table>
+<p>A span is <code>Free</code>, not <code>Linear</code>: it does not own the bytes, so you have nothing
+to give back.</p>
+<h2>4. Comparing text</h2>
+<p>You cannot compare two spans with <code>=</code>, and there is no built-in equivalent of
+C's <code>strcmp</code>. So we write one:</p>
+<div class="code"><pre><span></span>    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">same</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">b</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Bool</span> <span class="k">is</span>
+        <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">/=</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">then</span>
+            <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/=</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">then</span>
+                <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
+            <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
+        <span class="k">return</span> <span class="k">true</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+</pre></div>
+
+<p>It says: texts of different lengths are different. Otherwise, walk along both,
+and stop at the first byte that differs.</p>
+<ul>
+<li><code>/=</code> means "not equal" (<code>!=</code> in C).</li>
+<li><code>generic [R: Region]</code> lets <code>a</code> be a span from anywhere, including part of a
+  <code>ByteString</code> as in the Greet tutorial.</li>
+</ul>
+<h2>5. Turning text into a number</h2>
+<p><code>--times 3</code> gives you the <em>text</em> <code>3</code>, not the number. C has <code>atoi</code> for this.
+Here is our own:</p>
+<div class="code"><pre><span></span>    <span class="k">function</span> <span class="nf">parseNumber</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Index</span><span class="p">]</span> <span class="k">is</span>
+        <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">=</span> <span class="m">0</span> <span class="k">then</span>
+            <span class="k">return</span> <span class="nf">None</span><span class="p">();</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">let</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span> <span class="o">:=</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&lt;</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">or</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&gt;</span> <span class="sc">'9'</span><span class="p">)</span> <span class="k">then</span>
+                <span class="k">return</span> <span class="nf">None</span><span class="p">();</span>
+            <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="k">case</span> <span class="nf">toIndex</span><span class="p">(</span><span class="n">byte</span> <span class="o">-</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">of</span>
+                <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">digit</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+                    <span class="n">total</span> <span class="o">:=</span> <span class="p">(</span><span class="n">total</span> <span class="o">*</span> <span class="m">10</span><span class="p">)</span> <span class="o">+</span> <span class="n">digit</span><span class="p">;</span>
+                <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                    <span class="k">return</span> <span class="nf">None</span><span class="p">();</span>
+            <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
+        <span class="k">return</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="o">=&gt;</span> <span class="n">total</span><span class="p">);</span>
+    <span class="k">end</span><span class="p">;</span>
+</pre></div>
+
+<h3><code>Option</code>: an answer that might not exist</h3>
+<p>The text might be <code>banana</code>. <code>atoi</code> returns 0 then, so you cannot tell it from a
+real <code>0</code>. Our function returns an <code>Option[Index]</code>, which is one of two things:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Some(value =&gt; n)</code></td>
+<td>It worked, and here is the number</td>
+</tr>
+<tr>
+<td><code>None()</code></td>
+<td>There is no number</td>
+</tr>
+</tbody>
+</table>
+<p>To get the number out you use <code>case</code>, and the compiler insists that you handle
+both possibilities. You cannot forget the failure.</p>
+<h3>The arithmetic</h3>
+<p><code>'0'</code> in single quotes is the byte value of the character <code>0</code>. The digits are
+numbered in order, so <code>'7' - '0'</code> is 7. <code>toIndex</code> converts that <code>Nat8</code> to an
+<code>Index</code>; conversions return an <code>Option</code> too, hence the inner <code>case</code>.</p>
+<p>Austral does not mix number types or guess an order of operations for you,
+which is why there are brackets in <code>(total * 10) + digit</code>.</p>
+<p>A huge number such as <code>99999999999999999999</code> does not wrap round to a wrong
+value: the program stops with an overflow error.</p>
+<h2>6. Put it together</h2>
+<p>This program accepts <code>--help</code>, <code>--times N</code> and a name. Save it as <code>hail.aum</code>.</p>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hail</span> <span class="k">is</span>
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">same</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">b</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Bool</span> <span class="k">is</span>
+        <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">/=</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">then</span>
+            <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/=</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">then</span>
+                <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
+            <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
+        <span class="k">return</span> <span class="k">true</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">parseNumber</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Index</span><span class="p">]</span> <span class="k">is</span>
+        <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">=</span> <span class="m">0</span> <span class="k">then</span>
+            <span class="k">return</span> <span class="nf">None</span><span class="p">();</span>
+        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">let</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span> <span class="o">:=</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&lt;</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">or</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&gt;</span> <span class="sc">'9'</span><span class="p">)</span> <span class="k">then</span>
+                <span class="k">return</span> <span class="nf">None</span><span class="p">();</span>
+            <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="k">case</span> <span class="nf">toIndex</span><span class="p">(</span><span class="n">byte</span> <span class="o">-</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">of</span>
+                <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">digit</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+                    <span class="n">total</span> <span class="o">:=</span> <span class="p">(</span><span class="n">total</span> <span class="o">*</span> <span class="m">10</span><span class="p">)</span> <span class="o">+</span> <span class="n">digit</span><span class="p">;</span>
+                <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                    <span class="k">return</span> <span class="nf">None</span><span class="p">();</span>
+            <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
+        <span class="k">return</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="o">=&gt;</span> <span class="n">total</span><span class="p">);</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">usage</span><span class="p">():</span> <span class="kt">Unit</span> <span class="k">is</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"usage: hail [--help] [--times N] [NAME]"</span><span class="p">);</span>
+        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="k">var</span> <span class="n">times</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"world"</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span><span class="p">;</span>
+
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
+            <span class="k">let</span> <span class="n">arg</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+            <span class="k">if</span> <span class="nf">same</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s">"--help"</span><span class="p">)</span> <span class="k">then</span>
+                <span class="nf">usage</span><span class="p">();</span>
+                <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+            <span class="k">else</span> <span class="k">if</span> <span class="nf">same</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s">"--times"</span><span class="p">)</span> <span class="k">then</span>
+                <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
+                <span class="k">if</span> <span class="n">i</span> <span class="o">=</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">then</span>
+                    <span class="nf">usage</span><span class="p">();</span>
+                    <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
+                <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+                <span class="k">case</span> <span class="nf">parseNumber</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="k">of</span>
+                    <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">n</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+                        <span class="n">times</span> <span class="o">:=</span> <span class="n">n</span><span class="p">;</span>
+                    <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                        <span class="nf">usage</span><span class="p">();</span>
+                        <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
+                <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+            <span class="k">else</span>
+                <span class="n">name</span> <span class="o">:=</span> <span class="n">arg</span><span class="p">;</span>
+            <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
+
+        <span class="k">var</span> <span class="n">done</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
+        <span class="k">while</span> <span class="n">done</span> <span class="o">&lt;</span> <span class="n">times</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">);</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">);</span>
+            <span class="n">done</span> <span class="o">:=</span> <span class="n">done</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
+        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
+
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<p>Compile it:</p>
+<pre><code>./austral-c compile hail.aum --entrypoint=Hail:main --output=hail
+</code></pre>
+<p>Try it:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>./hail</code></td>
+<td><code>Hello, world!</code></td>
+</tr>
+<tr>
+<td><code>./hail Barry</code></td>
+<td><code>Hello, Barry!</code></td>
+</tr>
+<tr>
+<td><code>./hail --times 2 Barry</code></td>
+<td><code>Hello, Barry!</code> twice</td>
+</tr>
+<tr>
+<td><code>./hail --times banana</code></td>
+<td>The usage line, exit status 1</td>
+</tr>
+<tr>
+<td><code>./hail --times</code></td>
+<td>The usage line, exit status 1</td>
+</tr>
+</tbody>
+</table>
+<h3>How <code>main</code> works</h3>
+<ul>
+<li>The settings start with <strong>default values</strong>, which the arguments may replace.</li>
+<li>We use <code>while</code>, not <code>for</code>, because <code>--times</code> uses up two arguments, so we
+  sometimes need to move <code>i</code> on an extra step.</li>
+<li>We check that something follows <code>--times</code> before asking for it.</li>
+<li><code>else if</code> continues the same <code>if</code>, so there is only one <code>end if;</code> for the
+  chain. It is like <code>elif</code> in Python.</li>
+<li>We count <code>done &lt; times</code> rather than <code>for n from 1 to times</code>, so that
+  <code>--times 0</code> simply prints nothing.</li>
+</ul>
+<h2>7. Try it yourself</h2>
+<ol>
+<li>Accept <code>-h</code> as well as <code>--help</code>. (Join two tests with <code>or</code>.)</li>
+<li>Add <code>--shout</code>, which ends the greeting with <code>!!!</code>. Use a <code>var</code> of type
+   <code>Bool</code>.</li>
+<li>Make the program refuse an unknown option, meaning any argument that starts
+   with <code>-</code>. Remember to check the length before looking at <code>arg[0]</code>.</li>
+</ol>
+</body></html>

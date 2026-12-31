@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Austral &quot;Hello, World!&quot;, one piece at a time</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Austral "Hello, World!", one piece at a time</h1>
+<p>This is for you if you have done an introductory programming course, or know a
+little C, Python or BASIC, and have never seen Austral.</p>
+<p>You will write a small program, run it, take it apart line by line, break it on
+purpose, and then extend it.</p>
+<h2>1. Get the compiler</h2>
+<p>You need <code>git</code>, <code>make</code> and a C compiler (GCC or Clang). On Debian, Devuan or
+Ubuntu, <code>sudo apt install git build-essential</code> provides them.</p>
+<pre><code>git clone https://github.com/bkauler/austral-c
+cd austral-c
+make
+</code></pre>
+<p>You now have a program called <code>austral-c</code> in this directory. It is a
+<strong>compiler</strong>: it reads your whole program, checks it, translates it to C, and
+asks your C compiler to turn that into an executable.</p>
+<p>If you come from Python or BASIC, this is the main difference in how you work.
+You do not "run the source file". You compile it, then run the result.</p>
+<h2>2. Write, compile, run</h2>
+<p>In the <code>austral-c</code> directory, make a file called <code>hello.aum</code> containing:</p>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span> <span class="k">is</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">);</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<p>Compile it, then run it:</p>
+<pre><code>./austral-c compile hello.aum --entrypoint=Hello:main --output=hello
+./hello
+</code></pre>
+<p>You should see:</p>
+<pre><code>Hello, world!
+</code></pre>
+<p>The parts of the compile command are:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compile</code></td>
+<td>Build a program</td>
+</tr>
+<tr>
+<td><code>hello.aum</code></td>
+<td>The source file. <code>.aum</code> means "Austral module body"</td>
+</tr>
+<tr>
+<td><code>--entrypoint=Hello:main</code></td>
+<td>Start at function <code>main</code> in module <code>Hello</code></td>
+</tr>
+<tr>
+<td><code>--output=hello</code></td>
+<td>Name of the executable to create</td>
+</tr>
+</tbody>
+</table>
+<p>You will also find <code>hello.c</code>, the C that was generated. You can ignore it, or
+look through it out of curiosity. Your few lines are near the end, among a few
+hundred lines of supporting code.</p>
+<h2>3. The program, line by line</h2>
+<h3>The overall shape</h3>
+<p>The program is two boxes, one inside the other:</p>
+<pre><code>module body Hello is            &lt;- open the module
+    function main(): ExitCode is    &lt;- open the function
+        ...statements...
+    end;                            &lt;- close the function
+end module body.                &lt;- close the module
+</code></pre>
+<p>C marks a box with <code>{</code> and <code>}</code>. Python uses indentation. Austral uses words.
+The indentation in Austral is only there for people; the compiler ignores it.</p>
+<h3><code>module body Hello is</code></h3>
+<p>A <strong>module</strong> is a named collection of code. All Austral code lives in a module,
+even a three-line program.</p>
+<ul>
+<li><code>module body</code> says "here is the working code of a module".</li>
+<li><code>Hello</code> is the name you chose. It does not have to match the file name.
+  Names may contain dots, such as <code>Example.HelloWorld</code>, to group related
+  modules.</li>
+<li><code>is</code> says "and here is what it consists of".</li>
+</ul>
+<h3>Why is there an <code>is</code> at the end of the line?</h3>
+<p>Read the line as an English sentence: "module body Hello <strong>is</strong> ...", followed
+by the contents, followed by "end".</p>
+<p><code>is</code> separates the <strong>heading</strong> (what this thing is called) from its
+<strong>contents</strong>. It does the job of the opening <code>{</code> in C, or the <code>:</code> after <code>def</code>
+in Python. Austral borrowed this style from the Ada language, which belongs to
+the same family as Pascal and Modula-2.</p>
+<p><code>is</code> introduces definitions: modules, functions, records and so on. Other
+words open the blocks <em>inside</em> a function:</p>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th>It closes with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module body Name is</code></td>
+<td><code>end module body.</code></td>
+</tr>
+<tr>
+<td><code>function name(): Type is</code></td>
+<td><code>end;</code></td>
+</tr>
+<tr>
+<td><code>if condition then</code></td>
+<td><code>end if;</code></td>
+</tr>
+<tr>
+<td><code>while condition do</code></td>
+<td><code>end while;</code></td>
+</tr>
+<tr>
+<td><code>for i from 1 to 10 do</code></td>
+<td><code>end for;</code></td>
+</tr>
+</tbody>
+</table>
+<h3><code>function main(): ExitCode is</code></h3>
+<ul>
+<li><code>function</code> starts a function: a named piece of code that can be called.</li>
+<li><code>main</code> is its name. <code>main</code> is the custom, but it is the <code>--entrypoint</code>
+  option, not the name, that decides where the program starts.</li>
+<li><code>()</code> holds the parameters (the inputs). This function has none.</li>
+<li><code>: ExitCode</code> is the <strong>return type</strong>: the kind of value the function hands
+  back.</li>
+<li><code>is</code> opens the function's contents.</li>
+</ul>
+<p>Austral puts the type <strong>after</strong> the name:</p>
+<pre><code>C:        int add(int a, int b)
+Austral:  function add(a: Int32, b: Int32): Int32 is
+</code></pre>
+<p>The function where a program starts must return an <code>ExitCode</code>.</p>
+<h3><code>printLn("Hello, world!");</code></h3>
+<ul>
+<li><code>printLn</code> means "print, then start a new line". Capitals matter: <code>println</code>
+  is a different name, and does not exist.</li>
+<li><code>"Hello, world!"</code> is a <strong>string</strong>, written in double quotes. Single quotes
+  around text are not accepted.</li>
+<li><code>;</code> ends the statement.</li>
+</ul>
+<p><code>printLn</code> has a relative, <code>print</code>, which does not start a new line.</p>
+<h3><code>return ExitSuccess();</code></h3>
+<p>This ends the function and tells the operating system that the program worked.</p>
+<p><code>ExitCode</code> is a type with exactly two possible values:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+<th>Exit status seen by the shell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ExitSuccess()</code></td>
+<td>It worked</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>ExitFailure()</code></td>
+<td>Something went wrong</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>You can see the status by typing <code>echo $?</code> straight after running a program.</p>
+<p>The <code>()</code> is required. <code>ExitSuccess</code> is not a plain constant; you "make" the
+value by writing it like a function call with nothing in it.</p>
+<p>Every function in Austral must end with <code>return</code>, including one that has
+nothing useful to return.</p>
+<h3><code>end;</code> and <code>end module body.</code></h3>
+<p><code>end;</code> closes the function. <code>end module body.</code> closes the module, and finishes
+with a <strong>full stop</strong>, like the end of a long sentence.</p>
+<p>The closing words say what is being closed (<code>end if</code>, <code>end for</code>,
+<code>end module body</code>), so that in a long program you can tell which <code>end</code> belongs
+to what. Function declarations are the exception: they close with a plain
+<code>end;</code>.</p>
+<h3>Punctuation summary</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Where it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>;</code></td>
+<td>After each statement, and after <code>end</code> (<code>end;</code>, <code>end if;</code>)</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>After the final <code>end module</code> or <code>end module body</code></td>
+</tr>
+<tr>
+<td><code>:</code></td>
+<td>Between a name and its type</td>
+</tr>
+<tr>
+<td><code>is</code></td>
+<td>Between a heading and its contents</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Where do <code>printLn</code> and friends come from?</h2>
+<p>You did not write <code>printLn</code>, and you did not <code>import</code> it (Austral's equivalent
+of C's <code>#include</code> or Python's <code>import</code>). So where is it?</p>
+<p>It is in a small module <strong>built into the compiler</strong>, called
+<code>Austral.Pervasive</code>. ("Pervasive" means "available everywhere".) Every module
+can use it automatically. It provides, among other things, <code>print</code>, <code>printLn</code>,
+<code>ExitCode</code>, <code>ExitSuccess</code> and <code>ExitFailure</code>.</p>
+<p>The <strong>standard library</strong>, in the <code>standard/</code> directory, is different. It is
+ordinary Austral code in separate files. To use any of it you must do two
+things:</p>
+<ol>
+<li><code>import</code> what you want at the top of your source file.</li>
+<li>List the library files on the compile command line.</li>
+</ol>
+<p>Hello World needs neither.</p>
+<p>The file <code>examples/hello-world/Makefile</code> does list ten standard library
+modules. This program uses none of them. The other examples have the same
+list, and you can compile Hello World without it:</p>
+<pre><code>./austral-c compile examples/hello-world/HelloWorld.aum \
+    --entrypoint=Example.HelloWorld:main --output=hello2
+</code></pre>
+<h2>5. Where is the <code>.aui</code> file?</h2>
+<p>A module can be written as two files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Name</th>
+<th>Contains</th>
+<th>C comparison</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.aui</code></td>
+<td>module <strong>interface</strong></td>
+<td>What other modules are allowed to use</td>
+<td>a <code>.h</code> header</td>
+</tr>
+<tr>
+<td><code>.aum</code></td>
+<td>module <strong>body</strong></td>
+<td>The actual code</td>
+<td>a <code>.c</code> file</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>.aui</code> file is <strong>optional</strong>. The rule is:</p>
+<ul>
+<li><strong>No <code>.aui</code> file:</strong> everything in the module is public.</li>
+<li><strong>With a <code>.aui</code> file:</strong> only what it mentions is public. The rest of the
+  module is private.</li>
+</ul>
+<p>With one module and nobody else using it, there is nothing to hide, so one
+file is enough.</p>
+<p>The repository's example has an interface, <code>HelloWorld.aui</code>:</p>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Example</span><span class="p">.</span><span class="n">HelloWorld</span> <span class="k">is</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span><span class="p">.</span>
+</pre></div>
+
+<p>Compare it with the body:</p>
+<ul>
+<li>It starts with <code>module</code>, not <code>module body</code>, and ends with <code>end module.</code></li>
+<li>The function line ends with <code>;</code> instead of <code>is</code>. There are no contents: it
+  says that <code>main</code> <strong>exists</strong>, not what it <strong>does</strong>. (This is the same as a
+  prototype in C.)</li>
+</ul>
+<p>To compile with both files, join them with a comma and <strong>no space</strong>, interface
+first:</p>
+<pre><code>./austral-c compile \
+    examples/hello-world/HelloWorld.aui,examples/hello-world/HelloWorld.aum \
+    --entrypoint=Example.HelloWorld:main --output=hello2
+</code></pre>
+<p>The entry point uses the module's full name, <code>Example.HelloWorld</code>.</p>
+<h2>6. Break it on purpose</h2>
+<p>Compiler messages are easier to understand when you already know what you did
+wrong. Make one change at a time to <code>hello.aum</code>, compile, read the message,
+then undo it.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove <code>is</code> after <code>ExitCode</code></td>
+<td><code>hello.aum:3: Error during parse: expected 'is'.</code></td>
+</tr>
+<tr>
+<td>Remove the <code>;</code> after <code>printLn(...)</code></td>
+<td><code>hello.aum:4: Error during parse: expected ';'.</code></td>
+</tr>
+<tr>
+<td>Write <code>println</code></td>
+<td><code>hello.aum:3: Nothing callable is named `println`.</code></td>
+</tr>
+<tr>
+<td>Write <code>ExitSuccess</code> without <code>()</code></td>
+<td><code>hello.aum:4: No variable named `ExitSuccess`.</code></td>
+</tr>
+<tr>
+<td>Delete the <code>return</code> line</td>
+<td><code>hello.aum:2: `main` does not end in a return statement.</code></td>
+</tr>
+<tr>
+<td>Write <code>end module body;</code></td>
+<td><code>hello.aum:6: Error during parse: expected '.'.</code></td>
+</tr>
+</tbody>
+</table>
+<p>The number after the file name is the line where the compiler <strong>noticed</strong> the
+problem. A missing <code>is</code> or <code>;</code> is often noticed on the following line, so look
+there and just above.</p>
+<h2>7. Grow it: a second program</h2>
+<p>Replace the contents of <code>hello.aum</code> with:</p>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span> <span class="k">is</span>
+    <span class="c1">-- A comment starts with two dashes and runs to the end of the line.</span>
+
+    <span class="k">function</span> <span class="nf">greet</span><span class="p">():</span> <span class="kt">Unit</span> <span class="k">is</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">);</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"world!"</span><span class="p">);</span>
+        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
+    <span class="k">end</span><span class="p">;</span>
+
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
+        <span class="k">let</span> <span class="n">answer</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">6</span> <span class="o">*</span> <span class="m">7</span><span class="p">;</span>
+        <span class="k">var</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span><span class="p">;</span>
+
+        <span class="nf">greet</span><span class="p">();</span>
+
+        <span class="nf">print</span><span class="p">(</span><span class="s">"The answer is "</span><span class="p">);</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">answer</span><span class="p">);</span>
+
+        <span class="n">count</span> <span class="o">:=</span> <span class="n">count</span> <span class="o">+</span> <span class="m">2</span><span class="p">;</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="k">from</span> <span class="m">1</span> <span class="k">to</span> <span class="n">count</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+        <span class="k">end</span> <span class="k">for</span><span class="p">;</span>
+
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+    <span class="k">end</span><span class="p">;</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+</pre></div>
+
+<p>Compile and run it with the same two commands as before. The output is:</p>
+<pre><code>Hello, world!
+The answer is 42
+1
+2
+3
+</code></pre>
+<p>What is new:</p>
+<ul>
+<li><strong><code>Unit</code> and <code>nil</code>.</strong> <code>greet</code> has nothing to report, so its return type is
+  <code>Unit</code>, a type with only one value, called <code>nil</code>. It is like <code>void</code> in C,
+  except that you still write <code>return nil;</code>.</li>
+<li><strong><code>let</code> and <code>var</code>.</strong> <code>let</code> makes a name whose value cannot be changed. <code>var</code>
+  makes one that can. Try adding <code>answer := 0;</code> and see what the compiler says.</li>
+<li><strong>Types are written out.</strong> You say <code>answer: Int32</code> (a 32-bit whole number).
+  Python would work this out for you; Austral asks you to state it.</li>
+<li><strong><code>Index</code></strong> is a whole number that cannot be negative, used for counting and
+  positions. A <code>for</code> loop requires it; an <code>Int32</code> is refused there.</li>
+<li><strong><code>:=</code></strong> stores a value. A single <code>=</code> is used to compare two values.</li>
+<li><strong><code>for i from 1 to count do</code></strong> includes both ends, as in BASIC's
+  <code>FOR I = 1 TO N</code>.</li>
+</ul>
+<h2>8. Two things you will meet next</h2>
+<p><strong><code>RootCapability</code>.</strong> Look at <code>examples/greet/Greet.aum</code>, which reads your name
+from the keyboard. Its <code>main</code> is written <code>main(root: RootCapability)</code>. A
+<strong>capability</strong> is a value that acts as permission to do something, such as
+using the terminal. <code>printLn</code> is a shortcut that needs none, which keeps
+Hello World short.</p>
+<p><strong>Linear types.</strong> Some values must be used up exactly once, and
+<code>RootCapability</code> is one of them. If you accept <code>root</code> and then ignore it, the
+compiler refuses:</p>
+<pre><code>`root` is not consumed before this return.
+</code></pre>
+<p>The cure is to call <code>surrenderRoot(root);</code> before returning. This "use it
+exactly once" rule is the central idea of Austral: it lets the compiler catch
+forgotten and twice-released resources before the program runs. It deserves a
+tutorial of its own.</p>
+<h2>Optional: syntax highlighting</h2>
+<ul>
+<li><strong>Geany:</strong> follow <code>editor/geany/README.md</code> in austral-c.</li>
+<li><strong>Vim:</strong> the original project provides
+  <a href="https://github.com/austral/austral/tree/master/editor/austral.vim"><code>editor/austral.vim</code></a>.</li>
+</ul>
+<h2>Further reading</h2>
+<ul>
+<li>The language specification, in the <code>spec/</code> directory of austral-c. It is
+  precise rather than gentle, but its "Rationale" part explains why the syntax
+  looks the way it does.</li>
+<li><a href="https://austral-lang.org/">austral-lang.org</a>, the home of the original
+  project.</li>
+</ul>
+</body></html>
