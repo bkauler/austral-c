@@ -1,14 +1,12 @@
-module body Test
-    record Foo: Linear
-    end
+record Foo: Linear
+end Foo
 
-    function main(): ExitCode
-        var foo: Foo := Foo()
-        for i from 0 to 10 do
-            let {} := foo
-            foo := Foo()
-        end for
+function main(): ExitCode
+    var foo: Foo := Foo()
+    for i from 0 to 10 do
         let {} := foo
-        return ExitSuccess()
-    end
-end module body
+        foo := Foo()
+    end for
+    let {} := foo
+    return ExitSuccess()
+end main

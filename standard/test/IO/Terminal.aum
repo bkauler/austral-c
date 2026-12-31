@@ -27,34 +27,33 @@ import Standard.IO.Terminal (
     releaseInput
 )
 
-module body Standard.Test.IO.Terminal
-    generic [R: Region]
-    function terminalTestSuite(root: &![RootCapability, R]): Unit
-        suiteHeading("Standard.IO.Terminal")
-        var termcap: TerminalCapability := acquireTerminal(root)
-        stdoutWriteByteTest(&!termcap)
-        stderrWriteByteTest(&!termcap)
-        releaseTerminal(termcap)
-        return nil
-    end
+module Standard.Test.IO.Terminal
+generic [R: Region]
+function terminalTestSuite(root: &![RootCapability, R]): Unit
+    suiteHeading("Standard.IO.Terminal")
+    var termcap: TerminalCapability := acquireTerminal(root)
+    stdoutWriteByteTest(&!termcap)
+    stderrWriteByteTest(&!termcap)
+    releaseTerminal(termcap)
+    return nil
+end terminalTestSuite
 
-    generic [R: Region]
-    function stdoutWriteByteTest(term: &![TerminalCapability, R]): Unit
-        testHeading("stdout: writeByte")
-        var stdout: StandardOutput := acquireOutput(&~term)
-        writeByte(&!stdout, 'a')
-        releaseOutput(stdout)
-        assertSuccess("writeByte completed")
-        return nil
-    end
+generic [R: Region]
+function stdoutWriteByteTest(term: &![TerminalCapability, R]): Unit
+    testHeading("stdout: writeByte")
+    var stdout: StandardOutput := acquireOutput(&~term)
+    writeByte(&!stdout, 'a')
+    releaseOutput(stdout)
+    assertSuccess("writeByte completed")
+    return nil
+end stdoutWriteByteTest
 
-    generic [R: Region]
-    function stderrWriteByteTest(term: &![TerminalCapability, R]): Unit
-        testHeading("stderr: writeByte")
-        var stderr: StandardError := acquireError(&~term)
-        writeByte(&!stderr, 'a')
-        releaseError(stderr)
-        assertSuccess("writeByte completed")
-        return nil
-    end
-end module body
+generic [R: Region]
+function stderrWriteByteTest(term: &![TerminalCapability, R]): Unit
+    testHeading("stderr: writeByte")
+    var stderr: StandardError := acquireError(&~term)
+    writeByte(&!stderr, 'a')
+    releaseError(stderr)
+    assertSuccess("writeByte completed")
+    return nil
+end stderrWriteByteTest

@@ -1,6 +1,5 @@
-module body T
-    function main(): ExitCode
-        @embed(Unit, "puts(\"raw\")")
-        return ExitSuccess()
-    end
-end module body
+module T
+function main(): ExitCode
+    @embed(Unit, "puts(\"raw\")")
+    return ExitSuccess()
+end main

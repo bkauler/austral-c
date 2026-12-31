@@ -85,7 +85,9 @@ austral-c uses a lighter syntax than the original:
 - A value on its own is not a statement; calls and borrows are.
 
 The original syntax is still accepted for now, and will be removed later.
-To convert your own files (`.aum`, `.aui`, or ` ```ada ` blocks in `.md`):
+To convert your own files (`.aum`, `.aui`, or ` ```ada ` blocks in `.md`),
+which also flattens modules and names each `end` (by the indentation, so check
+that the result compiles):
 
     make convert-syntax
     ./convert-syntax FILE...

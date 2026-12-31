@@ -14,17 +14,16 @@ import Standard.Test.Unit (
     assertFalse
 )
 
-module body Standard.Test.Order
-    function orderTestSuite(): Unit
-        suiteHeading("Standard.Order")
-        nat8Test()
-        return nil
-    end
+module Standard.Test.Order
+function orderTestSuite(): Unit
+    suiteHeading("Standard.Order")
+    nat8Test()
+    return nil
+end orderTestSuite
 
-    function nat8Test(): Unit
-        testHeading("Nat8")
-        let a: Nat8 := 0
-        assertTrue(equal(&a, &a), "equal() works")
-        return nil
-    end
-end module body
+function nat8Test(): Unit
+    testHeading("Nat8")
+    let a: Nat8 := 0
+    assertTrue(equal(&a, &a), "equal() works")
+    return nil
+end nat8Test

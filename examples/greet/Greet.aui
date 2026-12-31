@@ -1,3 +1,2 @@
 module Example.Greet
-    function main(root: RootCapability): ExitCode
-end module
+function main(root: RootCapability): ExitCode

@@ -13,77 +13,76 @@ import Standard.Buffer (
 )
 
 module Standard.ByteString
-    type ByteString: Linear
+type ByteString: Linear
 
-    ---
-    --- Lifecycle
-    ---
+---
+--- Lifecycle
+---
 
-    """
-    Allocate and return an empty string.
-    """
-    function makeEmpty(): ByteString
+"""
+Allocate and return an empty string.
+"""
+function makeEmpty(): ByteString
 
-    """
-    Allocate and return a string with the given size, where all bytes have
-    the value of `initial`.
-    """
-    function makeByteString(size: Index, initial: Nat8): ByteString
+"""
+Allocate and return a string with the given size, where all bytes have
+the value of `initial`.
+"""
+function makeByteString(size: Index, initial: Nat8): ByteString
 
-    """
-    Deallocate a string.
-    """
-    function destroyByteString(str: ByteString): Unit
+"""
+Deallocate a string.
+"""
+function destroyByteString(str: ByteString): Unit
 
-    """
-    Allocate and return a string from a string literal.
-    """
-    function fromLiteral(arr: Span[Nat8, Static]): ByteString
+"""
+Allocate and return a string from a string literal.
+"""
+function fromLiteral(arr: Span[Nat8, Static]): ByteString
 
-    """
-    Turn a byte buffer into a string.
-    """
-    function fromByteBuffer(buffer: Buffer[Nat8]): ByteString
+"""
+Turn a byte buffer into a string.
+"""
+function fromByteBuffer(buffer: Buffer[Nat8]): ByteString
 
-    ---
-    --- Retrieve
-    ---
+---
+--- Retrieve
+---
 
-    """
-    Return the length of the string.
-    """
-    generic [R: Region]
-    function length(string: &[ByteString, R]): Index
+"""
+Return the length of the string.
+"""
+generic [R: Region]
+function length(string: &[ByteString, R]): Index
 
-    """
-    Return the nth byte of the string.
-    """
-    generic [R: Region]
-    function nth(string: &[ByteString, R], pos: Index): Nat8
+"""
+Return the nth byte of the string.
+"""
+generic [R: Region]
+function nth(string: &[ByteString, R], pos: Index): Nat8
 
-    ---
-    --- Update
-    ---
+---
+--- Update
+---
 
-    """
-    Write a byte to the given position in the string.
-    """
-    generic [R: Region]
-    function storeNth(string: &![ByteString, R], pos: Index, byte: Nat8): Unit
+"""
+Write a byte to the given position in the string.
+"""
+generic [R: Region]
+function storeNth(string: &![ByteString, R], pos: Index, byte: Nat8): Unit
 
-    ---
-    --- Spans
-    ---
+---
+--- Spans
+---
 
-    """
-    Get a span from the string.
-    """
-    generic [R: Region]
-    function getSpan(string: &[ByteString, R], start: Index, final: Index): Span[Nat8, R]
+"""
+Get a span from the string.
+"""
+generic [R: Region]
+function getSpan(string: &[ByteString, R], start: Index, final: Index): Span[Nat8, R]
 
-    """
-    Get a mutable span from the string.
-    """
-    generic [R: Region]
-    function getSpanMut(string: &![ByteString, R], start: Index, final: Index): Span![Nat8, R]
-end module
+"""
+Get a mutable span from the string.
+"""
+generic [R: Region]
+function getSpanMut(string: &![ByteString, R], start: Index, final: Index): Span![Nat8, R]

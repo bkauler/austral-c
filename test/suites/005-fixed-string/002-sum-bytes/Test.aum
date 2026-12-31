@@ -1,14 +1,12 @@
-module body Test
-    function sum(array: Span[Nat8, Static]) : Nat8
-        var res : Nat8 := 0
-        for i from 0 to spanLength(array) - 1 do
-            res := res + array[i]
-        end for
-        return res
-    end
+function sum(array: Span[Nat8, Static]) : Nat8
+    var res : Nat8 := 0
+    for i from 0 to spanLength(array) - 1 do
+        res := res + array[i]
+    end for
+    return res
+end sum
 
-    function main(): ExitCode
-        printLn(sum("000")) -- 48 + 48 + 48
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    printLn(sum("000")) -- 48 + 48 + 48
+    return ExitSuccess()
+end main

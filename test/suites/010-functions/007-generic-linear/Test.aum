@@ -1,14 +1,12 @@
-module body Test
-    generic [T: Linear]
-    function linearIdentity(x: T): T
-        return x
-    end
+generic [T: Linear]
+function linearIdentity(x: T): T
+    return x
+end linearIdentity
 
-    record Foo: Linear end
+record Foo: Linear end Foo
 
-    function main(): ExitCode
-        let foo: Foo := Foo()
-        let {} := linearIdentity(foo)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let foo: Foo := Foo()
+    let {} := linearIdentity(foo)
+    return ExitSuccess()
+end main

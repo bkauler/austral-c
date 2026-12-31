@@ -1,40 +1,39 @@
 pragma Unsafe_Module
 
-module body Example.Haversine
-    pragma Foreign_Import(External_Name => "sin")
-    function Sin(value: Float64): Float64
-    end
+module Example.Haversine
+pragma Foreign_Import(External_Name => "sin")
+function Sin(value: Float64): Float64
+end Sin
 
-    pragma Foreign_Import(External_Name => "cos")
-    function Cos(value: Float64): Float64
-    end
+pragma Foreign_Import(External_Name => "cos")
+function Cos(value: Float64): Float64
+end Cos
 
-    pragma Foreign_Import(External_Name => "asin")
-    function Arcsin(value: Float64): Float64
-    end
+pragma Foreign_Import(External_Name => "asin")
+function Arcsin(value: Float64): Float64
+end Arcsin
 
-    pragma Foreign_Import(External_Name => "sqrt")
-    function Sqrt(value: Float64): Float64
-    end
+pragma Foreign_Import(External_Name => "sqrt")
+function Sqrt(value: Float64): Float64
+end Sqrt
 
-    -- Actual code.
+-- Actual code.
 
-    record Position: Free
-        lat: Float64
-        lon: Float64
-    end
+record Position: Free
+    lat: Float64
+    lon: Float64
+end Position
 
-    constant Earth_Radius : Float64 := 6371.0
+constant Earth_Radius : Float64 := 6371.0
 
-    function Great_Circle_Distance(p1: Position, p2: Position): Float64
-        let a : Float64 := Sin(0.5 * ((p2.lat) - (p1.lat)))
-        let b : Float64 := Sin(0.5 * ((p2.lon) - (p1.lon)))
-        let b2 : Float64 := b*b
-        let c : Float64 := (a*a) + (Cos(p1.lat)*(Cos(p2.lat)*b2))
-        return 2.0 * (Earth_Radius * Arcsin(Sqrt(c)))
-    end
+function Great_Circle_Distance(p1: Position, p2: Position): Float64
+    let a : Float64 := Sin(0.5 * ((p2.lat) - (p1.lat)))
+    let b : Float64 := Sin(0.5 * ((p2.lon) - (p1.lon)))
+    let b2 : Float64 := b*b
+    let c : Float64 := (a*a) + (Cos(p1.lat)*(Cos(p2.lat)*b2))
+    return 2.0 * (Earth_Radius * Arcsin(Sqrt(c)))
+end Great_Circle_Distance
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

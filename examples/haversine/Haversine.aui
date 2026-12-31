@@ -1,3 +1,2 @@
 module Example.Haversine
-    function main(): ExitCode
-end module
+function main(): ExitCode

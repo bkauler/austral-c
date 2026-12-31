@@ -15,18 +15,17 @@ import Standard.Test.Unit (
     assertFalse
 )
 
-module body Standard.Test.Equality
-    function equalityTestSuite(): Unit
-        suiteHeading("Standard.Equality")
-        unitTest()
-        return nil
-    end
+module Standard.Test.Equality
+function equalityTestSuite(): Unit
+    suiteHeading("Standard.Equality")
+    unitTest()
+    return nil
+end equalityTestSuite
 
-    function unitTest(): Unit
-        testHeading("Unit")
-        let u: Unit := nil
-        assertTrue(partialEq(&u, &u), "nil is partially equivalent to itself.")
-        assertTrue(equal(&u, &u), "nil is equal to itself.")
-        return nil
-    end
-end module body
+function unitTest(): Unit
+    testHeading("Unit")
+    let u: Unit := nil
+    assertTrue(partialEq(&u, &u), "nil is partially equivalent to itself.")
+    assertTrue(equal(&u, &u), "nil is equal to itself.")
+    return nil
+end unitTest

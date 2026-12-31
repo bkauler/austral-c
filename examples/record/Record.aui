@@ -1,5 +1,4 @@
 module Example.Record
-    type R: Free
+type R: Free
 
-    function main(): ExitCode
-end module
+function main(): ExitCode

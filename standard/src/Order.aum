@@ -4,7 +4,7 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module body Standard.Order
+module Standard.Order
     generic [T: Type(TotalOrder), R: Region, S: Region]
     function equal(a: &[T, R], b: &[T, S]): Bool
         case compare(a, b) of
@@ -15,14 +15,14 @@ module body Standard.Order
              when GreaterThan do
                   return false
         end case
-    end
+    end equal
 
     instance PartialOrder(Nat8)
         generic [R: Region, S: Region]
 		method partialCompare(a: &[Nat8, R], b: &[Nat8, S]): PartialOrdering
             return Comparable(order => compare(a, b))
-        end
-	end
+        end partialCompare
+	end PartialOrder
 
     instance TotalOrder(Nat8)
         generic [R: Region, S: Region]
@@ -38,6 +38,5 @@ module body Standard.Order
                     return LessThan()
                 end if
             end if
-        end
-	end
-end module body
+        end compare
+	end TotalOrder

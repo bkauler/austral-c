@@ -1,6 +1,5 @@
 module Example.Identity
-    generic [T: Type]
-    function Identity(value: T): T
+generic [T: Type]
+function Identity(value: T): T
 
-    function main(): ExitCode
-end module
+function main(): ExitCode

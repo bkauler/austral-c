@@ -1,12 +1,10 @@
-module body Test
-    function adder(x: Int32, y: Int32): Int32
-        return x + y
-    end
+function adder(x: Int32, y: Int32): Int32
+    return x + y
+end adder
 
-    function main(): ExitCode
-        let f: Fn[Int32, Int32, Int32] := adder
-        let result: Int32 := f(10, 20)
-        printLn(result)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let f: Fn[Int32, Int32, Int32] := adder
+    let result: Int32 := f(10, 20)
+    printLn(result)
+    return ExitSuccess()
+end main

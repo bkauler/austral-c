@@ -20,58 +20,57 @@ import Austral.Memory (
 )
 
 
-module body Standard.Box
-    record Box[T: Type]: Linear
-        pointer: Pointer[T]
-    end
+module Standard.Box
+record Box[T: Type]: Linear
+    pointer: Pointer[T]
+end Box
 
-    generic [T: Type]
-    function makeBox(val: T): Either[Box[T], T]
-        let addr: Address[T] := allocate()
-        case nullCheck(addr) of
-            when Some(value: Pointer[T]) do
-                store(value, val)
-                let box: Box[T] := Box(pointer => value)
-                let left: Either[Box[T], T] := Left(left => box)
-                return left
-            when None do
-                -- Allocation failed, return the object we tried to box.
-                let right: Either[Box[T], T] := Right(right => val)
-                return right
-        end case
-    end
+generic [T: Type]
+function makeBox(val: T): Either[Box[T], T]
+    let addr: Address[T] := allocate()
+    case nullCheck(addr) of
+        when Some(value: Pointer[T]) do
+            store(value, val)
+            let box: Box[T] := Box(pointer => value)
+            let left: Either[Box[T], T] := Left(left => box)
+            return left
+        when None do
+            -- Allocation failed, return the object we tried to box.
+            let right: Either[Box[T], T] := Right(right => val)
+            return right
+    end case
+end makeBox
 
-    generic [T: Type]
-    function unbox(box: Box[T]): T
-        let { pointer: Pointer[T] } := box
-        let value: T := load(pointer)
-        deallocate(pointer)
-        return value
-    end
+generic [T: Type]
+function unbox(box: Box[T]): T
+    let { pointer: Pointer[T] } := box
+    let value: T := load(pointer)
+    deallocate(pointer)
+    return value
+end unbox
 
-    generic [T: Free, R: Region]
-    function readFree(boxref: &[Box[T], R]): T
-        let ptr: Pointer[T] := boxref->pointer
-        return load(ptr)
-    end
+generic [T: Free, R: Region]
+function readFree(boxref: &[Box[T], R]): T
+    let ptr: Pointer[T] := boxref->pointer
+    return load(ptr)
+end readFree
 
-    generic [T: Free, R: Region]
-    function storeFree(boxref: &![Box[T], R], value: T): Unit
-        let ptr: Pointer[T] := boxref->pointer
-        store(ptr, value)
-        return nil
-    end
+generic [T: Free, R: Region]
+function storeFree(boxref: &![Box[T], R], value: T): Unit
+    let ptr: Pointer[T] := boxref->pointer
+    store(ptr, value)
+    return nil
+end storeFree
 
-    generic [T: Type, R: Region]
-    function boxSwap(boxref: &![Box[T], R], new: T): T
-        let ptr: Pointer[T] := boxref->pointer
-        let old: T := load(ptr)
-        store(ptr, new)
-        return old
-    end
+generic [T: Type, R: Region]
+function boxSwap(boxref: &![Box[T], R], new: T): T
+    let ptr: Pointer[T] := boxref->pointer
+    let old: T := load(ptr)
+    store(ptr, new)
+    return old
+end boxSwap
 
-    generic [T: Type, R: Region]
-    function unboxReadRef(ref: &[Box[T], R]): &[T, R]
-        return loadRead(&(ref->pointer))
-    end
-end module body
+generic [T: Type, R: Region]
+function unboxReadRef(ref: &[Box[T], R]): &[T, R]
+    return loadRead(&(ref->pointer))
+end unboxReadRef

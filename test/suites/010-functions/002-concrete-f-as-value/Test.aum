@@ -1,10 +1,8 @@
-module body Test
-    function foo(): Unit
-        return nil
-    end
+function foo(): Unit
+    return nil
+end foo
 
-    function main(): ExitCode
-        let f: Fn[Unit] := foo
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let f: Fn[Unit] := foo
+    return ExitSuccess()
+end main

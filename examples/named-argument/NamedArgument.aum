@@ -1,10 +1,9 @@
-module body Example.NamedArgument
-    function F(x: Bool, y: Bool): Unit
-        return nil
-    end
+module Example.NamedArgument
+function F(x: Bool, y: Bool): Unit
+    return nil
+end F
 
-    function main(): ExitCode
-        F(y => false, x => true)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    F(y => false, x => true)
+    return ExitSuccess()
+end main

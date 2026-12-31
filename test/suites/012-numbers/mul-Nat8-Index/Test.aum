@@ -1,10 +1,8 @@
 
-module body Test
-    function main() : ExitCode
-        let a: Nat8     := 10
-        let b: Index    := 20
-        let c: Nat8     := a * b
-        return ExitSuccess()
-    end
-end module body
+function main() : ExitCode
+    let a: Nat8     := 10
+    let b: Index    := 20
+    let c: Nat8     := a * b
+    return ExitSuccess()
+end main
     

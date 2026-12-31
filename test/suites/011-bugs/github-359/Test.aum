@@ -1,13 +1,11 @@
-module body Test
-    record Foo[A: Free]: Free
-        a: A
-    end
+record Foo[A: Free]: Free
+    a: A
+end Foo
 
-    function foo(f: Foo[Int32, Int32]): Unit
-        return nil
-    end
+function foo(f: Foo[Int32, Int32]): Unit
+    return nil
+end foo
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

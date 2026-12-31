@@ -1,9 +1,7 @@
-module body Test
-    function main(): ExitCode
-        let foo: Unit := nil
-        borrow fooref: &[Unit, R] := &foo do
-            skip
-        end borrow
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let foo: Unit := nil
+    borrow fooref: &[Unit, R] := &foo do
+        skip
+    end borrow
+    return ExitSuccess()
+end main

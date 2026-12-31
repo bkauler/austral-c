@@ -1,16 +1,14 @@
-module body Dangle
-    generic [R: Region]
-    function escape(r: &[Int32, R]): &[Int32, R]
-        let local: Int32 := 1234
-        return &local
-    end
+generic [R: Region]
+function escape(r: &[Int32, R]): &[Int32, R]
+    let local: Int32 := 1234
+    return &local
+end escape
 
-    function main(): ExitCode
-        let x: Int32 := 1
-        borrow xr: &[Int32, X] := &x do
-            let bad: &[Int32, X] := escape(xr)
-            printLn(!bad)
-        end borrow
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let x: Int32 := 1
+    borrow xr: &[Int32, X] := &x do
+        let bad: &[Int32, X] := escape(xr)
+        printLn(!bad)
+    end borrow
+    return ExitSuccess()
+end main

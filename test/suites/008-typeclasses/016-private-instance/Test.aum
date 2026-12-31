@@ -1,8 +1,6 @@
 import Foreign (foo)
 
-module body Test
-    function main(): ExitCode
-        let u: Unit := foo(true)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let u: Unit := foo(true)
+    return ExitSuccess()
+end main

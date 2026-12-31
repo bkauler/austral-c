@@ -1,13 +1,12 @@
-module body Test
-    generic [T: Type]
-    function conjure(): T
-        return conjure()
-    end
-    record Box: Linear v: Int32; end
-    generic [U: Type]
-    function sink(x: U): Unit return sink(x); end
-    function main(): ExitCode
-        sink(conjure())
-        return ExitSuccess()
-    end
-end module body
+module Test
+generic [T: Type]
+function conjure(): T
+    return conjure()
+end conjure
+record Box: Linear v: Int32; end
+generic [U: Type]
+function sink(x: U): Unit return sink(x); end
+function main(): ExitCode
+    sink(conjure())
+    return ExitSuccess()
+end main

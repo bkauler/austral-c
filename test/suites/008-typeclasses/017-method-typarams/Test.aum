@@ -1,26 +1,24 @@
-module body Test
-    record Foo: Linear
-        foo: Nat8
-    end
+record Foo: Linear
+    foo: Nat8
+end Foo
 
-    typeclass PrintViaRef(T: Type)
-        generic [R: Region]
-        method printRef(ref: &[T, R]): Unit
-    end
+typeclass PrintViaRef(T: Type)
+    generic [R: Region]
+    method printRef(ref: &[T, R]): Unit
+end PrintViaRef
 
-    instance PrintViaRef(Foo)
-        generic [R: Region]
-        method printRef(ref: &[Foo, R]): Unit
-            print("Ref = ")
-            printLn(ref->foo)
-            return nil
-        end
-    end
+instance PrintViaRef(Foo)
+    generic [R: Region]
+    method printRef(ref: &[Foo, R]): Unit
+        print("Ref = ")
+        printLn(ref->foo)
+        return nil
+    end printRef
+end PrintViaRef
 
-    function main(): ExitCode
-        let f: Foo := Foo(foo => 10)
-        printRef(&f)
-        let { foo: Nat8 } := f
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let f: Foo := Foo(foo => 10)
+    printRef(&f)
+    let { foo: Nat8 } := f
+    return ExitSuccess()
+end main

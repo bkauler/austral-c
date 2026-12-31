@@ -4,16 +4,14 @@ import Austral.Memory (
     Pointer
 )
 
-module body Test
-    record Bar: Free
-        fooptr: Pointer[Foo]
-    end
+record Bar: Free
+    fooptr: Pointer[Foo]
+end Bar
 
-    record Foo: Free
-        barptr: Pointer[Bar]
-    end
+record Foo: Free
+    barptr: Pointer[Bar]
+end Foo
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

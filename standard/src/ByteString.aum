@@ -16,87 +16,86 @@ import Standard.Buffer (
     getSpanMut as bufferGetSpanMut
 )
 
-module body Standard.ByteString
-    record ByteString: Linear
-        buf: Buffer[Nat8]
-    end
+module Standard.ByteString
+record ByteString: Linear
+    buf: Buffer[Nat8]
+end ByteString
 
-    ---
-    --- Lifecycle
-    ---
+---
+--- Lifecycle
+---
 
-    function makeEmpty(): ByteString
-        let buf: Buffer[Nat8] := allocateEmpty()
-        return ByteString(
-            buf => buf
-        )
-    end
+function makeEmpty(): ByteString
+    let buf: Buffer[Nat8] := allocateEmpty()
+    return ByteString(
+        buf => buf
+    )
+end makeEmpty
 
-    function makeByteString(size: Index, initial: Nat8): ByteString
-        let buf: Buffer[Nat8] := initialize(size, initial)
-        return ByteString(
-            buf => buf
-        )
-    end
+function makeByteString(size: Index, initial: Nat8): ByteString
+    let buf: Buffer[Nat8] := initialize(size, initial)
+    return ByteString(
+        buf => buf
+    )
+end makeByteString
 
-    function fromLiteral(arr: Span[Nat8, Static]): ByteString
-        let size: Index := spanLength(arr)
-        var str: ByteString := makeByteString(size, ' ')
-        if size > 0 then
-            for i from 0 to size - 1 do
-                storeNth(&!str, i, arr[i])
-            end for
-        end if
-        return str
-    end
+function fromLiteral(arr: Span[Nat8, Static]): ByteString
+    let size: Index := spanLength(arr)
+    var str: ByteString := makeByteString(size, ' ')
+    if size > 0 then
+        for i from 0 to size - 1 do
+            storeNth(&!str, i, arr[i])
+        end for
+    end if
+    return str
+end fromLiteral
 
-    function destroyByteString(str: ByteString): Unit
-        let { buf: Buffer[Nat8] } := str
-        destroyFree(buf)
-        return nil
-    end
+function destroyByteString(str: ByteString): Unit
+    let { buf: Buffer[Nat8] } := str
+    destroyFree(buf)
+    return nil
+end destroyByteString
 
-    function fromByteBuffer(buffer: Buffer[Nat8]): ByteString
-        return ByteString(buf => buffer)
-    end
+function fromByteBuffer(buffer: Buffer[Nat8]): ByteString
+    return ByteString(buf => buffer)
+end fromByteBuffer
 
-    ---
-    --- Retrieve
-    ---
+---
+--- Retrieve
+---
 
-    generic [R: Region]
-    function length(string: &[ByteString, R]): Index
-        return bufLength(&(string->buf))
-    end
+generic [R: Region]
+function length(string: &[ByteString, R]): Index
+    return bufLength(&(string->buf))
+end length
 
-    generic [R: Region]
-    function nth(string: &[ByteString, R], pos: Index): Nat8
-        return bufNth(&(string->buf), pos)
-    end
+generic [R: Region]
+function nth(string: &[ByteString, R], pos: Index): Nat8
+    return bufNth(&(string->buf), pos)
+end nth
 
-    ---
-    --- Update
-    ---
+---
+--- Update
+---
 
-    """
-    Write a byte to the given position in the string.
-    """
-    generic [R: Region]
-    function storeNth(string: &![ByteString, R], pos: Index, byte: Nat8): Unit
-        return bufStoreNth(&(string->buf), pos, byte)
-    end
+"""
+Write a byte to the given position in the string.
+"""
+generic [R: Region]
+function storeNth(string: &![ByteString, R], pos: Index, byte: Nat8): Unit
+    return bufStoreNth(&(string->buf), pos, byte)
+end storeNth
 
-    ---
-    --- Spans
-    ---
+---
+--- Spans
+---
 
-    generic [R: Region]
-    function getSpan(string: &[ByteString, R], start: Index, final: Index): Span[Nat8, R]
-        return bufferGetSpan(&(string->buf), start, final)
-    end
+generic [R: Region]
+function getSpan(string: &[ByteString, R], start: Index, final: Index): Span[Nat8, R]
+    return bufferGetSpan(&(string->buf), start, final)
+end getSpan
 
-    generic [R: Region]
-    function getSpanMut(string: &![ByteString, R], start: Index, final: Index): Span![Nat8, R]
-        return bufferGetSpanMut(&(string->buf), start, final)
-    end
-end module body 
+generic [R: Region]
+function getSpanMut(string: &![ByteString, R], start: Index, final: Index): Span![Nat8, R]
+    return bufferGetSpanMut(&(string->buf), start, final)
+end getSpanMut

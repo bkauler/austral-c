@@ -1,9 +1,7 @@
-module body Test
-    typeclass AcceptsRegion(R: Region)
-        method Accept(x: R): Unit
-    end
+typeclass AcceptsRegion(R: Region)
+    method Accept(x: R): Unit
+end AcceptsRegion
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

@@ -1,20 +1,18 @@
-module body Test
-    record Foo: Linear
-        bar: Nat8
-    end
+record Foo: Linear
+    bar: Nat8
+end Foo
 
-    generic [T: Type, R: Region]
-    function Accept_Ref(ref: &![T, R]): Unit
-        return nil
-    end
+generic [T: Type, R: Region]
+function Accept_Ref(ref: &![T, R]): Unit
+    return nil
+end Accept_Ref
 
-    function main(): ExitCode
-        -- Create a linear record.
-        var foo: Foo := Foo(bar => 'a')
-        -- Anonymously borrow it.
-        Accept_Ref(&!foo)
-        -- Consume it by destructuring.
-        let { bar: Nat8 } := foo
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    -- Create a linear record.
+    var foo: Foo := Foo(bar => 'a')
+    -- Anonymously borrow it.
+    Accept_Ref(&!foo)
+    -- Consume it by destructuring.
+    let { bar: Nat8 } := foo
+    return ExitSuccess()
+end main

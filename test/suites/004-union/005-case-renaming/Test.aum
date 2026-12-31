@@ -1,19 +1,17 @@
-module body Test
-    union Number: Free
-        case Integer
-            value: Int32
-        case Float
-            value: Float64
-    end
+union Number: Free
+    case Integer
+        value: Int32
+    case Float
+        value: Float64
+end Number
 
-    function main(): ExitCode
-        let n : Number := Integer(value => 10)
-        case n of
-            when Integer(value as val: Int32) do
-                printLn(val)
-            when Float(value: Float64) do
-                skip
-        end case
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let n : Number := Integer(value => 10)
+    case n of
+        when Integer(value as val: Int32) do
+            printLn(val)
+        when Float(value: Float64) do
+            skip
+    end case
+    return ExitSuccess()
+end main

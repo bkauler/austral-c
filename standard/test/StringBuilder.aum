@@ -26,44 +26,43 @@ import Standard.StringBuilder (
     finalize
 )
 
-module body Standard.Test.StringBuilder
-    function stringBuilderTestSuite(): Unit
-        suiteHeading("Standard.StringBuilder")
-        basicTest()
-        return nil
-    end
+module Standard.Test.StringBuilder
+function stringBuilderTestSuite(): Unit
+    suiteHeading("Standard.StringBuilder")
+    basicTest()
+    return nil
+end stringBuilderTestSuite
 
-    function basicTest(): Unit
-        testHeading("basic")
-        var sb: StringBuilder := makeStringBuilder()
-        writeByte(&!sb, 'a')
-        writeByte(&!sb, 'b')
-        writeByte(&!sb, 'c')
-        let empty: ByteString := fromLiteral("")
-        writeString(&!sb, &empty)
-        destroyByteString(empty)
-        let str: ByteString := fromLiteral("def")
-        writeString(&!sb, &str)
-        let last: ByteString := finalize(sb)
-        assertLength(&last, 6)
-        assertTrue(nth(&last, 0) = 'a', "[0] = a")
-        assertTrue(nth(&last, 1) = 'b', "[1] = b")
-        assertTrue(nth(&last, 2) = 'c', "[2] = c")
-        assertTrue(nth(&last, 3) = 'd', "[3] = d")
-        assertTrue(nth(&last, 4) = 'e', "[4] = e")
-        assertTrue(nth(&last, 5) = 'f', "[5] = f")
-        destroyByteString(str)
-        destroyByteString(last)
-        return nil
-    end
+function basicTest(): Unit
+    testHeading("basic")
+    var sb: StringBuilder := makeStringBuilder()
+    writeByte(&!sb, 'a')
+    writeByte(&!sb, 'b')
+    writeByte(&!sb, 'c')
+    let empty: ByteString := fromLiteral("")
+    writeString(&!sb, &empty)
+    destroyByteString(empty)
+    let str: ByteString := fromLiteral("def")
+    writeString(&!sb, &str)
+    let last: ByteString := finalize(sb)
+    assertLength(&last, 6)
+    assertTrue(nth(&last, 0) = 'a', "[0] = a")
+    assertTrue(nth(&last, 1) = 'b', "[1] = b")
+    assertTrue(nth(&last, 2) = 'c', "[2] = c")
+    assertTrue(nth(&last, 3) = 'd', "[3] = d")
+    assertTrue(nth(&last, 4) = 'e', "[4] = e")
+    assertTrue(nth(&last, 5) = 'f', "[5] = f")
+    destroyByteString(str)
+    destroyByteString(last)
+    return nil
+end basicTest
 
-    ---
-    --- Utilities
-    ---
+---
+--- Utilities
+---
 
-    generic [R: Region]
-    function assertLength(ref: &[ByteString, R], len: Index): Unit
-        assertTrue(length(ref) = len, "length")
-        return nil
-    end
-end module body
+generic [R: Region]
+function assertLength(ref: &[ByteString, R], len: Index): Unit
+    assertTrue(length(ref) = len, "length")
+    return nil
+end assertLength

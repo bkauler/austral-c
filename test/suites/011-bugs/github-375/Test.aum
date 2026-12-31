@@ -1,13 +1,11 @@
-module body Test
-    record R: Free
-        x: Nat32
-    end
+record R: Free
+    x: Nat32
+end R
 
-    constant one: Nat32 := 1
+constant one: Nat32 := 1
 
-    constant r_one: R := R(x => one)
+constant r_one: R := R(x => one)
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

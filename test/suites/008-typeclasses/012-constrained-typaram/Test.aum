@@ -1,33 +1,31 @@
 pragma Unsafe_Module
 
-module body Test
-    pragma Foreign_Import(External_Name => "putchar")
-    function Put_Character(character: Nat8): Int32
-    end
+pragma Foreign_Import(External_Name => "putchar")
+function Put_Character(character: Nat8): Int32
+end Put_Character
 
-    pragma Foreign_Import(External_Name => "puts")
-    function Put_String(str: Span[Nat8, Static]): Int32
-    end
+pragma Foreign_Import(External_Name => "puts")
+function Put_String(str: Span[Nat8, Static]): Int32
+end Put_String
 
-    typeclass Acceptable(T: Free)
-        method Accept(value: T): Unit
-    end
+typeclass Acceptable(T: Free)
+    method Accept(value: T): Unit
+end Acceptable
 
-    instance Acceptable(Int32)
-        method Accept(value: Int32): Unit
-            Put_String("Hello, world!")
-            return nil
-        end
-    end
-
-    generic [T: Free(Acceptable)]
-    function Foo(value: T): Unit
-        Accept(value)
+instance Acceptable(Int32)
+    method Accept(value: Int32): Unit
+        Put_String("Hello, world!")
         return nil
-    end
+    end Accept
+end Acceptable
 
-    function main(): ExitCode
-        Foo(10)
-        return ExitSuccess()
-    end
-end module body
+generic [T: Free(Acceptable)]
+function Foo(value: T): Unit
+    Accept(value)
+    return nil
+end Foo
+
+function main(): ExitCode
+    Foo(10)
+    return ExitSuccess()
+end main

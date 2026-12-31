@@ -4,104 +4,103 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module body Standard.Bounded
-    instance Bounded(Bool)
-        method minBound(): Bool
-            return false
-        end
+module Standard.Bounded
+instance Bounded(Bool)
+    method minBound(): Bool
+        return false
+    end minBound
 
-        method maxBound(): Bool
-            return true
-        end
-    end
+    method maxBound(): Bool
+        return true
+    end maxBound
+end Bounded
 
-    instance Bounded(Nat8)
-        method minBound(): Nat8
-            return 0
-        end
+instance Bounded(Nat8)
+    method minBound(): Nat8
+        return 0
+    end minBound
 
-        method maxBound(): Nat8
-            return maximum_nat8
-        end
-    end
+    method maxBound(): Nat8
+        return maximum_nat8
+    end maxBound
+end Bounded
 
-    instance Bounded(Nat16)
-        method minBound(): Nat16
-            return 0
-        end
+instance Bounded(Nat16)
+    method minBound(): Nat16
+        return 0
+    end minBound
 
-        method maxBound(): Nat16
-            return maximum_nat16
-        end
-    end
+    method maxBound(): Nat16
+        return maximum_nat16
+    end maxBound
+end Bounded
 
-    instance Bounded(Nat32)
-        method minBound(): Nat32
-            return 0
-        end
+instance Bounded(Nat32)
+    method minBound(): Nat32
+        return 0
+    end minBound
 
-        method maxBound(): Nat32
-            return maximum_nat32
-        end
-    end
+    method maxBound(): Nat32
+        return maximum_nat32
+    end maxBound
+end Bounded
 
-    instance Bounded(Nat64)
-        method minBound(): Nat64
-            return 0
-        end
+instance Bounded(Nat64)
+    method minBound(): Nat64
+        return 0
+    end minBound
 
-        method maxBound(): Nat64
-            return maximum_nat64
-        end
-    end
+    method maxBound(): Nat64
+        return maximum_nat64
+    end maxBound
+end Bounded
 
-    instance Bounded(Int8)
-        method minBound(): Int8
-            return minimum_int8
-        end
+instance Bounded(Int8)
+    method minBound(): Int8
+        return minimum_int8
+    end minBound
 
-        method maxBound(): Int8
-            return maximum_int8
-        end
-    end
+    method maxBound(): Int8
+        return maximum_int8
+    end maxBound
+end Bounded
 
-    instance Bounded(Int16)
-        method minBound(): Int16
-            return minimum_int16
-        end
+instance Bounded(Int16)
+    method minBound(): Int16
+        return minimum_int16
+    end minBound
 
-        method maxBound(): Int16
-            return maximum_int16
-        end
-    end
+    method maxBound(): Int16
+        return maximum_int16
+    end maxBound
+end Bounded
 
-    instance Bounded(Int32)
-        method minBound(): Int32
-            return minimum_int32
-        end
+instance Bounded(Int32)
+    method minBound(): Int32
+        return minimum_int32
+    end minBound
 
-        method maxBound(): Int32
-            return maximum_int32
-        end
-    end
+    method maxBound(): Int32
+        return maximum_int32
+    end maxBound
+end Bounded
 
-    instance Bounded(Int64)
-        method minBound(): Int64
-            return minimum_int64
-        end
+instance Bounded(Int64)
+    method minBound(): Int64
+        return minimum_int64
+    end minBound
 
-        method maxBound(): Int64
-            return maximum_int64
-        end
-    end
+    method maxBound(): Int64
+        return maximum_int64
+    end maxBound
+end Bounded
 
-    instance Bounded(Index)
-        method minBound(): Index
-            return minimum_index
-        end
+instance Bounded(Index)
+    method minBound(): Index
+        return minimum_index
+    end minBound
 
-        method maxBound(): Index
-            return maximum_index
-        end
-    end
-end module body
+    method maxBound(): Index
+        return maximum_index
+    end maxBound
+end Bounded

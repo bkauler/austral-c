@@ -1,19 +1,17 @@
-module body Test
-    typeclass AcceptsFree(T: Free)
-        method Accept(x: T): Unit
-    end
+typeclass AcceptsFree(T: Free)
+    method Accept(x: T): Unit
+end AcceptsFree
 
-    record Foo: Linear
-    end
+record Foo: Linear
+end Foo
 
-    instance AcceptsFree(Foo)
-        method Accept(x: Foo): Unit
-            let {} := x
-            return nil
-        end
-    end
+instance AcceptsFree(Foo)
+    method Accept(x: Foo): Unit
+        let {} := x
+        return nil
+    end Accept
+end AcceptsFree
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

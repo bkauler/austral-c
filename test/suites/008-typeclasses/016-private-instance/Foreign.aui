@@ -1,5 +1,3 @@
-module Foreign
-    typeclass Foo(T: Free)
-        method foo(value: T): Unit
-    end
-end module
+typeclass Foo(T: Free)
+    method foo(value: T): Unit
+end Foo

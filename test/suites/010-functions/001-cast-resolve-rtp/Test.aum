@@ -1,16 +1,14 @@
-module body Test
-    typeclass Bounded(A: Type)
-        method minBound(): A
-    end
+typeclass Bounded(A: Type)
+    method minBound(): A
+end Bounded
 
-    instance Bounded(Nat8)
-        method minBound(): Nat8
-            return 0
-        end
-    end
+instance Bounded(Nat8)
+    method minBound(): Nat8
+        return 0
+    end minBound
+end Bounded
 
-    function main(): ExitCode
-        printLn(minBound() : Nat8)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    printLn(minBound() : Nat8)
+    return ExitSuccess()
+end main

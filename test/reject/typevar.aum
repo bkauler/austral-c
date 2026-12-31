@@ -1,10 +1,9 @@
-module body Test
+module Test
 
-    generic [T: Free, U: Free]
-    function f(a: T, b: U): T
-        return b
-    end
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+generic [T: Free, U: Free]
+function f(a: T, b: U): T
+    return b
+end f
+function main(): ExitCode
+    return ExitSuccess()
+end main

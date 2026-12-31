@@ -1,3 +1,2 @@
 module Example.FFI
-    function main(): ExitCode
-end module
+function main(): ExitCode

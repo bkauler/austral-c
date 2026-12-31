@@ -1,30 +1,28 @@
 pragma Unsafe_Module
 
-module body Test
-    pragma Foreign_Import(External_Name => "puts")
-    function Put_String(str: Span[Nat8, Static]): Int32
-    end
+pragma Foreign_Import(External_Name => "puts")
+function Put_String(str: Span[Nat8, Static]): Int32
+end Put_String
 
-    typeclass Foo(T: Free)
-        method Accept(x: T): Unit
-    end
+typeclass Foo(T: Free)
+    method Accept(x: T): Unit
+end Foo
 
-    record Pair[A: Free, B: Free]: Free
-        a: A
-        b: B
-    end
+record Pair[A: Free, B: Free]: Free
+    a: A
+    b: B
+end Pair
 
-    generic [A: Free, B: Free]
-    instance Foo(Pair[A, B])
-        method Accept(x: Pair[A, B]): Unit
-            Put_String("Accept")
-            return nil
-        end
-    end
+generic [A: Free, B: Free]
+instance Foo(Pair[A, B])
+    method Accept(x: Pair[A, B]): Unit
+        Put_String("Accept")
+        return nil
+    end Accept
+end Foo
 
-    function main(): ExitCode
-        let p: Pair[Bool, Bool] := Pair(a => true, b => false)
-        Accept(p)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let p: Pair[Bool, Bool] := Pair(a => true, b => false)
+    Accept(p)
+    return ExitSuccess()
+end main

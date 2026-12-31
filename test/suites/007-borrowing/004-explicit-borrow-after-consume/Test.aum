@@ -1,17 +1,15 @@
-module body Test
-    record Foo: Linear
-        bar: Nat8
-    end
+record Foo: Linear
+    bar: Nat8
+end Foo
 
-    function main(): ExitCode
-        -- Create a linear record.
-        let foo: Foo := Foo(bar => 'a')
-        -- Consume the record by destructuring.
-        let { bar: Nat8 } := foo
-        -- Try to borrow it.
-        borrow fooref: &[Foo, rho] := &foo do
-            skip
-        end borrow
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    -- Create a linear record.
+    let foo: Foo := Foo(bar => 'a')
+    -- Consume the record by destructuring.
+    let { bar: Nat8 } := foo
+    -- Try to borrow it.
+    borrow fooref: &[Foo, rho] := &foo do
+        skip
+    end borrow
+    return ExitSuccess()
+end main

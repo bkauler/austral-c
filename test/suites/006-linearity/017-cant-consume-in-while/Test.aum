@@ -1,16 +1,14 @@
-module body Test
-    record Foo: Linear end
+record Foo: Linear end Foo
 
-    function consume(foo: Foo): Bool
-        let {} := foo
-        return false
-    end
+function consume(foo: Foo): Bool
+    let {} := foo
+    return false
+end consume
 
-    function main(): ExitCode
-        let foo: Foo := Foo()
-        while consume(foo) do
-            skip
-        end while
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let foo: Foo := Foo()
+    while consume(foo) do
+        skip
+    end while
+    return ExitSuccess()
+end main

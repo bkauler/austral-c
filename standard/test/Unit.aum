@@ -4,51 +4,50 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module body Standard.Test.Unit
-    function suiteHeading(heading: Span[Nat8, Static]): Unit
-        print("Suite: ")
-        printLn(heading)
-        return nil
-    end
+module Standard.Test.Unit
+function suiteHeading(heading: Span[Nat8, Static]): Unit
+    print("Suite: ")
+    printLn(heading)
+    return nil
+end suiteHeading
 
-    function testHeading(heading: Span[Nat8, Static]): Unit
-        print("    Test: ")
-        printLn(heading)
-        return nil
-    end
+function testHeading(heading: Span[Nat8, Static]): Unit
+    print("    Test: ")
+    printLn(heading)
+    return nil
+end testHeading
 
-    function assertTrue(value: Bool, message: Span[Nat8, Static]): Unit
-        print("        Assert: ")
-        print(message)
-        if value then
-            printLn(" ✓")
-        else
-            abort("Assertion failed (assertTrue).")
-        end if
-        return nil
-    end
-
-    function assertFalse(value: Bool, message: Span[Nat8, Static]): Unit
-        print("        Assert: ")
-        print(message)
-        if not value then
-            printLn(" ✓")
-        else
-            abort("Assertion failed (assertFalse).")
-        end if
-        return nil
-    end
-
-    function assertSuccess(message: Span[Nat8, Static]): Unit
-        print("        Assert: ")
-        print(message)
+function assertTrue(value: Bool, message: Span[Nat8, Static]): Unit
+    print("        Assert: ")
+    print(message)
+    if value then
         printLn(" ✓")
-        return nil
-    end
+    else
+        abort("Assertion failed (assertTrue).")
+    end if
+    return nil
+end assertTrue
 
-    function assertFailure(message: Span[Nat8, Static]): Unit
-        print("        Assert failure: ")
-        print(message)
-        abort("Assertion failed (assertFailure).")
-    end
-end module body
+function assertFalse(value: Bool, message: Span[Nat8, Static]): Unit
+    print("        Assert: ")
+    print(message)
+    if not value then
+        printLn(" ✓")
+    else
+        abort("Assertion failed (assertFalse).")
+    end if
+    return nil
+end assertFalse
+
+function assertSuccess(message: Span[Nat8, Static]): Unit
+    print("        Assert: ")
+    print(message)
+    printLn(" ✓")
+    return nil
+end assertSuccess
+
+function assertFailure(message: Span[Nat8, Static]): Unit
+    print("        Assert failure: ")
+    print(message)
+    abort("Assertion failed (assertFailure).")
+end assertFailure

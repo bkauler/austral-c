@@ -1,10 +1,8 @@
 
-module body Test
-    function main() : ExitCode
-        let a: Int8     := 10
-        let b: Int64    := 20
-        let c: Int8     := a * b
-        return ExitSuccess()
-    end
-end module body
+function main() : ExitCode
+    let a: Int8     := 10
+    let b: Int64    := 20
+    let c: Int8     := a * b
+    return ExitSuccess()
+end main
     

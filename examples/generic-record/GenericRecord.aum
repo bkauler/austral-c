@@ -1,7 +1,6 @@
-module body Example.GenericRecord
-    function main(): ExitCode
-        let R: Pair[Int32] := Pair(left => 10, right => 10)
-        let V: Int32 := R.left
-        return ExitSuccess()
-    end
-end module body
+module Example.GenericRecord
+function main(): ExitCode
+    let R: Pair[Int32] := Pair(left => 10, right => 10)
+    let V: Int32 := R.left
+    return ExitSuccess()
+end main

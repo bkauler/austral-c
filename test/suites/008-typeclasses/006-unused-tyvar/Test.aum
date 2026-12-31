@@ -1,20 +1,18 @@
-module body Test
-    typeclass TC(T: Free)
-        method Accept(x: T): Unit
-    end
+typeclass TC(T: Free)
+    method Accept(x: T): Unit
+end TC
 
-    record Holder[A: Free]: Free
-        a: A
-    end
+record Holder[A: Free]: Free
+    a: A
+end Holder
 
-    generic [A: Free, B: Free]
-    instance TC(Holder[A])
-        method Accept(x: Holder[A]): Unit
-            return nil
-        end
-    end
+generic [A: Free, B: Free]
+instance TC(Holder[A])
+    method Accept(x: Holder[A]): Unit
+        return nil
+    end Accept
+end TC
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

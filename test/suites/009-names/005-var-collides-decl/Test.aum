@@ -1,8 +1,6 @@
-module body Test
-    constant foo: Bool := true
+constant foo: Bool := true
 
-    function main(): ExitCode
-        let foo: Int32 := 10
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let foo: Int32 := 10
+    return ExitSuccess()
+end main

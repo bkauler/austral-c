@@ -1,7 +1,5 @@
-module body Test
-    function main(): ExitCode
-        var x: Int32 := 10
-        x := "This shouldn't work."
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    var x: Int32 := 10
+    x := "This shouldn't work."
+    return ExitSuccess()
+end main

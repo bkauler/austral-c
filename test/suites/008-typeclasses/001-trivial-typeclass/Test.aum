@@ -1,57 +1,55 @@
 pragma Unsafe_Module
 
-module body Test
-    pragma Foreign_Import(External_Name => "puts")
-    function Put_String(str: Span[Nat8, Static]): Int32
-    end
+pragma Foreign_Import(External_Name => "puts")
+function Put_String(str: Span[Nat8, Static]): Int32
+end Put_String
 
-    typeclass PrintFree(T: Free)
-        method PrintF(x: T): Unit
-    end
+typeclass PrintFree(T: Free)
+    method PrintF(x: T): Unit
+end PrintFree
 
-    instance PrintFree(Nat8)
-        method PrintF(x: Nat8): Unit
-            Put_String("Nat8")
-            return nil
-        end
-    end
+instance PrintFree(Nat8)
+    method PrintF(x: Nat8): Unit
+        Put_String("Nat8")
+        return nil
+    end PrintF
+end PrintFree
 
-    instance PrintFree(Nat16)
-        method PrintF(x: Nat16): Unit
-            Put_String("Nat16")
-            return nil
-        end
-    end
+instance PrintFree(Nat16)
+    method PrintF(x: Nat16): Unit
+        Put_String("Nat16")
+        return nil
+    end PrintF
+end PrintFree
 
-    instance PrintFree(Float64)
-        method PrintF(x: Float64): Unit
-            Put_String("Float64")
-            return nil
-        end
-    end
+instance PrintFree(Float64)
+    method PrintF(x: Float64): Unit
+        Put_String("Float64")
+        return nil
+    end PrintF
+end PrintFree
 
-    generic [U: Type, R: Region]
-    instance PrintFree(&[U, R])
-        method PrintF(x: &[U, R]): Unit
-            Put_String("REF")
-            return nil
-        end
-    end
+generic [U: Type, R: Region]
+instance PrintFree(&[U, R])
+    method PrintF(x: &[U, R]): Unit
+        Put_String("REF")
+        return nil
+    end PrintF
+end PrintFree
 
-    record Foo: Linear
-    end
+record Foo: Linear
+end Foo
 
-    function main(): ExitCode
-        let n8: Nat8 := 'a'
-        PrintF(n8)
-        PrintF('a' : Nat16)
-        PrintF(3.14)
-        let foo: Foo := Foo()
-        borrow fooref: &[Foo, rho] := &foo do
-            PrintF(fooref)
-        end borrow
-        PrintF(&foo)
-        let {} := foo
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let n8: Nat8 := 'a'
+    PrintF(n8)
+    PrintF('a' : Nat16)
+    PrintF(3.14)
+    let foo: Foo := Foo()
+    borrow fooref: &[Foo, rho] := &foo do
+        PrintF(fooref)
+    end borrow
+    PrintF(&foo)
+    let {} := foo
+    return ExitSuccess()
+end main

@@ -8,23 +8,22 @@
 Type classes for representing partial and total equivalence relations.
 """
 module Standard.Equality
-    """
-    Represents a partial equivalence relation, that is, a total equivalence
-    relation that is non-reflexive.
-    """
-    typeclass PartialEquality(T: Type)
-        generic [R: Region, S: Region]
-        method partialEq(a: &[T, R], b: &[T, S]): Bool
-    end
+"""
+Represents a partial equivalence relation, that is, a total equivalence
+relation that is non-reflexive.
+"""
+typeclass PartialEquality(T: Type)
+    generic [R: Region, S: Region]
+    method partialEq(a: &[T, R], b: &[T, S]): Bool
+end PartialEquality
 
-    """
-    Represents a total equivalence relation.
-    """
-    typeclass Equality(T: Type)
-        generic [R: Region, S: Region]
-        method equal(a: &[T, R], b: &[T, S]): Bool
-    end
+"""
+Represents a total equivalence relation.
+"""
+typeclass Equality(T: Type)
+    generic [R: Region, S: Region]
+    method equal(a: &[T, R], b: &[T, S]): Bool
+end Equality
 
-    instance PartialEquality(Unit)
-    instance Equality(Unit)
-end module
+instance PartialEquality(Unit)
+instance Equality(Unit)

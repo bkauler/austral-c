@@ -19,36 +19,35 @@ import Standard.ByteString (
 )
 
 module Standard.IO.Terminal
-    type StandardOutput: Linear
-    
-    type StandardError: Linear
-    
-    type StandardInput: Linear
+type StandardOutput: Linear
 
-    generic [R: Region]
-    function acquireOutput(term: &![TerminalCapability, R]): StandardOutput
+type StandardError: Linear
 
-    generic [R: Region]
-    function acquireError(term: &![TerminalCapability, R]): StandardError
+type StandardInput: Linear
 
-    generic [R: Region]
-    function acquireInput(term: &![TerminalCapability, R]): StandardInput
+generic [R: Region]
+function acquireOutput(term: &![TerminalCapability, R]): StandardOutput
 
-    function releaseOutput(stream: StandardOutput): Unit
+generic [R: Region]
+function acquireError(term: &![TerminalCapability, R]): StandardError
 
-    function releaseError(stream: StandardError): Unit
+generic [R: Region]
+function acquireInput(term: &![TerminalCapability, R]): StandardInput
 
-    function releaseInput(stream: StandardInput): Unit
-    
-    instance ByteOutputStream(StandardOutput)
+function releaseOutput(stream: StandardOutput): Unit
 
-    instance ByteOutputStream(StandardError)
+function releaseError(stream: StandardError): Unit
 
-    instance ByteInputStream(StandardInput)
+function releaseInput(stream: StandardInput): Unit
 
-    """
-    Read a line from the standard input.
-    """
-    generic [R: Region]
-    function readLine(stdin: &![StandardInput, R]): ByteString
-end module
+instance ByteOutputStream(StandardOutput)
+
+instance ByteOutputStream(StandardError)
+
+instance ByteInputStream(StandardInput)
+
+"""
+Read a line from the standard input.
+"""
+generic [R: Region]
+function readLine(stdin: &![StandardInput, R]): ByteString

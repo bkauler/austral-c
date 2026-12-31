@@ -1,9 +1,8 @@
 -- this is; a comment.
-module body T
-    record B: Free v: Int32; w: Int32; end
-    function main(): ExitCode   -- is it? yes;
-        let s: Span[Nat8, Static] := "is; end module body."  -- x;
-        let c: Nat8 := ';'; let n: Int32 := 1'000
-        return ExitSuccess()
-    end
-end module body
+module T
+record B: Free v: Int32; w: Int32; end
+function main(): ExitCode   -- is it? yes;
+    let s: Span[Nat8, Static] := "is; end module body."  -- x;
+    let c: Nat8 := ';'; let n: Int32 := 1'000
+    return ExitSuccess()
+end main

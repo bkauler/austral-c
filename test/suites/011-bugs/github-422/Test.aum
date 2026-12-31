@@ -1,6 +1,4 @@
-module body Test
-  function main(): ExitCode
-    return ExitSuccess()
-  end
-end module body
+function main(): ExitCode
+  return ExitSuccess()
+end main
 -- test

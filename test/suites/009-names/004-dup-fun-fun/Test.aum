@@ -1,13 +1,11 @@
-module body Test
-    function A(): Unit
-        return nil
-    end
+function A(): Unit
+    return nil
+end A
 
-    function A(): Unit
-        return nil
-    end
+function A(): Unit
+    return nil
+end A
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

@@ -1,11 +1,9 @@
-module body Test
-    record R: Free
-        x: Int32
-    end
+record R: Free
+    x: Int32
+end R
 
-    function main(): ExitCode
-        let Rec : R := R(x => 10)
-        let y: Int32 := Rec.x
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let Rec : R := R(x => 10)
+    let y: Int32 := Rec.x
+    return ExitSuccess()
+end main

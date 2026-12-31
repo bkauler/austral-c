@@ -1,10 +1,8 @@
-module body Test
-    function foo(a: Unit, b: Unit): Unit
-        return a
-    end
+function foo(a: Unit, b: Unit): Unit
+    return a
+end foo
 
-    function main(): ExitCode
-        foo(nil)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    foo(nil)
+    return ExitSuccess()
+end main

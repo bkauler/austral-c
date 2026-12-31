@@ -1,6 +1,4 @@
-module body Test
-    function main(root: RootCapability): ExitCode
-        surrenderRoot(root)
-        return ExitSuccess()
-    end
-end module body
+function main(root: RootCapability): ExitCode
+    surrenderRoot(root)
+    return ExitSuccess()
+end main

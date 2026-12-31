@@ -1,9 +1,8 @@
-module body T
-    function main(): ExitCode
-        let x: Int32 := 1
-        borrow r: &[Bool, R] := &x do
-            skip
-        end borrow
-        return ExitSuccess()
-    end
-end module body
+module T
+function main(): ExitCode
+    let x: Int32 := 1
+    borrow r: &[Bool, R] := &x do
+        skip
+    end borrow
+    return ExitSuccess()
+end main

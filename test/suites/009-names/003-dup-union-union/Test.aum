@@ -1,9 +1,7 @@
-module body Test
-    union A: Free end
+union A: Free end A
 
-    union A: Free end
+union A: Free end A
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

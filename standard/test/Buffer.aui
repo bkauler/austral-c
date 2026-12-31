@@ -5,5 +5,4 @@
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
 module Standard.Test.Buffer
-    function bufferTestSuite(): Unit
-end module
+function bufferTestSuite(): Unit

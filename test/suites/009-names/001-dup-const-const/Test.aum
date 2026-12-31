@@ -1,9 +1,7 @@
-module body Test
-    constant A: Int32 := 0
+constant A: Int32 := 0
 
-    constant A: Int32 := 1
+constant A: Int32 := 1
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

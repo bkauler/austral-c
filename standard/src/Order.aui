@@ -8,43 +8,42 @@
 Type classes for representing partial and total ordering relations.
 """
 module Standard.Order
-    """
-    Represents the result of comparing the order of two values.
-    """
-    union Ordering: Free
-        case LessThan
-        case Equal
-        case GreaterThan
-    end
+"""
+Represents the result of comparing the order of two values.
+"""
+union Ordering: Free
+    case LessThan
+    case Equal
+    case GreaterThan
+end Ordering
 
-    """
-    Represents the result of comparing two values for (partial) order.
-    """
-    union PartialOrdering: Free
-        case Comparable
-            order: Ordering
-        case Incomparable
-    end
+"""
+Represents the result of comparing two values for (partial) order.
+"""
+union PartialOrdering: Free
+    case Comparable
+        order: Ordering
+    case Incomparable
+end PartialOrdering
 
-    """
-    Represents a partial order.
-    """
-    typeclass PartialOrder(T: Type)
-        generic [R: Region, S: Region]
-        method partialCompare(a: &[T, R], b: &[T, S]): PartialOrdering
-    end
+"""
+Represents a partial order.
+"""
+typeclass PartialOrder(T: Type)
+    generic [R: Region, S: Region]
+    method partialCompare(a: &[T, R], b: &[T, S]): PartialOrdering
+end PartialOrder
 
-    """
-    Represents a total order.
-    """
-    typeclass TotalOrder(T: Type)
-        generic [R: Region, S: Region]
-        method compare(a: &[T, R], b: &[T, S]): Ordering
-    end
+"""
+Represents a total order.
+"""
+typeclass TotalOrder(T: Type)
+    generic [R: Region, S: Region]
+    method compare(a: &[T, R], b: &[T, S]): Ordering
+end TotalOrder
 
-    generic [T: Type(TotalOrder), R: Region, S: Region]
-    function equal(a: &[T, R], b: &[T, S]): Bool
+generic [T: Type(TotalOrder), R: Region, S: Region]
+function equal(a: &[T, R], b: &[T, S]): Bool
 
-    instance PartialOrder(Nat8)
-    instance TotalOrder(Nat8)
-end module
+instance PartialOrder(Nat8)
+instance TotalOrder(Nat8)

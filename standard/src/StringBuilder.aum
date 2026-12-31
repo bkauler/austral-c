@@ -16,36 +16,35 @@ import Standard.Buffer (
     insertBack
 )
 
-module body Standard.StringBuilder
-    record StringBuilder: Linear
-        buffer: Buffer[Nat8]
-    end
+module Standard.StringBuilder
+record StringBuilder: Linear
+    buffer: Buffer[Nat8]
+end StringBuilder
 
-    function makeStringBuilder(): StringBuilder
-        let buffer: Buffer[Nat8] := allocateEmpty()
-        return StringBuilder(buffer => buffer)
-    end
+function makeStringBuilder(): StringBuilder
+    let buffer: Buffer[Nat8] := allocateEmpty()
+    return StringBuilder(buffer => buffer)
+end makeStringBuilder
 
-    generic [R: Region]
-    function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit
-        insertBack(&(builder->buffer), byte)
-        return nil
-    end
+generic [R: Region]
+function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit
+    insertBack(&(builder->buffer), byte)
+    return nil
+end writeByte
 
-    generic [R: Region, S: Region]
-    function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit
-        if length(string) > 0 then
-            for i from 0 to length(string) - 1 do
-                borrow ref: &![StringBuilder, T] := &~builder do
-                    insertBack(&(ref->buffer), nth(string, i))
-                end borrow
-            end for
-        end if
-        return nil
-    end
+generic [R: Region, S: Region]
+function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit
+    if length(string) > 0 then
+        for i from 0 to length(string) - 1 do
+            borrow ref: &![StringBuilder, T] := &~builder do
+                insertBack(&(ref->buffer), nth(string, i))
+            end borrow
+        end for
+    end if
+    return nil
+end writeString
 
-    function finalize(builder: StringBuilder): ByteString
-        let { buffer: Buffer[Nat8] } := builder
-        return fromByteBuffer(buffer)
-    end
-end module body 
+function finalize(builder: StringBuilder): ByteString
+    let { buffer: Buffer[Nat8] } := builder
+    return fromByteBuffer(buffer)
+end finalize

@@ -1,17 +1,15 @@
 import Test_Type (Foo)
 
-module body Test
-    typeclass Acceptable(T: Free)
-        method Accept(value: T): Unit
-    end
+typeclass Acceptable(T: Free)
+    method Accept(value: T): Unit
+end Acceptable
 
-    instance Acceptable(Foo)
-        method Accept(value: Foo): Unit
-            return nil
-        end
-    end
+instance Acceptable(Foo)
+    method Accept(value: Foo): Unit
+        return nil
+    end Accept
+end Acceptable
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

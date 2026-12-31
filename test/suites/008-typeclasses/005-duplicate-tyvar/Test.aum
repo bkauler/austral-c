@@ -1,21 +1,19 @@
-module body Test
-    typeclass TC(T: Free)
-        method Accept(x: T): Unit
-    end
+typeclass TC(T: Free)
+    method Accept(x: T): Unit
+end TC
 
-    record Pair[A: Free, B: Free]: Free
-        a: A
-        b: B
-    end
+record Pair[A: Free, B: Free]: Free
+    a: A
+    b: B
+end Pair
 
-    generic [T: Free]
-    instance TC(Pair[T, T])
-        method Accept(x: Pair[T, T]): Unit
-            return nil
-        end
-    end
+generic [T: Free]
+instance TC(Pair[T, T])
+    method Accept(x: Pair[T, T]): Unit
+        return nil
+    end Accept
+end TC
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

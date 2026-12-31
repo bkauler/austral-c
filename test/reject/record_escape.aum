@@ -1,14 +1,13 @@
-module body Test
+module Test
 
-    record B[R: Region]: Free r: &[Int32, R]; end
-    generic [R: Region]
-    function f(r: &[Int32, R]): B[R]
-        let x: Int32 := 1
-        borrow xr: &[Int32, X] := &x do
-            return B(r => xr)
-        end borrow
-    end
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+record B[R: Region]: Free r: &[Int32, R]; end
+generic [R: Region]
+function f(r: &[Int32, R]): B[R]
+    let x: Int32 := 1
+    borrow xr: &[Int32, X] := &x do
+        return B(r => xr)
+    end borrow
+end f
+function main(): ExitCode
+    return ExitSuccess()
+end main

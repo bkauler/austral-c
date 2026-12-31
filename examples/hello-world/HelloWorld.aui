@@ -1,3 +1,2 @@
 module Example.HelloWorld
-    function main(): ExitCode
-end module
+function main(): ExitCode

@@ -2,55 +2,54 @@
 Module interface docstring.
 """
 module Test
-    """
-    Public constant docstring.
-    """
-    constant pi : Float64
+"""
+Public constant docstring.
+"""
+constant pi : Float64
 
+"""
+Public record docstring.
+"""
+record Vec2: Free
     """
-    Public record docstring.
+    Record slot.
     """
-    record Vec2: Free
-        """
-        Record slot.
-        """
-        x: Float32
-        y: Float32
-    end
+    x: Float32
+    y: Float32
+end Vec2
 
+"""
+Public union docstring.
+"""
+union Color: Free
     """
-    Public union docstring.
+    Union case.
     """
-    union Color: Free
+    case Red
+    case Green
+    case Blue
         """
-        Union case.
+        Union case slot.
         """
-        case Red
-        case Green
-        case Blue
-            """
-            Union case slot.
-            """
-            value: Int32
-    end
+        value: Int32
+end Color
 
+"""
+Public typeclass docstring.
+"""
+typeclass Fooable(T: Free)
     """
-    Public typeclass docstring.
+    Public method.
     """
-    typeclass Fooable(T: Free)
-        """
-        Public method.
-        """
-        method foo(value: T): Unit
-    end
+    method foo(value: T): Unit
+end Fooable
 
-    """
-    Public instance docstring.
-    """
-    instance Fooable(Int32)
+"""
+Public instance docstring.
+"""
+instance Fooable(Int32)
 
-    """
-    Public function docstring.
-    """
-    function main(): ExitCode
-end module
+"""
+Public function docstring.
+"""
+function main(): ExitCode

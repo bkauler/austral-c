@@ -1,11 +1,9 @@
-module body Test
-    generic [T: Free]
-    function bar(x: T): T
-        return x
-    end
+generic [T: Free]
+function bar(x: T): T
+    return x
+end bar
 
-    function main(): ExitCode
-        let f: Fn[Nat8, Nat8] := bar
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let f: Fn[Nat8, Nat8] := bar
+    return ExitSuccess()
+end main

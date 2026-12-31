@@ -1,12 +1,10 @@
-module body Test
-    record R : Linear
-        x: Int32
-    end
+record R : Linear
+    x: Int32
+end R
 
-    function main(): ExitCode
-        let r: R := R(x => 32)
-        let { x as x1: Int32 } := r
-        let { x as x2: Int32 } := r
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let r: R := R(x => 32)
+    let { x as x1: Int32 } := r
+    let { x as x2: Int32 } := r
+    return ExitSuccess()
+end main

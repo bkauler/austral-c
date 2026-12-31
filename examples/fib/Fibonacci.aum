@@ -1,15 +1,14 @@
-module body Example.Fibonacci
-    function Fibonacci(n: Nat64): Nat64
-        -- A simple recursive implementation.
-        if n < 2 then
-            return n
-        else
-            return Fibonacci(n - 1) + Fibonacci(n - 2)
-        end if
-    end
+module Example.Fibonacci
+function Fibonacci(n: Nat64): Nat64
+    -- A simple recursive implementation.
+    if n < 2 then
+        return n
+    else
+        return Fibonacci(n - 1) + Fibonacci(n - 2)
+    end if
+end Fibonacci
 
-    function main(): ExitCode
-        Fibonacci(30)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    Fibonacci(30)
+    return ExitSuccess()
+end main

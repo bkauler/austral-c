@@ -1,4 +1,3 @@
-module body Test_Type
-    record Foo: Free
-    end
-end module body
+module Test_Type
+record Foo: Free
+end Foo

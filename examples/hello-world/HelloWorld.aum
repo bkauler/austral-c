@@ -1,6 +1,5 @@
-module body Example.HelloWorld
-    function main(): ExitCode
-        printLn("Hello, world!")
-        return ExitSuccess()
-    end
-end module body
+module Example.HelloWorld
+function main(): ExitCode
+    printLn("Hello, world!")
+    return ExitSuccess()
+end main

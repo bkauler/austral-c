@@ -5,56 +5,55 @@
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
 module Standard.Tuples
-    record Pair[A: Type, B: Type]: Type
-        first:  A
-        second: B
-    end
+record Pair[A: Type, B: Type]: Type
+    first:  A
+    second: B
+end Pair
 
-    record Triple[A: Type, B: Type, C: Type]: Type
-        first:  A
-        second: B
-        third:  C
-    end
+record Triple[A: Type, B: Type, C: Type]: Type
+    first:  A
+    second: B
+    third:  C
+end Triple
 
-    record Tuple4[
-        A: Type,
-        B: Type,
-        C: Type,
-        D: Type
-    ]: Type
-        first:  A
-        second: B
-        third:  C
-        fourth: D
-    end
+record Tuple4[
+    A: Type,
+    B: Type,
+    C: Type,
+    D: Type
+]: Type
+    first:  A
+    second: B
+    third:  C
+    fourth: D
+end Tuple4
 
-    record Tuple5[
-        A: Type,
-        B: Type,
-        C: Type,
-        D: Type,
-        E: Type
-    ]: Type
-        first:  A
-        second: B
-        third:  C
-        fourth: D
-        fifth:  E
-    end
+record Tuple5[
+    A: Type,
+    B: Type,
+    C: Type,
+    D: Type,
+    E: Type
+]: Type
+    first:  A
+    second: B
+    third:  C
+    fourth: D
+    fifth:  E
+end Tuple5
 
-    record Tuple6[
-        A: Type,
-        B: Type,
-        C: Type,
-        D: Type,
-        E: Type,
-        F: Type
-    ]: Type
-        first:  A
-        second: B
-        third:  C
-        fourth: D
-        fifth:  E
-        sixth:  F
-    end
-end module
+record Tuple6[
+    A: Type,
+    B: Type,
+    C: Type,
+    D: Type,
+    E: Type,
+    F: Type
+]: Type
+    first:  A
+    second: B
+    third:  C
+    fourth: D
+    fifth:  E
+    sixth:  F
+end Tuple6

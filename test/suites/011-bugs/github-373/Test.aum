@@ -1,15 +1,13 @@
-module body Test
-    record B : Linear
-        x : Int32
-    end
-    record A : Linear
-        b: B
-    end
+record B : Linear
+    x : Int32
+end B
+record A : Linear
+    b: B
+end A
 
-    function main(): ExitCode
-        let a: A := A(b => B(x => 5))
-        let { b as b1: B } := a
-        let { x as x1: Int32 } := b1
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let a: A := A(b => B(x => 5))
+    let { b as b1: B } := a
+    let { x as x1: Int32 } := b1
+    return ExitSuccess()
+end main

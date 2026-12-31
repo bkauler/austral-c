@@ -1,23 +1,21 @@
-module body Test
-  record Wrapper : Linear
-    val : Int32
-  end
+record Wrapper : Linear
+  val : Int32
+end Wrapper
 
-  function get (n : Int32) : Wrapper
-    return Wrapper( val => 42 )
-  end
+function get (n : Int32) : Wrapper
+  return Wrapper( val => 42 )
+end get
 
-  function drop(w : Wrapper) : Unit
-    let { val : Int32 }  := w
-    printLn("Dropping")
-    printLn(val)
-    return nil
-  end
+function drop(w : Wrapper) : Unit
+  let { val : Int32 }  := w
+  printLn("Dropping")
+  printLn(val)
+  return nil
+end drop
 
-  function main() : ExitCode
-    let w : Wrapper := Wrapper( val => 42 )
-    printLn(w.val)
-    drop(w) -- consume
-    return ExitSuccess()
-  end
-end module body
+function main() : ExitCode
+  let w : Wrapper := Wrapper( val => 42 )
+  printLn(w.val)
+  drop(w) -- consume
+  return ExitSuccess()
+end main

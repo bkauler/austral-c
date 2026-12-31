@@ -5,5 +5,4 @@
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
 module Standard.Test.Equality
-    function equalityTestSuite(): Unit
-end module
+function equalityTestSuite(): Unit

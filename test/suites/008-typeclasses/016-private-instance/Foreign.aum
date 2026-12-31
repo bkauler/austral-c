@@ -1,10 +1,8 @@
-module body Foreign
-    """
-    Private instance.
-    """
-    instance Foo(Bool)
-        method foo(value: Bool): Unit
-            return nil
-        end
-    end
-end module body
+"""
+Private instance.
+"""
+instance Foo(Bool)
+    method foo(value: Bool): Unit
+        return nil
+    end foo
+end Foo

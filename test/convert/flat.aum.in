@@ -1,0 +1,22 @@
+module body c is
+
+    record R: Free is
+        v: Int32;
+    end;
+
+    generic [T: Type]
+    function id(x: T): T is
+        return x;
+    end;
+
+    function long(
+        a: Int32,
+        b: Int32
+    ): Int32 is
+        if a = b then
+            return a;
+        end if;
+        return b;
+    end;
+
+end module body.

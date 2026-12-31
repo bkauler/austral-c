@@ -1,34 +1,32 @@
-module body Test
-    union Color: Free
-        case Red
-        case Green
-        case Blue
-    end
+union Color: Free
+    case Red
+    case Green
+    case Blue
+end Color
 
-    union Number: Free
-        case Integer
-            value: Int32
-        case Float
-            value: Float64
-    end
+union Number: Free
+    case Integer
+        value: Int32
+    case Float
+        value: Float64
+end Number
 
-    function main(): ExitCode
-        let C : Color := Red()
-        case C of
-            when Red do
-                skip
-            when Green do
-                skip
-            when Blue do
-                skip
-        end case
-        let N : Number := Integer(value => 10)
-        case N of
-            when Integer(value: Int32) do
-                skip
-            when Float(value: Float64) do
-                skip
-        end case
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let C : Color := Red()
+    case C of
+        when Red do
+            skip
+        when Green do
+            skip
+        when Blue do
+            skip
+    end case
+    let N : Number := Integer(value => 10)
+    case N of
+        when Integer(value: Int32) do
+            skip
+        when Float(value: Float64) do
+            skip
+    end case
+    return ExitSuccess()
+end main

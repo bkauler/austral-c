@@ -1,0 +1,14 @@
+-- The original syntax must keep compiling until it is removed on purpose.
+module body Test is
+    record R: Free is
+        v: Int32;
+    end;
+
+    function main(): ExitCode is
+        let r: R := R(v => 1);
+        borrow r as ref in reg do
+            skip;
+        end;
+        return ExitSuccess();
+    end;
+end module body.

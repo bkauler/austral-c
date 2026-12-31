@@ -1,11 +1,9 @@
-module body Miss
-    typeclass C(T: Free)
-        method make(x: T): T
-    end
-    instance C(Int32)
-    end
-    function main(): ExitCode
-        printLn(make(1))
-        return ExitSuccess()
-    end
-end module body
+typeclass C(T: Free)
+    method make(x: T): T
+end C
+instance C(Int32)
+end C
+function main(): ExitCode
+    printLn(make(1))
+    return ExitSuccess()
+end main

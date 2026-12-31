@@ -9,15 +9,14 @@ import Standard.ByteString (
 )
 
 module Standard.StringBuilder
-    type StringBuilder: Linear
+type StringBuilder: Linear
 
-    function makeStringBuilder(): StringBuilder
+function makeStringBuilder(): StringBuilder
 
-    generic [R: Region]
-    function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit
+generic [R: Region]
+function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit
 
-    generic [R: Region, S: Region]
-    function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit
+generic [R: Region, S: Region]
+function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit
 
-    function finalize(builder: StringBuilder): ByteString
-end module 
+function finalize(builder: StringBuilder): ByteString

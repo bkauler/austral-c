@@ -1,23 +1,21 @@
-module body Test
-    record Foo: Linear
-    end
+record Foo: Linear
+end Foo
 
-    union Test: Free
-        case Pass
-        case Fail
-    end
+union Test: Free
+    case Pass
+    case Fail
+end Test
 
-    function main(): ExitCode
-        var foo: Foo := Foo()
-        var check: Test := Pass()
-        case check of
-            when Pass() do
-                let {} := foo
-                foo := Foo()
-            when Fail() do
-                skip
-        end case
-        let {} := foo
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    var foo: Foo := Foo()
+    var check: Test := Pass()
+    case check of
+        when Pass() do
+            let {} := foo
+            foo := Foo()
+        when Fail() do
+            skip
+    end case
+    let {} := foo
+    return ExitSuccess()
+end main

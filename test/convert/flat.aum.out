@@ -1,0 +1,18 @@
+record R: Free
+    v: Int32
+end R
+
+generic [T: Type]
+function id(x: T): T
+    return x
+end id
+
+function long(
+    a: Int32,
+    b: Int32
+): Int32
+    if a = b then
+        return a
+    end if
+    return b
+end long

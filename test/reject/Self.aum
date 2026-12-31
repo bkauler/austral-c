@@ -1,7 +1,5 @@
-module body Self
-    function main(): ExitCode
-        let r: &[Int32, Static] := r
-        printLn(!r)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let r: &[Int32, Static] := r
+    printLn(!r)
+    return ExitSuccess()
+end main

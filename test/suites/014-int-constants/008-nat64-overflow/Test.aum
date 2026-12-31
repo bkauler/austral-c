@@ -1,6 +1,4 @@
-module body Test
-    function main(): ExitCode
-        let n: Nat64 := 18'446'744'073'709'551'616
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let n: Nat64 := 18'446'744'073'709'551'616
+    return ExitSuccess()
+end main

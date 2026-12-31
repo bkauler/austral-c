@@ -1,10 +1,8 @@
-module body Test
-    pragma Foreign_Export(External_Name => "id")
-    function id(x: Int32): Int32
-        return x
-    end
+pragma Foreign_Export(External_Name => "id")
+function id(x: Int32): Int32
+    return x
+end id
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

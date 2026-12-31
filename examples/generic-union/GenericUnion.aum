@@ -1,13 +1,12 @@
-module body Example.GenericUnion
-    union Optional2[T: Type]: Type
-        case None2
-        case Some2
-            value: T
-    end
+module Example.GenericUnion
+union Optional2[T: Type]: Type
+    case None2
+    case Some2
+        value: T
+end Optional2
 
-    function main(): ExitCode
-        let S: Optional2[Int32] := Some2(value => 10)
-        let N: Optional2[Int32] := None2()
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let S: Optional2[Int32] := Some2(value => 10)
+    let N: Optional2[Int32] := None2()
+    return ExitSuccess()
+end main

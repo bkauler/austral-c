@@ -1,20 +1,18 @@
-module body Test
-    record R : Linear
-        x: Int32
-    end
+record R : Linear
+    x: Int32
+end R
 
-    function consume(rec: R): Unit
-        let { x: Int32 } := rec
-        return nil
-    end
+function consume(rec: R): Unit
+    let { x: Int32 } := rec
+    return nil
+end consume
 
-    function foo(x: Unit, y: Unit): Unit
-        return nil
-    end
+function foo(x: Unit, y: Unit): Unit
+    return nil
+end foo
 
-    function main(): ExitCode
-        let r: R := R(x => 32)
-        foo(consume(r), consume(r))
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let r: R := R(x => 32)
+    foo(consume(r), consume(r))
+    return ExitSuccess()
+end main

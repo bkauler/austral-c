@@ -1,7 +1,6 @@
 module Example.Fibonacci
-    """
-    The fibonacci function.
-    """
-    function Fibonacci(n: Nat64): Nat64
-    function main(): ExitCode
-end module
+"""
+The fibonacci function.
+"""
+function Fibonacci(n: Nat64): Nat64
+function main(): ExitCode

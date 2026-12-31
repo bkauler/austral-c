@@ -1,7 +1,5 @@
-module body Test
-    union Foo: Region end
+union Foo: Region end Foo
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

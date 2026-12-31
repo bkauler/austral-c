@@ -1,7 +1,5 @@
-module body Test
-    function main(): ExitCode
-        let a: Int32 := 10
-        a := 20
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let a: Int32 := 10
+    a := 20
+    return ExitSuccess()
+end main

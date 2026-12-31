@@ -23,130 +23,129 @@ import Standard.StringBuilder (
     writeByte as sbWriteByte
 )
 
-module body Standard.IO.Terminal
-    record StandardOutput: Linear
-    end
+module Standard.IO.Terminal
+record StandardOutput: Linear
+end StandardOutput
 
-    record StandardError: Linear
-    end
+record StandardError: Linear
+end StandardError
 
-    record StandardInput: Linear
-    end
+record StandardInput: Linear
+end StandardInput
 
+generic [R: Region]
+function acquireOutput(term: &![TerminalCapability, R]): StandardOutput
+    return StandardOutput()
+end acquireOutput
+
+generic [R: Region]
+function acquireError(term: &![TerminalCapability, R]): StandardError
+    return StandardError()
+end acquireError
+
+generic [R: Region]
+function acquireInput(term: &![TerminalCapability, R]): StandardInput
+    return StandardInput()
+end acquireInput
+
+function releaseOutput(stream: StandardOutput): Unit
+    let {} := stream
+    return nil
+end releaseOutput
+
+function releaseError(stream: StandardError): Unit
+    let {} := stream
+    return nil
+end releaseError
+
+function releaseInput(stream: StandardInput): Unit
+    let {} := stream
+    return nil
+end releaseInput
+
+instance ByteOutputStream(StandardOutput)
     generic [R: Region]
-    function acquireOutput(term: &![TerminalCapability, R]): StandardOutput
-        return StandardOutput()
-    end
-
-    generic [R: Region]
-    function acquireError(term: &![TerminalCapability, R]): StandardError
-        return StandardError()
-    end
-
-    generic [R: Region]
-    function acquireInput(term: &![TerminalCapability, R]): StandardInput
-        return StandardInput()
-    end
-
-    function releaseOutput(stream: StandardOutput): Unit
-        let {} := stream
+    method writeByte(stream: &![StandardOutput, R], byte: Nat8): Unit
+        let stdout: Address[Nat8] := getStdout()
+        case toInt32(byte) of
+            when Some(value as c: Int32) do
+                fputc(c, stdout)
+            when None do
+                skip
+        end case
         return nil
-    end
+    end writeByte
+end ByteOutputStream
 
-    function releaseError(stream: StandardError): Unit
-        let {} := stream
-        return nil
-    end
-
-    function releaseInput(stream: StandardInput): Unit
-        let {} := stream
-        return nil
-    end
-
-    instance ByteOutputStream(StandardOutput)
-        generic [R: Region]
-        method writeByte(stream: &![StandardOutput, R], byte: Nat8): Unit
-            let stdout: Address[Nat8] := getStdout()
-            case toInt32(byte) of
-                when Some(value as c: Int32) do
-                    fputc(c, stdout)
-                when None do
-                    skip
-            end case
-            return nil
-        end
-    end
-
-    instance ByteOutputStream(StandardError)
-        generic [R: Region]
-        method writeByte(stream: &![StandardError, R], byte: Nat8): Unit
-            let stderr: Address[Nat8] := getStderr()
-            case toInt32(byte) of
-                when Some(value as c: Int32) do
-                    fputc(c, stderr)
-                when None do
-                    skip
-            end case
-            return nil
-        end
-    end
-
-    instance ByteInputStream(StandardInput)
-        generic [R: Region]
-        method readByte(stream: &![StandardInput, R]): Option[Nat8]
-            let stdin: Address[Nat8] := getStdin()
-            let res: Int32 := fgetc(stdin)
-            if res = EOF then
-                return None()
-            else
-                return toNat8(res)
-            end if
-        end
-    end
-
+instance ByteOutputStream(StandardError)
     generic [R: Region]
-    function readLine(stdin: &![StandardInput, R]): ByteString
-        var sb: StringBuilder := makeStringBuilder()
-        var reading: Bool := true
-        while reading do
-            case readByte(&~stdin) of
-                when Some(value as byte: Nat8) do
-                    if (byte = '\r') or (byte = '\n') then
-                        reading := false
-                    else
-                        sbWriteByte(&!sb, byte)
-                    end if
-                when None do
-                    -- EOF.
+    method writeByte(stream: &![StandardError, R], byte: Nat8): Unit
+        let stderr: Address[Nat8] := getStderr()
+        case toInt32(byte) of
+            when Some(value as c: Int32) do
+                fputc(c, stderr)
+            when None do
+                skip
+        end case
+        return nil
+    end writeByte
+end ByteOutputStream
+
+instance ByteInputStream(StandardInput)
+    generic [R: Region]
+    method readByte(stream: &![StandardInput, R]): Option[Nat8]
+        let stdin: Address[Nat8] := getStdin()
+        let res: Int32 := fgetc(stdin)
+        if res = EOF then
+            return None()
+        else
+            return toNat8(res)
+        end if
+    end readByte
+end ByteInputStream
+
+generic [R: Region]
+function readLine(stdin: &![StandardInput, R]): ByteString
+    var sb: StringBuilder := makeStringBuilder()
+    var reading: Bool := true
+    while reading do
+        case readByte(&~stdin) of
+            when Some(value as byte: Nat8) do
+                if (byte = '\r') or (byte = '\n') then
                     reading := false
-            end case
-        end while
-        return finalize(sb)
-    end
+                else
+                    sbWriteByte(&!sb, byte)
+                end if
+            when None do
+                -- EOF.
+                reading := false
+        end case
+    end while
+    return finalize(sb)
+end readLine
 
-    --
-    -- Internal foreign bindings.
-    --
+--
+-- Internal foreign bindings.
+--
 
-    constant EOF: Int32 := -1
+constant EOF: Int32 := -1
 
-    function getStdout(): Address[Nat8]
-        return @embed(Address[Nat8], "au_stdout()")
-    end
+function getStdout(): Address[Nat8]
+    return @embed(Address[Nat8], "au_stdout()")
+end getStdout
 
-    function getStderr(): Address[Nat8]
-        return @embed(Address[Nat8], "au_stderr()")
-    end
+function getStderr(): Address[Nat8]
+    return @embed(Address[Nat8], "au_stderr()")
+end getStderr
 
-    function getStdin(): Address[Nat8]
-        return @embed(Address[Nat8], "au_stdin()")
-    end
+function getStdin(): Address[Nat8]
+    return @embed(Address[Nat8], "au_stdin()")
+end getStdin
 
-    pragma Foreign_Import(External_Name => "fputc")
-    function fputc(c: Int32, stream: Address[Nat8]): Int32
-    end
+pragma Foreign_Import(External_Name => "fputc")
+function fputc(c: Int32, stream: Address[Nat8]): Int32
+end fputc
 
-    pragma Foreign_Import(External_Name => "fgetc")
-    function fgetc(stream: Address[Nat8]): Int32
-    end
-end module body
+pragma Foreign_Import(External_Name => "fgetc")
+function fgetc(stream: Address[Nat8]): Int32
+end fgetc

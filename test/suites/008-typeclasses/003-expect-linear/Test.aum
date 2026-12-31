@@ -1,15 +1,13 @@
-module body Test
-    typeclass AcceptsLinear(T: Linear)
-        method Accept(x: T): Unit
-    end
+typeclass AcceptsLinear(T: Linear)
+    method Accept(x: T): Unit
+end AcceptsLinear
 
-    instance AcceptsLinear(Nat8)
-        method Accept(x: Nat8): Unit
-            return nil
-        end
-    end
+instance AcceptsLinear(Nat8)
+    method Accept(x: Nat8): Unit
+        return nil
+    end Accept
+end AcceptsLinear
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

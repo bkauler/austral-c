@@ -1,18 +1,16 @@
-module body Forge
-    generic [T: Free, U: Free, R: Region]
-    function confuse(witness: &[T, R], b: U): T
-        return b
-    end
+generic [T: Free, U: Free, R: Region]
+function confuse(witness: &[T, R], b: U): T
+    return b
+end confuse
 
-    function main(): ExitCode
-        let x: Int64 := 0
-        let address: Int64 := 4919
-        borrow xr: &[Int64, X] := &x do
-            borrow xrr: &[&[Int64, X], Y] := &xr do
-                let forged: &[Int64, X] := confuse(xrr, address)
-                printLn(!forged)
-            end borrow
+function main(): ExitCode
+    let x: Int64 := 0
+    let address: Int64 := 4919
+    borrow xr: &[Int64, X] := &x do
+        borrow xrr: &[&[Int64, X], Y] := &xr do
+            let forged: &[Int64, X] := confuse(xrr, address)
+            printLn(!forged)
         end borrow
-        return ExitSuccess()
-    end
-end module body
+    end borrow
+    return ExitSuccess()
+end main

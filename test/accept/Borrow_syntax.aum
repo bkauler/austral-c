@@ -1,37 +1,36 @@
-module body Test
-    record Box: Free
-        n: Int32
-    end
+module Test
+record Box: Free
+    n: Int32
+end Box
 
-    generic [R: Region]
-    function set(b: &![Box, R], value: Int32): Unit
-        b->n := value
-        return nil
-    end
+generic [R: Region]
+function set(b: &![Box, R], value: Int32): Unit
+    b->n := value
+    return nil
+end set
 
-    function main(): ExitCode
-        var x: Box := Box(n => 1)
-        -- current syntax
-        borrow r: &[Box, R] := &x do
-            printLn(r->n)
+function main(): ExitCode
+    var x: Box := Box(n => 1)
+    -- current syntax
+    borrow r: &[Box, R] := &x do
+        printLn(r->n)
+    end borrow
+    borrow w: &![Box, R] := &!x do
+        set(&~w, 2)
+        borrow v: &![Box, S] := &~w do
+            set(&~v, 3)
         end borrow
-        borrow w: &![Box, R] := &!x do
-            set(&~w, 2)
-            borrow v: &![Box, S] := &~w do
-                set(&~v, 3)
-            end borrow
+    end borrow
+    -- older syntax
+    borrow x as r in R do
+        printLn(r->n)
+    end borrow
+    borrow! x as w in R do
+        set(&~w, 4)
+        borrow~ w as v in S do
+            set(&~v, 5)
         end borrow
-        -- older syntax
-        borrow x as r in R do
-            printLn(r->n)
-        end
-        borrow! x as w in R do
-            set(&~w, 4)
-            borrow~ w as v in S do
-                set(&~v, 5)
-            end
-        end
-        printLn(x.n)
-        return ExitSuccess()
-    end
-end module body
+    end borrow
+    printLn(x.n)
+    return ExitSuccess()
+end main

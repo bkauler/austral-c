@@ -1,15 +1,13 @@
-module body Test
-    record R : Linear
-        x: Int32
-    end
+record R : Linear
+    x: Int32
+end R
 
-    function main(): ExitCode
-        let r: R := R(x => 32)
-        if true then
-            let { x: Int32 } := r
-        else
-            skip
-        end if
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let r: R := R(x => 32)
+    if true then
+        let { x: Int32 } := r
+    else
+        skip
+    end if
+    return ExitSuccess()
+end main

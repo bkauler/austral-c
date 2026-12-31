@@ -4,17 +4,16 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module body Standard.IO
-    record TerminalCapability: Linear
-    end
+module Standard.IO
+record TerminalCapability: Linear
+end TerminalCapability
 
-    generic [R: Region]
-    function acquireTerminal(root: &![RootCapability, R]): TerminalCapability
-        return TerminalCapability()
-    end
+generic [R: Region]
+function acquireTerminal(root: &![RootCapability, R]): TerminalCapability
+    return TerminalCapability()
+end acquireTerminal
 
-    function releaseTerminal(term: TerminalCapability): Unit
-        let {} := term
-        return nil
-    end
-end module body
+function releaseTerminal(term: TerminalCapability): Unit
+    let {} := term
+    return nil
+end releaseTerminal

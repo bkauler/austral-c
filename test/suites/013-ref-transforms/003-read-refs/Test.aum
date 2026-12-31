@@ -1,37 +1,35 @@
-module body Test
-    record Foo: Linear
-        bar: Bar
-    end
+record Foo: Linear
+    bar: Bar
+end Foo
 
-    record Bar: Linear
-        baz: Baz
-    end
+record Bar: Linear
+    baz: Baz
+end Bar
 
-    record Baz: Linear
-        i: Int32
-    end
+record Baz: Linear
+    i: Int32
+end Baz
 
-    function main(): ExitCode
-        -- Construct.
-        let baz: Baz := Baz(i => 10)
-        let bar: Bar := Bar(baz => baz)
-        let foo: Foo := Foo(bar => bar)
-        -- Borrow.
-        borrow fooref: &[Foo, R] := &foo do
-            -- Direct.
-            let a: &[Bar, R] := &(fooref->bar)
-            let b: &[Baz, R] := &(fooref->bar->baz)
-            let c: &[Int32, R] := &(fooref->bar->baz->i)
-            printLn(!c)
-            -- Indirect.
-            let d: &[Baz, R] := &(a->baz)
-            let e: &[Int32, R] := &(d->i)
-            printLn(!e)
-        end borrow
-        -- Destructure.
-        let { bar as bar2: Bar } := foo
-        let { baz as baz2: Baz } := bar2
-        let { i: Int32 } := baz2
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    -- Construct.
+    let baz: Baz := Baz(i => 10)
+    let bar: Bar := Bar(baz => baz)
+    let foo: Foo := Foo(bar => bar)
+    -- Borrow.
+    borrow fooref: &[Foo, R] := &foo do
+        -- Direct.
+        let a: &[Bar, R] := &(fooref->bar)
+        let b: &[Baz, R] := &(fooref->bar->baz)
+        let c: &[Int32, R] := &(fooref->bar->baz->i)
+        printLn(!c)
+        -- Indirect.
+        let d: &[Baz, R] := &(a->baz)
+        let e: &[Int32, R] := &(d->i)
+        printLn(!e)
+    end borrow
+    -- Destructure.
+    let { bar as bar2: Bar } := foo
+    let { baz as baz2: Baz } := bar2
+    let { i: Int32 } := baz2
+    return ExitSuccess()
+end main

@@ -15,20 +15,19 @@ import Standard.Test.StringBuilder (stringBuilderTestSuite)
 import Standard.Test.IO.Terminal (terminalTestSuite)
 import Standard.Test.IO.File (fileTestSuite)
 
-module body Standard.Test
-    function Main(root: RootCapability): ExitCode
-        var root2: RootCapability := root
-        tuplesTestSuite()
-        boundedTestSuite()
-        equalityTestSuite()
-        orderTestSuite()
-        boxTestSuite()
-        bufferTestSuite()
-        byteStringTestSuite()
-        stringBuilderTestSuite()
-        terminalTestSuite(&!root2)
-        fileTestSuite(&!root2)
-        surrenderRoot(root2)
-        return ExitSuccess()
-    end
-end module body
+module Standard.Test
+function Main(root: RootCapability): ExitCode
+    var root2: RootCapability := root
+    tuplesTestSuite()
+    boundedTestSuite()
+    equalityTestSuite()
+    orderTestSuite()
+    boxTestSuite()
+    bufferTestSuite()
+    byteStringTestSuite()
+    stringBuilderTestSuite()
+    terminalTestSuite(&!root2)
+    fileTestSuite(&!root2)
+    surrenderRoot(root2)
+    return ExitSuccess()
+end Main

@@ -8,16 +8,15 @@ import Austral.Memory (
     nullCheck
 )
 
-module body Example.Memory
-    function main(): ExitCode
-        let addr: Address[Int32] := allocate()
-        case nullCheck(addr) of
-            when Some(value: Pointer[Int32]) do
-                deallocate(value)
-            when None do
-                -- Do nothing.
-                skip
-        end case
-        return ExitSuccess()
-    end
-end module body
+module Example.Memory
+function main(): ExitCode
+    let addr: Address[Int32] := allocate()
+    case nullCheck(addr) of
+        when Some(value: Pointer[Int32]) do
+            deallocate(value)
+        when None do
+            -- Do nothing.
+            skip
+    end case
+    return ExitSuccess()
+end main

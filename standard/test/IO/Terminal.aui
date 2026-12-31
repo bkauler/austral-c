@@ -5,6 +5,5 @@
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
 module Standard.Test.IO.Terminal
-    generic [R: Region]
-    function terminalTestSuite(root: &![RootCapability, R]): Unit
-end module
+generic [R: Region]
+function terminalTestSuite(root: &![RootCapability, R]): Unit

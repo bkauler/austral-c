@@ -1,17 +1,15 @@
-module body Test
-      record Other: Linear
-          y: Nat32
-      end
+record Other: Linear
+    y: Nat32
+end Other
 
-      record Mut: Linear
-          x: Other
-      end
+record Mut: Linear
+    x: Other
+end Mut
 
-      function main(): ExitCode
-          let foo: Mut := Mut(x => Other(y => 5))
-          let { x as bar: Other } := foo
-          let { y: Nat32 } := bar
-          printLn(y)
-          return ExitSuccess()
-      end
-end module body
+function main(): ExitCode
+    let foo: Mut := Mut(x => Other(y => 5))
+    let { x as bar: Other } := foo
+    let { y: Nat32 } := bar
+    printLn(y)
+    return ExitSuccess()
+end main

@@ -1,11 +1,9 @@
-module body Test
-    function foo(x: Int32): Unit
-        x := 10
-        return nil
-    end
+function foo(x: Int32): Unit
+    x := 10
+    return nil
+end foo
 
-    function main(): ExitCode
-        foo(10)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    foo(10)
+    return ExitSuccess()
+end main

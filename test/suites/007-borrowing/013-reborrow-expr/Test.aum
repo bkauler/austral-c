@@ -1,23 +1,21 @@
-module body Test
-    record Foo: Linear
-        value: Int32
-    end
+record Foo: Linear
+    value: Int32
+end Foo
 
-    generic [R: Region]
-    function show(a: &![Foo, R]): Unit
-        print("value = ")
-        printLn(a->value)
-        return nil
-    end
+generic [R: Region]
+function show(a: &![Foo, R]): Unit
+    print("value = ")
+    printLn(a->value)
+    return nil
+end show
 
-    function main(): ExitCode
-        var foo: Foo := Foo(value => 10)
-        borrow fooref: &![Foo, R] := &!foo do
-            show(&~fooref)
-            show(&~fooref)
-            show(&~fooref)
-        end borrow
-        let { value: Int32 } := foo
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    var foo: Foo := Foo(value => 10)
+    borrow fooref: &![Foo, R] := &!foo do
+        show(&~fooref)
+        show(&~fooref)
+        show(&~fooref)
+    end borrow
+    let { value: Int32 } := foo
+    return ExitSuccess()
+end main

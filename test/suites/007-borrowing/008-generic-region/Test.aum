@@ -1,13 +1,11 @@
-module body Test
-    generic [R: Region]
-    function getInt(ref: &[RootCapability, R]): Int32
-        return 10
-    end
+generic [R: Region]
+function getInt(ref: &[RootCapability, R]): Int32
+    return 10
+end getInt
 
-    function main(root: RootCapability): ExitCode
-        print("value = ")
-        printLn(getInt(&root))
-        surrenderRoot(root)
-        return ExitSuccess()
-    end
-end module body
+function main(root: RootCapability): ExitCode
+    print("value = ")
+    printLn(getInt(&root))
+    surrenderRoot(root)
+    return ExitSuccess()
+end main

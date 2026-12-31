@@ -1,6 +1,4 @@
-module body Test
-    function main(): ExitCode
-        abort("Herp derp")
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    abort("Herp derp")
+    return ExitSuccess()
+end main

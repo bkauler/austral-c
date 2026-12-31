@@ -1,17 +1,15 @@
-module body Test
-    union Foo: Linear
-        case Blank
-    end
+union Foo: Linear
+    case Blank
+end Foo
 
-    function main(): ExitCode
-        let foo: Foo := Blank()
-        borrow fooref: &[Foo, R] := &foo do
-            &(fooref->foo)
-        end borrow
-        case foo of
-            when Blank do
-                skip
-        end case
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let foo: Foo := Blank()
+    borrow fooref: &[Foo, R] := &foo do
+        &(fooref->foo)
+    end borrow
+    case foo of
+        when Blank do
+            skip
+    end case
+    return ExitSuccess()
+end main

@@ -1,8 +1,6 @@
-module body Test
-    function main(): ExitCode
-        var x: Int32 := 10
-        x := 20
-        printLn(x)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    var x: Int32 := 10
+    x := 20
+    printLn(x)
+    return ExitSuccess()
+end main

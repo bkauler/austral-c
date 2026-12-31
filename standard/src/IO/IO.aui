@@ -8,29 +8,28 @@
 Capabilities and type classes for input/output.
 """
 module Standard.IO
-    """
-    Terminal access capability.
-    """
-    type TerminalCapability: Linear
+"""
+Terminal access capability.
+"""
+type TerminalCapability: Linear
 
-    """
-    Acquire a terminal capability from the root capability.
-    """
+"""
+Acquire a terminal capability from the root capability.
+"""
+generic [R: Region]
+function acquireTerminal(root: &![RootCapability, R]): TerminalCapability
+
+"""
+Release the terminal capability.
+"""
+function releaseTerminal(term: TerminalCapability): Unit
+
+typeclass ByteOutputStream(T: Type)
     generic [R: Region]
-    function acquireTerminal(root: &![RootCapability, R]): TerminalCapability
+    method writeByte(stream: &![T, R], byte: Nat8): Unit
+end ByteOutputStream
 
-    """
-    Release the terminal capability.
-    """
-    function releaseTerminal(term: TerminalCapability): Unit
-
-    typeclass ByteOutputStream(T: Type)
-        generic [R: Region]
-        method writeByte(stream: &![T, R], byte: Nat8): Unit
-    end
-
-    typeclass ByteInputStream(T: Type)
-        generic [R: Region]
-        method readByte(stream: &![T, R]): Option[Nat8]
-    end
-end module
+typeclass ByteInputStream(T: Type)
+    generic [R: Region]
+    method readByte(stream: &![T, R]): Option[Nat8]
+end ByteInputStream

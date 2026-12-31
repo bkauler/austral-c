@@ -1,27 +1,25 @@
 pragma Unsafe_Module
 
-module body Test
-    pragma Foreign_Import(External_Name => "putchar")
-    function Put_Character(character: Nat8): Int32
-    end
+pragma Foreign_Import(External_Name => "putchar")
+function Put_Character(character: Nat8): Int32
+end Put_Character
 
-    record Foo: Linear
-        bar: Nat8
-    end
+record Foo: Linear
+    bar: Nat8
+end Foo
 
-    function main(): ExitCode
-        -- Create a linear record.
-        let foo: Foo := Foo(bar => 'a')
-        -- Borrow it.
-        borrow fooref: &[Foo, rho] := &foo do
-            -- Extract a free value from the reference.
-            let subref: &[Nat8, rho] := &(fooref->bar)
-            let b: Nat8 := !subref
-            -- Print it.
-            Put_Character(b)
-        end borrow
-        -- Consume the record by destructuring.
-        let { bar: Nat8 } := foo
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    -- Create a linear record.
+    let foo: Foo := Foo(bar => 'a')
+    -- Borrow it.
+    borrow fooref: &[Foo, rho] := &foo do
+        -- Extract a free value from the reference.
+        let subref: &[Nat8, rho] := &(fooref->bar)
+        let b: Nat8 := !subref
+        -- Print it.
+        Put_Character(b)
+    end borrow
+    -- Consume the record by destructuring.
+    let { bar: Nat8 } := foo
+    return ExitSuccess()
+end main

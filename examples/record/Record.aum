@@ -1,11 +1,10 @@
-module body Example.Record
-    record R: Free
-        X: Int32
-    end
+module Example.Record
+record R: Free
+    X: Int32
+end R
 
-    function main(): ExitCode
-        let Rec : R := R(X => 10)
-        let Y: Int32 := Rec.X
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let Rec : R := R(X => 10)
+    let Y: Int32 := Rec.X
+    return ExitSuccess()
+end main

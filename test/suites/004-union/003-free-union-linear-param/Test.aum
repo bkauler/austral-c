@@ -1,8 +1,6 @@
-module body Test
-    union Foo[A: Type]: Free
-    end
+union Foo[A: Type]: Free
+end Foo
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

@@ -1,9 +1,7 @@
-module body Test
-    record A: Free end
+record A: Free end A
 
-    record A: Free end
+record A: Free end A
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

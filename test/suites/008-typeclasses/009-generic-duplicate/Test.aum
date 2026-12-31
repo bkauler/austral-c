@@ -1,27 +1,25 @@
-module body Test
-    typeclass Foo(T: Type)
-        method Accept(x: T): Unit
-    end
+typeclass Foo(T: Type)
+    method Accept(x: T): Unit
+end Foo
 
-    record Bar[T: Type]: Type
-    end
+record Bar[T: Type]: Type
+end Bar
 
-    generic [U: Linear]
-    instance Foo(Bar[U])
-        method Accept(x: Bar[U]): Unit
-            let {} := x
-            return nil
-        end
-    end
+generic [U: Linear]
+instance Foo(Bar[U])
+    method Accept(x: Bar[U]): Unit
+        let {} := x
+        return nil
+    end Accept
+end Foo
 
-    generic [U: Free]
-    instance Foo(Bar[U])
-        method Accept(x: Bar[U]): Unit
-            return nil
-        end
-    end
+generic [U: Free]
+instance Foo(Bar[U])
+    method Accept(x: Bar[U]): Unit
+        return nil
+    end Accept
+end Foo
 
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    return ExitSuccess()
+end main

@@ -2,8 +2,7 @@ Text is; here.
 
 ```ada
 module A
-    constant X: Int32
-end module
+constant X: Int32
 ```
 
 ```c

@@ -1,65 +1,64 @@
 """
 Module body docstring.
 """
-module body Test
-    """
-    Private constant docstring.
-    """
-    constant pi : Float64 := 3.14
+module Test
+"""
+Private constant docstring.
+"""
+constant pi : Float64 := 3.14
 
+"""
+Private record docstring.
+"""
+record Vec3: Free
     """
-    Private record docstring.
+    Record slot.
     """
-    record Vec3: Free
-        """
-        Record slot.
-        """
-        x: Float32
-        y: Float32
-        z: Float32
-    end
+    x: Float32
+    y: Float32
+    z: Float32
+end Vec3
 
+"""
+Priate union docstring.
+"""
+union Monochrome: Free
     """
-    Priate union docstring.
+    Union case.
     """
-    union Monochrome: Free
+    case White
         """
-        Union case.
+        Union case slot.
         """
-        case White
-            """
-            Union case slot.
-            """
-            value: Nat8
-        case Black
-    end
+        value: Nat8
+    case Black
+end Monochrome
 
+"""
+Private typeclass docstring.
+"""
+typeclass Derpable(T: Free)
     """
-    Private typeclass docstring.
+    Private method.
     """
-    typeclass Derpable(T: Free)
-        """
-        Private method.
-        """
-        method derp(value: T): Unit
-    end
+    method derp(value: T): Unit
+end Derpable
 
+"""
+Instance definition docstring.
+"""
+instance Fooable(Int32)
     """
-    Instance definition docstring.
+    Method definition.
     """
-    instance Fooable(Int32)
-        """
-        Method definition.
-        """
-        method foo(value: Int32): Unit
-            return nil
-        end
-    end
+    method foo(value: Int32): Unit
+        return nil
+    end foo
+end Fooable
 
-    """
-    Function definition docstring.
-    """
-    function main(): ExitCode
-        return ExitSuccess()
-    end
-end module body
+"""
+Function definition docstring.
+"""
+function main(): ExitCode
+    return ExitSuccess()
+end main

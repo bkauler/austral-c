@@ -1,13 +1,11 @@
-module body Test
-    record Foo: Linear end
+record Foo: Linear end Foo
 
-    function main(): ExitCode
-        let foo: Foo := Foo()
-        borrow ref: &[Foo, R] := &foo do
-            let {} := !ref
-        end borrow
-        let {} := foo
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let foo: Foo := Foo()
+    borrow ref: &[Foo, R] := &foo do
+        let {} := !ref
+    end borrow
+    let {} := foo
+    return ExitSuccess()
+end main
 

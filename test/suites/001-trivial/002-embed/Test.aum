@@ -1,13 +1,11 @@
 pragma Unsafe_Module
 
-module body Test
-    pragma Foreign_Import(External_Name => "putchar")
-    function Put_Character(character: Nat8): Int32
-    end
+pragma Foreign_Import(External_Name => "putchar")
+function Put_Character(character: Nat8): Int32
+end Put_Character
 
-    function main(): ExitCode
-        let c: Nat8 := @embed(Nat8, "$1 + $2", 90, 7)
-        Put_Character(c)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let c: Nat8 := @embed(Nat8, "$1 + $2", 90, 7)
+    Put_Character(c)
+    return ExitSuccess()
+end main
