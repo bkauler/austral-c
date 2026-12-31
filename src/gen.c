@@ -672,8 +672,24 @@ static void emit_function(Fn *f) {
     const Node *export = pragma(f->decl, "Foreign_Export");
     if (foreign) {
         const char *ext = external_name(foreign);
+        /* C sees a span as a pointer to its first element, not as au_span_t. */
+        Buf cdecls = {0}, cargs = {0};
+        int j = 0;
+        for (int k = 0; k < f->decl->n; k++) {
+            if (!is(f->decl->kid[k], "param") || j >= f->sig->n) continue;
+            Type *t = mono(&g, f->decl, f->sig->v[j].type);
+            const char *name = ident(f->decl->kid[k]->text);
+            const char *sep = j++ ? ", " : "";
+            if (t->kind == TY_SPAN || t->kind == TY_SPAN_MUT) {
+                put(&cdecls, "%s%s *", sep, ctype(t->arg[0]));
+                put(&cargs, "%s%s.data", sep, name);
+            } else {
+                put(&cdecls, "%s%s", sep, ctype(t));
+                put(&cargs, "%s%s", sep, name);
+            }
+        }
         put(&bodies, "static %s {\n    extern %s %s(%s);\n    return %s(%s);\n}\n\n",
-            head.p, ret, ext, decls.p, ext, text(&args));
+            head.p, ret, ext, j ? cdecls.p : "void", ext, text(&cargs));
         return;
     }
     const Node *body = child(f->decl, "block");
