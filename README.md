@@ -60,6 +60,8 @@ austral-c uses a lighter syntax than the original:
     end module body
 
 - No `is`, and no full stop after `end module` or `end module body`.
+- `body` is optional: a `.aum` file may open with `module Name` and close with
+  `end module`.
 - A statement ends at the end of its line. `;` is needed only to put two
   statements on one line, as in a shell.
 - A binary operator, or the `(` of a call, must be on the same line as what

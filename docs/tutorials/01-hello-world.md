@@ -254,7 +254,6 @@ then undo it.
 | Write `ExitSuccess` without `()` | ``hello.aum:4: No variable named `ExitSuccess`.`` |
 | Delete the `return` line | ``hello.aum:2: `main` does not end in a return statement.`` |
 | Delete the function's `end` | `hello.aum:5: Error during parse: expected a new line.` |
-| Write `end module` without `body` | `hello.aum:7: Error during parse: expected 'body'.` |
 
 The number after the file name is the line where the compiler **noticed** the
 problem. A missing `end` shows this well: the compiler takes the `end` of

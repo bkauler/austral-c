@@ -691,13 +691,13 @@ Node *parse(const char *file, Token *toks, int is_body) {
         add(m, im);
     }
     expect(p, T_MODULE, "'module'");
-    if (is_body) expect(p, T_BODY, "'body'");
+    if (is_body) eat(p, T_BODY); /* optional: the file is a .aum anyway */
     m->text = module_name(p);
     IS();
     while (peek(p) != T_END && peek(p) != T_EOF_) add(m, decl(p, is_body));
     expect(p, T_END, "'end'");
     expect(p, T_MODULE, "'module'");
-    if (is_body) expect(p, T_BODY, "'body'");
+    if (is_body) eat(p, T_BODY);
     eat(p, T_PERIOD);
     expect(p, T_EOF_, "end of file");
     if (d) add(m, d);

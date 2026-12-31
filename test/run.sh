@@ -112,5 +112,15 @@ for body in 'let t: Int32 := a b' 'a' 'let t: Int32 := a\n-b'; do
 done
 report syntax $pass $fail
 
+# `body` is optional in a .aum file, and still not allowed in a .aui file.
+pass=0 fail=0
+printf 'module T\n function main(): ExitCode\n return ExitSuccess()\n end\nend module\n' >"$tmp/s.aum"
+if "$bin" check "$tmp/s.aum" >/dev/null 2>&1; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "rejected: module without body"; fi
+printf 'module body T\nend module\n' >"$tmp/s.aui"
+if "$bin" check "$tmp/s.aui,$tmp/s.aum" >/dev/null 2>&1; then fail=$((fail + 1)); echo "accepted: module body in .aui"
+else pass=$((pass + 1)); fi
+report body $pass $fail
+
 rm -rf "$tmp"
 exit $status
