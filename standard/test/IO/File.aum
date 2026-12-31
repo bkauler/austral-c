@@ -24,6 +24,7 @@ import Standard.IO.File (
     openRead,
     openWrite,
     openAppend,
+    openNew,
     closeInput,
     closeOutput,
     readLine,
@@ -55,6 +56,7 @@ module body Standard.Test.IO.File is
         bytesTest(&!fs);
         failureTest(&!fs);
         pathTest(&!fs);
+        newTest(&!fs);
         releaseFilesystem(fs);
         return nil;
     end;
@@ -191,6 +193,43 @@ module body Standard.Test.IO.File is
                 assertTrue(not closeOutput(out), "full disk is reported");
             when None do
                 assertSuccess("no /dev/full here");
+        end case;
+        return nil;
+    end;
+
+    generic [R: Region]
+    function newTest(fs: &![FilesystemCapability, R]): Unit is
+        testHeading("openNew never touches an existing file");
+        case openNew(&~fs, "file-test.tmp") of
+            when Some(value as created: OutputFile) do
+                var out: OutputFile := created;
+                writeText(&!out, "keep");
+                assertTrue(closeOutput(out), "created a missing file");
+            when None do
+                assertFailure("openNew");
+        end case;
+        case openNew(&~fs, "file-test.tmp") of
+            when Some(value as again: OutputFile) do
+                closeOutput(again);
+                assertFailure("opened an existing file");
+            when None do
+                assertSuccess("existing file refused");
+        end case;
+        case openRead(&~fs, "file-test.tmp") of
+            when Some(value as opened: InputFile) do
+                var input: InputFile := opened;
+                expectLine(&!input, 4, 'k');
+                assertTrue(closeInput(input), "close");
+            when None do
+                assertFailure("openRead");
+        end case;
+        assertTrue(removeFile(&~fs, "file-test.tmp"), "removeFile");
+        case openNew(&~fs, "no-such-directory/x") of
+            when Some(value as odd: OutputFile) do
+                closeOutput(odd);
+                assertFailure("created in a missing directory");
+            when None do
+                assertSuccess("missing directory refused");
         end case;
         return nil;
     end;
