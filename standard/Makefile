@@ -9,6 +9,7 @@ MODULES := \
 		src/StringBuilder.aui,src/StringBuilder.aum \
 		src/IO/IO.aui,src/IO/IO.aum \
 		src/IO/Terminal.aui,src/IO/Terminal.aum \
+		src/IO/File.aui,src/IO/File.aum \
 		test/Unit.aui,test/Unit.aum \
 		test/Tuples.aui,test/Tuples.aum \
 		test/Bounded.aui,test/Bounded.aum \
@@ -19,6 +20,7 @@ MODULES := \
 		test/ByteString.aui,test/ByteString.aum \
 		test/StringBuilder.aui,test/StringBuilder.aum \
 		test/IO/Terminal.aui,test/IO/Terminal.aum \
+		test/IO/File.aui,test/IO/File.aum \
 		test/Main.aui,test/Main.aum
 TEST_BIN := test_bin
 

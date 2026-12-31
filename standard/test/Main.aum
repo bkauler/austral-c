@@ -13,6 +13,7 @@ import Standard.Test.Buffer (bufferTestSuite);
 import Standard.Test.ByteString (byteStringTestSuite);
 import Standard.Test.StringBuilder (stringBuilderTestSuite);
 import Standard.Test.IO.Terminal (terminalTestSuite);
+import Standard.Test.IO.File (fileTestSuite);
 
 module body Standard.Test is
     function Main(root: RootCapability): ExitCode is
@@ -26,6 +27,7 @@ module body Standard.Test is
         byteStringTestSuite();
         stringBuilderTestSuite();
         terminalTestSuite(&!root2);
+        fileTestSuite(&!root2);
         surrenderRoot(root2);
         return ExitSuccess();
     end;

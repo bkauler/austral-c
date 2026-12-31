@@ -1,0 +1,220 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    suiteHeading,
+    testHeading,
+    assertTrue,
+    assertSuccess,
+    assertFailure
+);
+import Standard.IO (
+    readByte,
+    writeByte
+);
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    openWrite,
+    openAppend,
+    closeInput,
+    closeOutput,
+    readLine,
+    writeText,
+    writeLine,
+    removeFile,
+    renameFile
+);
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    getSpan,
+    length,
+    nth
+);
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte as appendByte
+);
+
+module body Standard.Test.IO.File is
+    generic [R: Region]
+    function fileTestSuite(root: &![RootCapability, R]): Unit is
+        suiteHeading("Standard.IO.File");
+        var fs: FilesystemCapability := acquireFilesystem(root);
+        linesTest(&!fs);
+        bytesTest(&!fs);
+        failureTest(&!fs);
+        pathTest(&!fs);
+        releaseFilesystem(fs);
+        return nil;
+    end;
+
+    -- Read one line and check its length and first byte.
+    generic [R: Region]
+    function expectLine(file: &![InputFile, R], size: Index, first: Nat8): Unit is
+        case readLine(file) of
+            when Some(value as line: ByteString) do
+                assertTrue(length(&line) = size, "line length");
+                if size > 0 then
+                    assertTrue(nth(&line, 0) = first, "line content");
+                end if;
+                destroyByteString(line);
+            when None do
+                assertFailure("expected a line");
+        end case;
+        return nil;
+    end;
+
+    generic [R: Region]
+    function expectEnd(file: &![InputFile, R]): Unit is
+        case readLine(file) of
+            when Some(value as line: ByteString) do
+                destroyByteString(line);
+                assertFailure("expected end of file");
+            when None do
+                assertSuccess("end of file");
+        end case;
+        return nil;
+    end;
+
+    generic [R: Region]
+    function linesTest(fs: &![FilesystemCapability, R]): Unit is
+        testHeading("write, append and read lines");
+        case openWrite(&~fs, "file-test.tmp") of
+            when Some(value as created: OutputFile) do
+                var out: OutputFile := created;
+                writeLine(&!out, "one");
+                writeLine(&!out, "");
+                assertTrue(closeOutput(out), "close after writing");
+            when None do
+                assertFailure("openWrite");
+        end case;
+        case openAppend(&~fs, "file-test.tmp") of
+            when Some(value as opened: OutputFile) do
+                var out: OutputFile := opened;
+                writeText(&!out, "three");
+                assertTrue(closeOutput(out), "close after appending");
+            when None do
+                assertFailure("openAppend");
+        end case;
+        case openRead(&~fs, "file-test.tmp") of
+            when Some(value as opened: InputFile) do
+                var input: InputFile := opened;
+                expectLine(&!input, 3, 'o');
+                expectLine(&!input, 0, 0);
+                expectLine(&!input, 5, 't');
+                expectEnd(&!input);
+                assertTrue(closeInput(input), "close after reading");
+            when None do
+                assertFailure("openRead");
+        end case;
+        assertTrue(removeFile(&~fs, "file-test.tmp"), "removeFile");
+        return nil;
+    end;
+
+    generic [R: Region]
+    function bytesTest(fs: &![FilesystemCapability, R]): Unit is
+        testHeading("bytes 0 and 255 survive");
+        case openWrite(&~fs, "file-test.tmp") of
+            when Some(value as created: OutputFile) do
+                var out: OutputFile := created;
+                writeByte(&!out, 0);
+                writeByte(&!out, 255);
+                assertTrue(closeOutput(out), "close");
+            when None do
+                assertFailure("openWrite");
+        end case;
+        case openRead(&~fs, "file-test.tmp") of
+            when Some(value as opened: InputFile) do
+                var input: InputFile := opened;
+                expectByte(&!input, 0);
+                expectByte(&!input, 255);
+                case readByte(&!input) of
+                    when Some(value as extra: Nat8) do
+                        assertFailure("too many bytes");
+                    when None do
+                        assertSuccess("end of file");
+                end case;
+                assertTrue(closeInput(input), "close");
+            when None do
+                assertFailure("openRead");
+        end case;
+        assertTrue(removeFile(&~fs, "file-test.tmp"), "removeFile");
+        return nil;
+    end;
+
+    generic [R: Region]
+    function expectByte(file: &![InputFile, R], wanted: Nat8): Unit is
+        case readByte(file) of
+            when Some(value as byte: Nat8) do
+                assertTrue(byte = wanted, "byte value");
+            when None do
+                assertFailure("expected a byte");
+        end case;
+        return nil;
+    end;
+
+    generic [R: Region, P: Region]
+    function expectNoInput(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Unit is
+        case openRead(fs, path) of
+            when Some(value as opened: InputFile) do
+                closeInput(opened);
+                assertFailure("should not have opened");
+            when None do
+                assertSuccess("not opened");
+        end case;
+        return nil;
+    end;
+
+    generic [R: Region]
+    function failureTest(fs: &![FilesystemCapability, R]): Unit is
+        testHeading("failures are reported");
+        expectNoInput(&~fs, "no-such-file.tmp");
+        expectNoInput(&~fs, ".");
+        assertTrue(not removeFile(&~fs, "no-such-file.tmp"), "remove missing");
+        assertTrue(not renameFile(&~fs, "no-such-file.tmp", "x.tmp"), "rename missing");
+        -- /dev/full accepts nothing, like a full disk.
+        case openWrite(&~fs, "/dev/full") of
+            when Some(value as opened: OutputFile) do
+                var out: OutputFile := opened;
+                writeLine(&!out, "lost");
+                assertTrue(not closeOutput(out), "full disk is reported");
+            when None do
+                assertSuccess("no /dev/full here");
+        end case;
+        return nil;
+    end;
+
+    generic [R: Region]
+    function pathTest(fs: &![FilesystemCapability, R]): Unit is
+        testHeading("paths need not end in a zero byte");
+        var builder: StringBuilder := makeStringBuilder();
+        appendByte(&!builder, 'a');
+        appendByte(&!builder, 'b');
+        appendByte(&!builder, 0);
+        let name: ByteString := finalize(builder);
+        -- Only the first byte: the file "a".
+        case openWrite(&~fs, getSpan(&name, 0, 0)) of
+            when Some(value as opened: OutputFile) do
+                assertTrue(closeOutput(opened), "close");
+            when None do
+                assertFailure("openWrite");
+        end case;
+        assertTrue(renameFile(&~fs, "a", "file-test.tmp"), "made exactly `a`");
+        assertTrue(removeFile(&~fs, "file-test.tmp"), "removeFile");
+        -- All three bytes: a zero inside a path is refused.
+        expectNoInput(&~fs, getSpan(&name, 0, 2));
+        destroyByteString(name);
+        return nil;
+    end;
+end module body.
