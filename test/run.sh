@@ -122,5 +122,34 @@ if "$bin" check "$tmp/s.aui,$tmp/s.aum" >/dev/null 2>&1; then fail=$((fail + 1))
 else pass=$((pass + 1)); fi
 report body $pass $fail
 
+# The `module` line is optional: the file name then names the module.
+pass=0 fail=0
+printf 'function main(): ExitCode\n return ExitSuccess()\n end\n' >"$tmp/Bare.aum"
+printf '"""doc"""\nfunction main(): ExitCode\n' >"$tmp/Bare.aui"
+if "$bin" compile "$tmp/Bare.aum" --entrypoint=Bare:main --output="$tmp/bare" && "$tmp/bare"
+then pass=$((pass + 1)); else fail=$((fail + 1)); echo "failed: no module line"; fi
+if "$bin" check "$tmp/Bare.aui,$tmp/Bare.aum"; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: no module line, with interface"; fi
+# `end module` may be left out after a `module` line, not used without one.
+printf 'module T\n function main(): ExitCode\n return ExitSuccess()\n end\n' >"$tmp/s.aum"
+if "$bin" check "$tmp/s.aum"; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: no end module"; fi
+printf 'function main(): ExitCode\n return ExitSuccess()\n end\nend module\n' >"$tmp/s.aum"
+cp "$tmp/Bare.aum" "$tmp/two-words.aum"
+for f in s.aum two-words.aum; do
+    if "$bin" check "$tmp/$f" >/dev/null 2>&1; then fail=$((fail + 1)); echo "accepted: $f"
+    else pass=$((pass + 1)); fi
+done
+# A pragma on the first function stays with that function.
+printf 'pragma Unsafe_Module\npragma Foreign_Import(External_Name => "abs")\nfunction cAbs(x: Int32): Int32\nend\nfunction main(): ExitCode\n printLn(cAbs(-7))\n return ExitSuccess()\nend\n' >"$tmp/Ffi.aum"
+if "$bin" compile "$tmp/Ffi.aum" --entrypoint=Ffi:main --output="$tmp/ffi" &&
+        [ "$("$tmp/ffi")" = 7 ]; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: foreign import without module line"; fi
+# A module docstring followed by the first declaration's own.
+printf '"""module"""\n"""main"""\nfunction main(): ExitCode\n return ExitSuccess()\n end\n' >"$tmp/Doc.aum"
+if "$bin" check "$tmp/Doc.aum"; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: two docstrings without module line"; fi
+report module $pass $fail
+
 rm -rf "$tmp"
 exit $status

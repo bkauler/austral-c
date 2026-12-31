@@ -62,6 +62,18 @@ austral-c uses a lighter syntax than the original:
 - No `is`, and no full stop after `end module` or `end module body`.
 - `body` is optional: a `.aum` file may open with `module Name` and close with
   `end module`.
+- The `module` and `end module` lines are optional. Without a `module` line,
+  `Name.aum` (and `Name.aui`) is the module `Name`, so this is a whole program,
+  in `Hello.aum`:
+
+      function main(): ExitCode
+          printLn("Hello, world!")
+          return ExitSuccess()
+      end
+
+  It is run with `--entrypoint=Hello:main`. Capitals count, and a file name
+  that is not a valid module name, such as `hello-shell.aum`, needs the line.
+  Where the line is present it wins over the file name.
 - A statement ends at the end of its line. `;` is needed only to put two
   statements on one line, as in a shell.
 - A binary operator, or the `(` of a call, must be on the same line as what

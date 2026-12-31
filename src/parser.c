@@ -1,5 +1,6 @@
 /* Recursive-descent parser following Parser.mly.
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception */
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -670,10 +671,37 @@ static const char *module_name(P *p) {
     }
 }
 
+/* Without a `module` line, `dir/Name.aum` holds the module `Name`. */
+static const char *name_from_file(const char *file) {
+    const char *base = strrchr(file, '/');
+    base = base ? base + 1 : file;
+    const char *ext = strrchr(base, '.');
+    char *name = xstrndup(base, ext ? (size_t)(ext - base) : strlen(base));
+    int ok = *name != 0;
+    /* each part between full stops must be an identifier, not a keyword */
+    for (const char *s = name; ok;) {
+        size_t n = strcspn(s, ".");
+        ok = n && isalpha((unsigned char)*s);
+        for (size_t i = 1; ok && i < n; i++) ok = isalnum((unsigned char)s[i]) || s[i] == '_';
+        if (ok) {
+            char *part = xstrndup(s, n);
+            ok = lex(file, part, n)->kind == T_IDENT;
+        }
+        if (!s[n]) break;
+        s += n + 1;
+    }
+    if (!ok)
+        die(file, 1, "The file name `%s` can't be used as a module name. Add a `module` line.", name);
+    return name;
+}
+
+/* Other pragmas belong to the declaration that follows them. */
+#define MODULE_PRAGMA(p) (peek(p) == T_PRAGMA && !strcmp((p)->t[1].text, "Unsafe_Module"))
+
 Node *parse(const char *file, Token *toks, int is_body) {
     P s = { file, toks }, *p = &s;
     Node *d = doc(p), *m = node(p, is_body ? "module-body" : "module-interface", NULL);
-    while (is_body && peek(p) == T_PRAGMA) add(m, pragma(p));
+    while (is_body && MODULE_PRAGMA(p)) add(m, pragma(p));
     while (peek(p) == T_IMPORT) {
         Node *im = node(p, "import", NULL);
         next(p);
@@ -690,15 +718,27 @@ Node *parse(const char *file, Token *toks, int is_body) {
         SEMI();
         add(m, im);
     }
-    expect(p, T_MODULE, "'module'");
-    if (is_body) eat(p, T_BODY); /* optional: the file is a .aum anyway */
-    m->text = module_name(p);
-    IS();
+    /* The `module` line is optional, and so then is `end module`. */
+    int header = eat(p, T_MODULE);
+    if (header) {
+        if (is_body) eat(p, T_BODY); /* optional: the file is a .aum anyway */
+        m->text = module_name(p);
+        IS();
+    } else {
+        /* a module pragma may also follow the imports */
+        while (is_body && MODULE_PRAGMA(p)) add(m, pragma(p));
+        /* A lone docstring before the first declaration belongs to that
+         * declaration. With a second one after it, it is the module's. */
+        if (d && !m->n && peek(p) != T_TRIPLE && peek(p) != T_EOF_) { p->t = toks; d = NULL; }
+        m->text = name_from_file(file);
+    }
     while (peek(p) != T_END && peek(p) != T_EOF_) add(m, decl(p, is_body));
-    expect(p, T_END, "'end'");
-    expect(p, T_MODULE, "'module'");
-    if (is_body) eat(p, T_BODY);
-    eat(p, T_PERIOD);
+    if (!header && peek(p) == T_END) fail(p, "a declaration");
+    if (header && eat(p, T_END)) {
+        expect(p, T_MODULE, "'module'");
+        if (is_body) eat(p, T_BODY);
+        eat(p, T_PERIOD);
+    }
     expect(p, T_EOF_, "end of file");
     if (d) add(m, d);
     return m;
