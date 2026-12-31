@@ -84,6 +84,30 @@ module body Standard.IO.File is
     end;
 
     generic [R: Region, P: Region]
+    function openNew(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile] is
+        let buffer: Address[Nat8] := toCString(path);
+        case nullCheck(buffer) of
+            when Some(value as name: Pointer[Nat8]) do
+                let descriptor: Int32 := createExclusive(buffer);
+                deallocate(name);
+                if descriptor < 0 then
+                    return None();
+                end if;
+                let handle: Address[Nat8] := fdopen(descriptor, @embed(Address[Nat8], "\"wb\""));
+                case nullCheck(handle) of
+                    when Some(value as ok: Pointer[Nat8]) do
+                        let file: OutputFile := OutputFile(handle => handle);
+                        return Some(value => file);
+                    when None do
+                        close(descriptor);
+                        return None();
+                end case;
+            when None do
+                return None();
+        end case;
+    end;
+
+    generic [R: Region, P: Region]
     function openAppend(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile] is
         return toOutput(openPath(path, @embed(Address[Nat8], "\"ab\"")));
     end;
@@ -261,6 +285,25 @@ module body Standard.IO.File is
         end case;
     end;
 
+    -- A file descriptor for a newly created file, or -1.
+    --
+    -- C11's fopen mode "wbx" would be simpler, but dietlibc ignores the "x"
+    -- and empties an existing file. So call open(). The numbers are
+    -- O_WRONLY | O_CREAT | O_EXCL, which differ between systems, and an
+    -- unrecognised system is refused rather than guessed at.
+    function createExclusive(name: Address[Nat8]): Int32 is
+        return @embed(Int32, "({
+    extern int open(const char *, int, ...);
+#if defined(__linux__) && (defined(__x86_64__) || defined(__i386__) || defined(__arm__) || defined(__aarch64__) || defined(__riscv))
+    open((const char *) $1, 0301, 0666);
+#elif defined(__APPLE__) || defined(__FreeBSD__)
+    open((const char *) $1, 0x0A01, 0666);
+#else
+    -1;
+#endif
+})", name);
+    end;
+
     function toOutput(handle: Address[Nat8]): Option[OutputFile] is
         case nullCheck(handle) of
             when Some(value as ok: Pointer[Nat8]) do
@@ -273,6 +316,14 @@ module body Standard.IO.File is
 
     pragma Foreign_Import(External_Name => "fopen");
     function fopen(path: Address[Nat8], mode: Address[Nat8]): Address[Nat8] is
+    end;
+
+    pragma Foreign_Import(External_Name => "fdopen");
+    function fdopen(descriptor: Int32, mode: Address[Nat8]): Address[Nat8] is
+    end;
+
+    pragma Foreign_Import(External_Name => "close");
+    function close(descriptor: Int32): Int32 is
     end;
 
     pragma Foreign_Import(External_Name => "fclose");

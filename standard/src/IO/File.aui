@@ -53,6 +53,14 @@ module Standard.IO.File is
     function openWrite(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile];
 
     """
+    Create a file that does not yet exist, and open it for writing. None if
+    anything already has that name, or the file cannot be created. Checking
+    and creating happen in one step, so an existing file is never touched.
+    """
+    generic [R: Region, P: Region]
+    function openNew(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile];
+
+    """
     Open a file for writing at its end, creating it if it does not exist.
     """
     generic [R: Region, P: Region]
