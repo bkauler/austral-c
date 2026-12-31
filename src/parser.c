@@ -334,6 +334,14 @@ static void end_kw(P *p, TokKind k, const char *what) {
     SEMI();
 }
 
+/* `end` may name what it closes, on the same line: `end main`. */
+static void end_name(P *p, const char *want) {
+    if (peek(p) != T_IDENT || !SAME_LINE(p)) return;
+    if (strcmp(p->t->text, want))
+        die(p->file, p->t->line, "`end %s` does not close `%s`.", p->t->text, want);
+    next(p);
+}
+
 /* The part of an if statement after `if` or `else if`. */
 static Node *if_tail(P *p) {
     Node *n = node(p, "if", NULL);
@@ -439,6 +447,7 @@ static Node *statement(P *p) {
             expect(p, T_DO, "'do'");
             add(n, block(p));
             expect(p, T_END, "'end'");
+            if (peek(p) == T_BORROW && SAME_LINE(p)) next(p);
             SEMI();
         }
         return n;
@@ -531,6 +540,7 @@ static Node *method(P *p, int is_body) {
         IS();
         add(n, block(p));
         expect(p, T_END, "'end'");
+        end_name(p, n->text);
     }
     SEMI();
     if (d) add(n, d);
@@ -608,6 +618,7 @@ static Node *decl(P *p, int is_body) {
             add(n, c);
         }
         expect(p, T_END, "'end'");
+        end_name(p, n->text);
         SEMI();
         break;
     case T_FUNCTION:
@@ -620,6 +631,7 @@ static Node *decl(P *p, int is_body) {
             IS();
             add(n, peek(p) == T_END ? node(p, "block", NULL) : block(p));
             expect(p, T_END, "'end'");
+            end_name(p, n->text);
         }
         SEMI();
         break;
@@ -632,7 +644,8 @@ static Node *decl(P *p, int is_body) {
         expect(p, T_RPAREN, "')'");
         IS();
         while (peek(p) != T_END && peek(p) != T_EOF_) add(n, method(p, 0));
-        next(p);
+        expect(p, T_END, "'end'");
+        end_name(p, n->text);
         SEMI();
         break;
     case T_INSTANCE:
@@ -646,7 +659,8 @@ static Node *decl(P *p, int is_body) {
         if (is_body) {
             IS();
             while (peek(p) != T_END && peek(p) != T_EOF_) add(n, method(p, 1));
-            next(p);
+            expect(p, T_END, "'end'");
+            end_name(p, n->text);
         }
         SEMI();
         break;
@@ -737,6 +751,12 @@ Node *parse(const char *file, Token *toks, int is_body) {
     if (header && eat(p, T_END)) {
         expect(p, T_MODULE, "'module'");
         if (is_body) eat(p, T_BODY);
+        if (peek(p) == T_IDENT && SAME_LINE(p)) {
+            int line = p->t->line;
+            const char *closed = module_name(p);
+            if (strcmp(closed, m->text))
+                die(p->file, line, "`end module %s` does not close `%s`.", closed, m->text);
+        }
         eat(p, T_PERIOD);
     }
     expect(p, T_EOF_, "end of file");

@@ -56,7 +56,7 @@ austral-c uses a lighter syntax than the original:
         function main(): ExitCode
             printLn("Hello, world!")
             return ExitSuccess()
-        end
+        end main
     end module body
 
 - No `is`, and no full stop after `end module` or `end module body`.
@@ -69,11 +69,15 @@ austral-c uses a lighter syntax than the original:
       function main(): ExitCode
           printLn("Hello, world!")
           return ExitSuccess()
-      end
+      end main
 
   It is run with `--entrypoint=Hello:main`. Capitals count, and a file name
   that is not a valid module name, such as `hello-shell.aum`, needs the line.
   Where the line is present it wins over the file name.
+- `end` can name what it closes: `end main` for a function or method,
+  `end Point` for a record, union, typeclass or instance. It is optional but
+  recommended, and a wrong name is an error. `if`, `case`, `while`, `for` and
+  `borrow` blocks still close with `end if` and so on.
 - A statement ends at the end of its line. `;` is needed only to put two
   statements on one line, as in a shell.
 - A binary operator, or the `(` of a call, must be on the same line as what

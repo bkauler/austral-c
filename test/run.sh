@@ -151,5 +151,37 @@ if "$bin" check "$tmp/Doc.aum"; then pass=$((pass + 1))
 else fail=$((fail + 1)); echo "failed: two docstrings without module line"; fi
 report module $pass $fail
 
+# `end` may name what it closes; a wrong name is an error.
+pass=0 fail=0
+cat >"$tmp/s.aum" <<'EOF'
+module T
+    record R: Free
+        x: Int32
+    end R
+    union U: Free
+        case A
+    end U
+    typeclass C(X: Type)
+        method m(x: X): Unit
+    end C
+    instance C(Int32)
+        method m(x: Int32): Unit
+            return nil
+        end m
+    end C
+    function main(): ExitCode
+        return ExitSuccess()
+    end main
+end module T
+EOF
+if "$bin" check "$tmp/s.aum"; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: named ends"; fi
+for name in R U C m main T; do
+    sed "s/end \(module \)\{0,1\}$name\$/end \1wrong/" "$tmp/s.aum" >"$tmp/w.aum"
+    if ! cmp -s "$tmp/s.aum" "$tmp/w.aum" && ! "$bin" check "$tmp/w.aum" >/dev/null 2>&1
+    then pass=$((pass + 1)); else fail=$((fail + 1)); echo "accepted: wrong name for $name"; fi
+done
+report end-names $pass $fail
+
 rm -rf "$tmp"
 exit $status
