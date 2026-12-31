@@ -1,7 +1,7 @@
-module body Test is
-    record Foo: Region is end;
+module body Test
+    record Foo: Region end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

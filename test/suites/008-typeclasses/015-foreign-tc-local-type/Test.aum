@@ -1,16 +1,16 @@
-import Test_TC (Acceptable);
+import Test_TC (Acceptable)
 
-module body Test is
-    record Foo: Free is
-    end;
+module body Test
+    record Foo: Free
+    end
 
-    instance Acceptable(Foo) is
-        method Accept(value: Foo): Unit is
-            return nil;
-        end;
-    end;
+    instance Acceptable(Foo)
+        method Accept(value: Foo): Unit
+            return nil
+        end
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

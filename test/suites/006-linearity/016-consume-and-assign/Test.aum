@@ -1,14 +1,14 @@
-module body Test is
-    record Foo: Linear is end;
+module body Test
+    record Foo: Linear end
     
-    function transform(foo: Foo): Foo is
-        return foo;
-    end;
+    function transform(foo: Foo): Foo
+        return foo
+    end
 
-    function main(): ExitCode is
-        var foo: Foo := Foo();
-        foo := transform(foo);
-        let {} := foo;
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        var foo: Foo := Foo()
+        foo := transform(foo)
+        let {} := foo
+        return ExitSuccess()
+    end
+end module body

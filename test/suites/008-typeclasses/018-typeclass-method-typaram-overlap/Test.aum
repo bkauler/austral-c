@@ -1,10 +1,10 @@
-module body Test is
-    typeclass PrintViaRef(T: Free) is
+module body Test
+    typeclass PrintViaRef(T: Free)
         generic [T: Region]
-        method printRef(ref: &[T, T]): Unit;
-    end;
+        method printRef(ref: &[T, T]): Unit
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

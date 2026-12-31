@@ -1,8 +1,8 @@
-module Example.GenericRecord is
-    record Pair[T: Type]: Type is
-        left: T;
-        right: T;
-    end;
+module Example.GenericRecord
+    record Pair[T: Type]: Type
+        left: T
+        right: T
+    end
 
-    function main(): ExitCode;
-end module.
+    function main(): ExitCode
+end module

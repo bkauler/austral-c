@@ -1,13 +1,13 @@
-module body Test is
+module body Test
 
     generic [R: Region]
-    function f(r: &[Int32, R]): &[Int32, R] is
-        let x: Int32 := 1;
+    function f(r: &[Int32, R]): &[Int32, R]
+        let x: Int32 := 1
         borrow xr: &[Int32, X] := &x do
-            return xr;
-        end borrow;
-    end;
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+            return xr
+        end borrow
+    end
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

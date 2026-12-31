@@ -91,5 +91,26 @@ if (cd "$root/standard" && "$bin" compile \
 else fail=1; tail -5 "$tmp/std.log" 2>/dev/null; fi
 report standard $pass $fail
 
+# The syntax converter: check its output, and that a second run changes nothing.
+pass=0 fail=0
+for f in "$root"/test/convert/*.in; do
+    n=${f%.in}
+    cp "$f" "$tmp/c.${n##*.}"
+    "$root/convert-syntax" "$tmp/c.${n##*.}" >/dev/null
+    "$root/convert-syntax" "$tmp/c.${n##*.}" >/dev/null
+    if cmp -s "$tmp/c.${n##*.}" "$n.out"; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "failed: $f"; fi
+done
+report convert $pass $fail
+
+# Mistakes that must stay errors now that `;` is optional.
+pass=0 fail=0
+for body in 'let t: Int32 := a b' 'a' 'let t: Int32 := a\n-b'; do
+    printf 'module body T\n function main(): ExitCode\n let a: Int32 := 1\n let b: Int32 := 2\n '"$body"'\n return ExitSuccess()\n end\nend module body\n' >"$tmp/s.aum"
+    if "$bin" check "$tmp/s.aum" >/dev/null 2>&1; then fail=$((fail + 1)); echo "accepted: $body"
+    else pass=$((pass + 1)); fi
+done
+report syntax $pass $fail
+
 rm -rf "$tmp"
 exit $status

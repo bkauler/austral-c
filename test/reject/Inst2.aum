@@ -1,22 +1,22 @@
-module body Inst2 is
-    typeclass View(T: Free) is
+module body Inst2
+    typeclass View(T: Free)
         generic [R: Region]
-        method view(x: &[T, R]): &[T, R];
-    end;
+        method view(x: &[T, R]): &[T, R]
+    end
 
-    instance View(Int64) is
+    instance View(Int64)
         generic [R: Region]
-        method view(x: &[Int64, R]): Int64 is
-            return 4919;
-        end;
-    end;
+        method view(x: &[Int64, R]): Int64
+            return 4919
+        end
+    end
 
-    function main(): ExitCode is
-        let a: Int64 := 1;
+    function main(): ExitCode
+        let a: Int64 := 1
         borrow ar: &[Int64, X] := &a do
-            let b: &[Int64, X] := view(ar);
-            printLn(!b);
-        end borrow;
-        return ExitSuccess();
-    end;
-end module body.
+            let b: &[Int64, X] := view(ar)
+            printLn(!b)
+        end borrow
+        return ExitSuccess()
+    end
+end module body

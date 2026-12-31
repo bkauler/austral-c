@@ -1,37 +1,37 @@
-module body Test is
-    record Box: Free is
-        n: Int32;
-    end;
+module body Test
+    record Box: Free
+        n: Int32
+    end
 
     generic [R: Region]
-    function set(b: &![Box, R], value: Int32): Unit is
-        b->n := value;
-        return nil;
-    end;
+    function set(b: &![Box, R], value: Int32): Unit
+        b->n := value
+        return nil
+    end
 
-    function main(): ExitCode is
-        var x: Box := Box(n => 1);
+    function main(): ExitCode
+        var x: Box := Box(n => 1)
         -- current syntax
         borrow r: &[Box, R] := &x do
-            printLn(r->n);
-        end borrow;
+            printLn(r->n)
+        end borrow
         borrow w: &![Box, R] := &!x do
-            set(&~w, 2);
+            set(&~w, 2)
             borrow v: &![Box, S] := &~w do
-                set(&~v, 3);
-            end borrow;
-        end borrow;
+                set(&~v, 3)
+            end borrow
+        end borrow
         -- older syntax
         borrow x as r in R do
-            printLn(r->n);
-        end;
+            printLn(r->n)
+        end
         borrow! x as w in R do
-            set(&~w, 4);
+            set(&~w, 4)
             borrow~ w as v in S do
-                set(&~v, 5);
-            end;
-        end;
-        printLn(x.n);
-        return ExitSuccess();
-    end;
-end module body.
+                set(&~v, 5)
+            end
+        end
+        printLn(x.n)
+        return ExitSuccess()
+    end
+end module body

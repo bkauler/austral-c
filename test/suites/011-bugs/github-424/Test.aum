@@ -1,11 +1,11 @@
-module body Test is
+module body Test
     generic [T: Free] -- spurious
-    function mutate_int(x: Int32): Unit is
-        return nil;
-    end;
+    function mutate_int(x: Int32): Unit
+        return nil
+    end
 
-    function main(): ExitCode is
-        mutate_int(5);
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        mutate_int(5)
+        return ExitSuccess()
+    end
+end module body

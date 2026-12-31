@@ -1,15 +1,15 @@
-module body Test is
+module body Test
     generic [R: Region]
-    function foo(span: Span[Int32, R]): Unit is
-        return nil;
-    end;
+    function foo(span: Span[Int32, R]): Unit
+        return nil
+    end
 
     generic [R: Region]
-    function bar(span: Span![Int32, R]): Span![Int32, R] is
-        return span;
-    end;
+    function bar(span: Span![Int32, R]): Span![Int32, R]
+        return span
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

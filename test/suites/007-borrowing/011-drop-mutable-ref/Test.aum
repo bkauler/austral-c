@@ -1,19 +1,19 @@
-module body Test is
-    record Foo: Linear is
-    end;
+module body Test
+    record Foo: Linear
+    end
     
     generic [R: Region]
-    function bar(fooref: &![Foo, R]): Unit is
-        return nil;
-    end;
+    function bar(fooref: &![Foo, R]): Unit
+        return nil
+    end
 
-    function main(): ExitCode is
-        var foo: Foo := Foo();
+    function main(): ExitCode
+        var foo: Foo := Foo()
         borrow fooref: &![Foo, R] := &!foo do
-            skip;
-        end borrow;
-        bar(&!foo);
-        let {} := foo;
-        return ExitSuccess();
-    end;
-end module body.
+            skip
+        end borrow
+        bar(&!foo)
+        let {} := foo
+        return ExitSuccess()
+    end
+end module body

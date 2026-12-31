@@ -1,11 +1,11 @@
-module body Test is
-    record R: Free is
-        x: Nat8;
-        y: Int8;
-    end;
+module body Test
+    record R: Free
+        x: Nat8
+        y: Int8
+    end
 
-    function main(): ExitCode is
-        let r: R := R(x => 10, y => 10);
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        let r: R := R(x => 10, y => 10)
+        return ExitSuccess()
+    end
+end module body

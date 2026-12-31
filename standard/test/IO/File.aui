@@ -4,7 +4,7 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module Standard.Test.IO.File is
+module Standard.Test.IO.File
     generic [R: Region]
-    function fileTestSuite(root: &![RootCapability, R]): Unit;
-end module.
+    function fileTestSuite(root: &![RootCapability, R]): Unit
+end module

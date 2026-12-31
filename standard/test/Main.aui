@@ -4,6 +4,6 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module Standard.Test is
-    function Main(root: RootCapability): ExitCode;
-end module.
+module Standard.Test
+    function Main(root: RootCapability): ExitCode
+end module

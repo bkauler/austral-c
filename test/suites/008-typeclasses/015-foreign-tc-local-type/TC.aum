@@ -1,5 +1,5 @@
-module body Test_TC is
-    typeclass Acceptable(T: Free) is
-        method Accept(value: T): Unit;
-    end;
-end module body.
+module body Test_TC
+    typeclass Acceptable(T: Free)
+        method Accept(value: T): Unit
+    end
+end module body

@@ -1,10 +1,10 @@
-module body Test is
-    record Foo: Linear is end;
+module body Test
+    record Foo: Linear end
 
-    function main(): ExitCode is
-        var foo: Foo := Foo();
-        foo := Foo();
-        let {} := foo;
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        var foo: Foo := Foo()
+        foo := Foo()
+        let {} := foo
+        return ExitSuccess()
+    end
+end module body

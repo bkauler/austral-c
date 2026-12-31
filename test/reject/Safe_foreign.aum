@@ -1,8 +1,8 @@
-module body T is
-    pragma Foreign_Import(External_Name => "puts");
-    function Put_String(str: Span[Nat8, Static]): Int32 is
-    end;
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+module body T
+    pragma Foreign_Import(External_Name => "puts")
+    function Put_String(str: Span[Nat8, Static]): Int32
+    end
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

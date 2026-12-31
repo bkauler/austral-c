@@ -1,0 +1,11 @@
+Text is; here.
+
+```ada
+module A is
+    constant X: Int32;
+end module.
+```
+
+```c
+int x; /* is */
+```

@@ -1,21 +1,21 @@
-module body Test is
+module body Test
 
-    record PollMap: Linear is
-        b: B;
-    end;
+    record PollMap: Linear
+        b: B
+    end
 
-    record C[X: Type]: Type is
-       x : X;
-    end;
+    record C[X: Type]: Type
+       x : X
+    end
 
-    record B: Linear is
-        xs: C[Nat32];
-    end;
+    record B: Linear
+        xs: C[Nat32]
+    end
     
-    function main(): ExitCode is
-        printLn("Start");
+    function main(): ExitCode
+        printLn("Start")
         -- if it compiles, then this test is a success
-        printLn("End");
-        return ExitSuccess();
-    end;
-end module body.
+        printLn("End")
+        return ExitSuccess()
+    end
+end module body

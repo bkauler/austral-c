@@ -9,43 +9,43 @@ import Standard.ByteString (
     fromByteBuffer,
     length,
     nth
-);
+)
 import Standard.Buffer (
     Buffer,
     allocateEmpty,
     insertBack
-);
+)
 
-module body Standard.StringBuilder is
-    record StringBuilder: Linear is
-        buffer: Buffer[Nat8];
-    end;
+module body Standard.StringBuilder
+    record StringBuilder: Linear
+        buffer: Buffer[Nat8]
+    end
 
-    function makeStringBuilder(): StringBuilder is
-        let buffer: Buffer[Nat8] := allocateEmpty();
-        return StringBuilder(buffer => buffer);
-    end;
+    function makeStringBuilder(): StringBuilder
+        let buffer: Buffer[Nat8] := allocateEmpty()
+        return StringBuilder(buffer => buffer)
+    end
 
     generic [R: Region]
-    function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit is
-        insertBack(&(builder->buffer), byte);
-        return nil;
-    end;
+    function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit
+        insertBack(&(builder->buffer), byte)
+        return nil
+    end
 
     generic [R: Region, S: Region]
-    function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit is
+    function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit
         if length(string) > 0 then
             for i from 0 to length(string) - 1 do
                 borrow ref: &![StringBuilder, T] := &~builder do
-                    insertBack(&(ref->buffer), nth(string, i));
-                end borrow;
-            end for;
-        end if;
-        return nil;
-    end;
+                    insertBack(&(ref->buffer), nth(string, i))
+                end borrow
+            end for
+        end if
+        return nil
+    end
 
-    function finalize(builder: StringBuilder): ByteString is
-        let { buffer: Buffer[Nat8] } := builder;
-        return fromByteBuffer(buffer);
-    end;
-end module body. 
+    function finalize(builder: StringBuilder): ByteString
+        let { buffer: Buffer[Nat8] } := builder
+        return fromByteBuffer(buffer)
+    end
+end module body 

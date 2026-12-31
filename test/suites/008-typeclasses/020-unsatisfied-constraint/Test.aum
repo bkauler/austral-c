@@ -1,15 +1,15 @@
-module body Test is
-    typeclass Foo(T: Free) is
-        method foo(value: T): Unit;
-    end;
+module body Test
+    typeclass Foo(T: Free)
+        method foo(value: T): Unit
+    end
     
     generic [T: Free(Foo)]
-    function fooable(value: T): Unit is
-        return foo(value);
-    end;
+    function fooable(value: T): Unit
+        return foo(value)
+    end
 
-    function main(): ExitCode is
-        fooable(10);
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        fooable(10)
+        return ExitSuccess()
+    end
+end module body

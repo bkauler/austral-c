@@ -4,18 +4,18 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module body Standard.Equality is
-    instance PartialEquality(Unit) is
+module body Standard.Equality
+    instance PartialEquality(Unit)
         generic [R: Region, S: Region]
-		method partialEq(a: &[Unit, R], b: &[Unit, S]): Bool is
-             return true;
-        end;
-    end;
+		method partialEq(a: &[Unit, R], b: &[Unit, S]): Bool
+             return true
+        end
+    end
 
-    instance Equality(Unit) is
+    instance Equality(Unit)
         generic [R: Region, S: Region]
-		method equal(a: &[Unit, R], b: &[Unit, S]): Bool is
-             return true;
-        end;
-    end;
-end module body.
+		method equal(a: &[Unit, R], b: &[Unit, S]): Bool
+             return true
+        end
+    end
+end module body

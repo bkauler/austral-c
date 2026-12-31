@@ -1,12 +1,12 @@
-module body Test is
-    record Bar: Free is
-    end;
+module body Test
+    record Bar: Free
+    end
 
-    record Foo: Linear is
-        bar: Bar;
-    end;
+    record Foo: Linear
+        bar: Bar
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

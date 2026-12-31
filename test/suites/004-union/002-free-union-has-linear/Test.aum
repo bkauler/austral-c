@@ -1,13 +1,13 @@
-module body Test is
-    record Foo: Linear is
-    end;
+module body Test
+    record Foo: Linear
+    end
 
-    union Bar: Free is
-        case B is
-            foo: Foo;
-    end;
+    union Bar: Free
+        case B
+            foo: Foo
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

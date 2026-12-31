@@ -1,19 +1,19 @@
-module body Inst is
-    typeclass C(T: Free) is
-        method make(x: T): T;
-    end;
+module body Inst
+    typeclass C(T: Free)
+        method make(x: T): T
+    end
 
-    instance C(Int32) is
-        method make(x: Int32): Int64 is
-            let y: Int64 := 5;
-            return y;
-        end;
-    end;
+    instance C(Int32)
+        method make(x: Int32): Int64
+            let y: Int64 := 5
+            return y
+        end
+    end
 
-    function main(): ExitCode is
-        let a: Int32 := 1;
-        let b: Int32 := make(a);
-        printLn(b);
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        let a: Int32 := 1
+        let b: Int32 := make(a)
+        printLn(b)
+        return ExitSuccess()
+    end
+end module body

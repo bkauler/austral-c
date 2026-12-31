@@ -1,19 +1,19 @@
-pragma Unsafe_Module;
+pragma Unsafe_Module
 
 import Austral.Memory (
     Pointer
-);
+)
 
-module body Test is
-    record Bar: Free is
-        fooptr: Pointer[Foo];
-    end;
+module body Test
+    record Bar: Free
+        fooptr: Pointer[Foo]
+    end
 
-    record Foo: Free is
-        barptr: Pointer[Bar];
-    end;
+    record Foo: Free
+        barptr: Pointer[Bar]
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

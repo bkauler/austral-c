@@ -1,21 +1,21 @@
-module body Test is
-    typeclass Foo(T: Free) is
-        method Accept(x: T): Unit;
-    end;
+module body Test
+    typeclass Foo(T: Free)
+        method Accept(x: T): Unit
+    end
 
-    instance Foo(Nat8) is
-        method Accept(x: Nat8): Unit is
-            return nil;
-        end;
-    end;
+    instance Foo(Nat8)
+        method Accept(x: Nat8): Unit
+            return nil
+        end
+    end
 
-    instance Foo(Nat8) is
-        method Accept(x: Nat8): Unit is
-            return nil;
-        end;
-    end;
+    instance Foo(Nat8)
+        method Accept(x: Nat8): Unit
+            return nil
+        end
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

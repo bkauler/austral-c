@@ -1,16 +1,16 @@
-module Example.Union is
-    union Color: Free is
-        case Red;
-        case Green;
-        case Blue;
-    end;
+module Example.Union
+    union Color: Free
+        case Red
+        case Green
+        case Blue
+    end
 
-    union Number: Free is
-        case Integer is
-            value: Int32;
-        case Float is
-            value: Float64;
-    end;
+    union Number: Free
+        case Integer
+            value: Int32
+        case Float
+            value: Float64
+    end
 
-    function main(): ExitCode;
-end module.
+    function main(): ExitCode
+end module

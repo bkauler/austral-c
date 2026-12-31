@@ -1,24 +1,24 @@
-module body Test is
-    typeclass Foo(T: Free) is
-        method Accept(x: T): Unit;
-    end;
+module body Test
+    typeclass Foo(T: Free)
+        method Accept(x: T): Unit
+    end
 
-    record Bar: Free is
-    end;
+    record Bar: Free
+    end
 
-    instance Foo(Bar) is
-        method Accept(x: Bar): Unit is
-            return nil;
-        end;
-    end;
+    instance Foo(Bar)
+        method Accept(x: Bar): Unit
+            return nil
+        end
+    end
 
-    instance Foo(Bar) is
-        method Accept(x: Bar): Unit is
-            return nil;
-        end;
-    end;
+    instance Foo(Bar)
+        method Accept(x: Bar): Unit
+            return nil
+        end
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

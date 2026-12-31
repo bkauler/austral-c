@@ -1,11 +1,11 @@
-module body Test is
+module body Test
 
     generic [R: Region]
-    function f(r: &[Int32, R]): &[Int32, R] is
-        let x: Int32 := 1;
-        return &x;
-    end;
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function f(r: &[Int32, R]): &[Int32, R]
+        let x: Int32 := 1
+        return &x
+    end
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

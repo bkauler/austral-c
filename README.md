@@ -42,11 +42,37 @@ with it, you must meet the GPL's terms.
 
 ## Layout
     src/       the compiler
+    tools/     the syntax converter
     standard/  standard library and its tests
     examples/  example programs (`make examples`)
     test/      test programs (`make test`)
     docs/      problems found in the original compiler and library
     spec/      the Austral language specification, by Fernando Borretti
+
+## Syntax
+austral-c uses a lighter syntax than the original:
+
+    module body Hello
+        function main(): ExitCode
+            printLn("Hello, world!")
+            return ExitSuccess()
+        end
+    end module body
+
+- No `is`, and no full stop after `end module` or `end module body`.
+- A statement ends at the end of its line. `;` is needed only to put two
+  statements on one line, as in a shell.
+- A binary operator, or the `(` of a call, must be on the same line as what
+  comes before it. To split an expression, break after the operator.
+- A value on its own is not a statement; calls and borrows are.
+
+The original syntax is still accepted for now, and will be removed later.
+To convert your own files (`.aum`, `.aui`, or ` ```ada ` blocks in `.md`):
+
+    make convert-syntax
+    ./convert-syntax FILE...
+
+Converted code will not compile with the original Austral compiler.
 
 ## Differences from the original
 - `ByteString` keeps its name (the original renamed it to `String`), leaving
@@ -63,9 +89,9 @@ with it, you must meet the GPL's terms.
 
 The older borrow syntax is accepted as well as the current one:
 
-    borrow x as r in R do ... end;     -- read
-    borrow! x as r in R do ... end;    -- write
-    borrow~ r as s in R do ... end;    -- reborrow
+    borrow x as r in R do ... end      -- read
+    borrow! x as r in R do ... end     -- write
+    borrow~ r as s in R do ... end     -- reborrow
 
 ## Limits
 - The safety checks have not been proved or audited. Do not treat a successful

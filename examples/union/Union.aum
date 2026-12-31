@@ -1,21 +1,21 @@
-module body Example.Union is
-    function main(): ExitCode is
-        let C : Color := Red();
+module body Example.Union
+    function main(): ExitCode
+        let C : Color := Red()
         case C of
             when Red do
-                skip;
+                skip
             when Green do
-                skip;
+                skip
             when Blue do
-                skip;
-        end case;
-        let N : Number := Integer(value => 10);
+                skip
+        end case
+        let N : Number := Integer(value => 10)
         case N of
             when Integer(value: Int32) do
-                skip;
+                skip
             when Float(value: Float64) do
-                skip;
-        end case;
-        return ExitSuccess();
-    end;
-end module body.
+                skip
+        end case
+        return ExitSuccess()
+    end
+end module body

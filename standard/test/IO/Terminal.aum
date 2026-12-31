@@ -8,13 +8,13 @@ import Standard.Test.Unit (
     suiteHeading,
     testHeading,
     assertSuccess
-);
+)
 import Standard.IO (
     TerminalCapability,
     acquireTerminal,
     releaseTerminal,
     writeByte
-);
+)
 import Standard.IO.Terminal (
     StandardOutput,
     StandardError,
@@ -25,36 +25,36 @@ import Standard.IO.Terminal (
     releaseOutput,
     releaseError,
     releaseInput
-);
+)
 
-module body Standard.Test.IO.Terminal is
+module body Standard.Test.IO.Terminal
     generic [R: Region]
-    function terminalTestSuite(root: &![RootCapability, R]): Unit is
-        suiteHeading("Standard.IO.Terminal");
-        var termcap: TerminalCapability := acquireTerminal(root);
-        stdoutWriteByteTest(&!termcap);
-        stderrWriteByteTest(&!termcap);
-        releaseTerminal(termcap);
-        return nil;
-    end;
-
-    generic [R: Region]
-    function stdoutWriteByteTest(term: &![TerminalCapability, R]): Unit is
-        testHeading("stdout: writeByte");
-        var stdout: StandardOutput := acquireOutput(&~term);
-        writeByte(&!stdout, 'a');
-        releaseOutput(stdout);
-        assertSuccess("writeByte completed");
-        return nil;
-    end;
+    function terminalTestSuite(root: &![RootCapability, R]): Unit
+        suiteHeading("Standard.IO.Terminal")
+        var termcap: TerminalCapability := acquireTerminal(root)
+        stdoutWriteByteTest(&!termcap)
+        stderrWriteByteTest(&!termcap)
+        releaseTerminal(termcap)
+        return nil
+    end
 
     generic [R: Region]
-    function stderrWriteByteTest(term: &![TerminalCapability, R]): Unit is
-        testHeading("stderr: writeByte");
-        var stderr: StandardError := acquireError(&~term);
-        writeByte(&!stderr, 'a');
-        releaseError(stderr);
-        assertSuccess("writeByte completed");
-        return nil;
-    end;
-end module body.
+    function stdoutWriteByteTest(term: &![TerminalCapability, R]): Unit
+        testHeading("stdout: writeByte")
+        var stdout: StandardOutput := acquireOutput(&~term)
+        writeByte(&!stdout, 'a')
+        releaseOutput(stdout)
+        assertSuccess("writeByte completed")
+        return nil
+    end
+
+    generic [R: Region]
+    function stderrWriteByteTest(term: &![TerminalCapability, R]): Unit
+        testHeading("stderr: writeByte")
+        var stderr: StandardError := acquireError(&~term)
+        writeByte(&!stderr, 'a')
+        releaseError(stderr)
+        assertSuccess("writeByte completed")
+        return nil
+    end
+end module body

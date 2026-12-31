@@ -1,6 +1,6 @@
-module body Test is
-    function main(): ExitCode is
-        let n: Nat64:= -1;
-        return ExitSuccess();
-    end;
-end module body.
+module body Test
+    function main(): ExitCode
+        let n: Nat64:= -1
+        return ExitSuccess()
+    end
+end module body

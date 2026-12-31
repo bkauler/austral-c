@@ -4,29 +4,29 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module Standard.Tuples is
-    record Pair[A: Type, B: Type]: Type is
-        first:  A;
-        second: B;
-    end;
+module Standard.Tuples
+    record Pair[A: Type, B: Type]: Type
+        first:  A
+        second: B
+    end
 
-    record Triple[A: Type, B: Type, C: Type]: Type is
-        first:  A;
-        second: B;
-        third:  C;
-    end;
+    record Triple[A: Type, B: Type, C: Type]: Type
+        first:  A
+        second: B
+        third:  C
+    end
 
     record Tuple4[
         A: Type,
         B: Type,
         C: Type,
         D: Type
-    ]: Type is
-        first:  A;
-        second: B;
-        third:  C;
-        fourth: D;
-    end;
+    ]: Type
+        first:  A
+        second: B
+        third:  C
+        fourth: D
+    end
 
     record Tuple5[
         A: Type,
@@ -34,13 +34,13 @@ module Standard.Tuples is
         C: Type,
         D: Type,
         E: Type
-    ]: Type is
-        first:  A;
-        second: B;
-        third:  C;
-        fourth: D;
-        fifth:  E;
-    end;
+    ]: Type
+        first:  A
+        second: B
+        third:  C
+        fourth: D
+        fifth:  E
+    end
 
     record Tuple6[
         A: Type,
@@ -49,12 +49,12 @@ module Standard.Tuples is
         D: Type,
         E: Type,
         F: Type
-    ]: Type is
-        first:  A;
-        second: B;
-        third:  C;
-        fourth: D;
-        fifth:  E;
-        sixth:  F;
-    end;
-end module.
+    ]: Type
+        first:  A
+        second: B
+        third:  C
+        fourth: D
+        fifth:  E
+        sixth:  F
+    end
+end module

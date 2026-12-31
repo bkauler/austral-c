@@ -1,9 +1,9 @@
-module body T is
-    function main(): ExitCode is
-        var x: Int32 := 1;
+module body T
+    function main(): ExitCode
+        var x: Int32 := 1
         borrow r: &![Int32, R] := &x do
-            skip;
-        end borrow;
-        return ExitSuccess();
-    end;
-end module body.
+            skip
+        end borrow
+        return ExitSuccess()
+    end
+end module body

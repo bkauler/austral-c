@@ -1,11 +1,11 @@
-module body Test is
+module body Test
     generic [T: Type]
-    function conjure(): T is
-        return conjure();
-    end;
-    record Box: Linear is v: Int32; end;
-    function main(): ExitCode is
-        if conjure() then skip; end if;
-        return ExitSuccess();
-    end;
-end module body.
+    function conjure(): T
+        return conjure()
+    end
+    record Box: Linear v: Int32; end
+    function main(): ExitCode
+        if conjure() then skip; end if
+        return ExitSuccess()
+    end
+end module body

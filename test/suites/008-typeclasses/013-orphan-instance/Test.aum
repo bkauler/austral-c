@@ -1,14 +1,14 @@
-import Test_TC (Acceptable);
-import Test_Type (Foo);
+import Test_TC (Acceptable)
+import Test_Type (Foo)
 
-module body Test is
-    instance Acceptable(Foo) is
-        method Accept(value: Foo): Unit is
-            return nil;
-        end;
-    end;
+module body Test
+    instance Acceptable(Foo)
+        method Accept(value: Foo): Unit
+            return nil
+        end
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

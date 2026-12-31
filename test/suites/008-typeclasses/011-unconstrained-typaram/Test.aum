@@ -1,22 +1,22 @@
-module body Test is
-    typeclass Acceptable(T: Free) is
-        method Accept(value: T): Unit;
-    end;
+module body Test
+    typeclass Acceptable(T: Free)
+        method Accept(value: T): Unit
+    end
 
-    instance Acceptable(Int32) is
-        method Accept(value: Int32): Unit is
-            return nil;
-        end;
-    end;
+    instance Acceptable(Int32)
+        method Accept(value: Int32): Unit
+            return nil
+        end
+    end
 
     generic [T: Free]
-    function Foo(value: T): Unit is
-        Accept(value);
-        return nil;
-    end;
+    function Foo(value: T): Unit
+        Accept(value)
+        return nil
+    end
 
-    function main(): ExitCode is
-        Foo(nil);
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        Foo(nil)
+        return ExitSuccess()
+    end
+end module body

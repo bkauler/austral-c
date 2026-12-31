@@ -6,18 +6,18 @@
 --
 import Standard.ByteString (
     ByteString
-);
+)
 
-module Standard.StringBuilder is
-    type StringBuilder: Linear;
+module Standard.StringBuilder
+    type StringBuilder: Linear
 
-    function makeStringBuilder(): StringBuilder;
+    function makeStringBuilder(): StringBuilder
 
     generic [R: Region]
-    function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit;
+    function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit
 
     generic [R: Region, S: Region]
-    function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit;
+    function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit
 
-    function finalize(builder: StringBuilder): ByteString;
-end module. 
+    function finalize(builder: StringBuilder): ByteString
+end module 

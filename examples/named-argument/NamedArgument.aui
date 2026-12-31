@@ -1,4 +1,4 @@
-module Example.NamedArgument is
-    function F(x: Bool, y: Bool): Unit;
-    function main(): ExitCode;
-end module.
+module Example.NamedArgument
+    function F(x: Bool, y: Bool): Unit
+    function main(): ExitCode
+end module

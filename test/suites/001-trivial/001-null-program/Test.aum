@@ -1,5 +1,5 @@
-module body Test is
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+module body Test
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

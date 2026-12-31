@@ -1,17 +1,17 @@
-module body Test is
-    typeclass Foo(T: Free) is
-        method foo(x: T): Unit;
-    end;
+module body Test
+    typeclass Foo(T: Free)
+        method foo(x: T): Unit
+    end
 
     generic [U: Type]
-    instance Foo(Nat8) is
+    instance Foo(Nat8)
         generic [U: Type]
-        method foo(x: U): Unit is
-            return nil;
-        end;
-    end;
+        method foo(x: U): Unit
+            return nil
+        end
+    end
 
-    function main(): ExitCode is
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        return ExitSuccess()
+    end
+end module body

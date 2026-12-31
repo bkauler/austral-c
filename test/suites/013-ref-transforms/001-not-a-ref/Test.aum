@@ -1,7 +1,7 @@
-module body Test is
-    function main(): ExitCode is
-        let value: Unit := nil;
-        &(value->foo);
-        return ExitSuccess();
-    end;
-end module body.
+module body Test
+    function main(): ExitCode
+        let value: Unit := nil
+        &(value->foo)
+        return ExitSuccess()
+    end
+end module body

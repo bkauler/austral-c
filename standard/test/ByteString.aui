@@ -4,6 +4,6 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
-module Standard.Test.ByteString is
-    function byteStringTestSuite(): Unit;
-end module.
+module Standard.Test.ByteString
+    function byteStringTestSuite(): Unit
+end module

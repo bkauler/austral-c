@@ -13,44 +13,44 @@ command-line argument, or part of a ByteString.
 import Standard.IO (
     ByteInputStream,
     ByteOutputStream
-);
+)
 import Standard.ByteString (
     ByteString
-);
+)
 
-module Standard.IO.File is
+module Standard.IO.File
     """
     Permission to use the filesystem.
     """
-    type FilesystemCapability: Linear;
+    type FilesystemCapability: Linear
 
     generic [R: Region]
-    function acquireFilesystem(root: &![RootCapability, R]): FilesystemCapability;
+    function acquireFilesystem(root: &![RootCapability, R]): FilesystemCapability
 
-    function releaseFilesystem(fs: FilesystemCapability): Unit;
+    function releaseFilesystem(fs: FilesystemCapability): Unit
 
     """
     A file open for reading.
     """
-    type InputFile: Linear;
+    type InputFile: Linear
 
     """
     A file open for writing.
     """
-    type OutputFile: Linear;
+    type OutputFile: Linear
 
     """
     Open an existing file for reading. None if it cannot be opened, or is a
     directory.
     """
     generic [R: Region, P: Region]
-    function openRead(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[InputFile];
+    function openRead(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[InputFile]
 
     """
     Create a file, or empty an existing one, and open it for writing.
     """
     generic [R: Region, P: Region]
-    function openWrite(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile];
+    function openWrite(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile]
 
     """
     Create a file that does not yet exist, and open it for writing. None if
@@ -58,58 +58,58 @@ module Standard.IO.File is
     and creating happen in one step, so an existing file is never touched.
     """
     generic [R: Region, P: Region]
-    function openNew(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile];
+    function openNew(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile]
 
     """
     Open a file for writing at its end, creating it if it does not exist.
     """
     generic [R: Region, P: Region]
-    function openAppend(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile];
+    function openAppend(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile]
 
     """
     Close a file. False if any read from it failed.
     """
-    function closeInput(file: InputFile): Bool;
+    function closeInput(file: InputFile): Bool
 
     """
     Close a file. False if anything could not be written, for example because
     the disk is full. Data is only known to be safely handed to the system
     when this returns true.
     """
-    function closeOutput(file: OutputFile): Bool;
+    function closeOutput(file: OutputFile): Bool
 
-    instance ByteInputStream(InputFile);
+    instance ByteInputStream(InputFile)
 
-    instance ByteOutputStream(OutputFile);
+    instance ByteOutputStream(OutputFile)
 
     """
     Read the next line, without its newline. None at the end of the file.
     The caller must destroy the string.
     """
     generic [R: Region]
-    function readLine(file: &![InputFile, R]): Option[ByteString];
+    function readLine(file: &![InputFile, R]): Option[ByteString]
 
     """
     Write text. Errors are reported by closeOutput.
     """
     generic [R: Region, S: Region]
-    function writeText(file: &![OutputFile, R], text: Span[Nat8, S]): Unit;
+    function writeText(file: &![OutputFile, R], text: Span[Nat8, S]): Unit
 
     """
     Write text followed by a newline.
     """
     generic [R: Region, S: Region]
-    function writeLine(file: &![OutputFile, R], text: Span[Nat8, S]): Unit;
+    function writeLine(file: &![OutputFile, R], text: Span[Nat8, S]): Unit
 
     """
     Delete a file or an empty directory. True on success.
     """
     generic [R: Region, P: Region]
-    function removeFile(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool;
+    function removeFile(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
 
     """
     Rename a file, replacing any file already called `new`. True on success.
     """
     generic [R: Region, P: Region, Q: Region]
-    function renameFile(fs: &![FilesystemCapability, R], old: Span[Nat8, P], new: Span[Nat8, Q]): Bool;
-end module.
+    function renameFile(fs: &![FilesystemCapability, R], old: Span[Nat8, P], new: Span[Nat8, Q]): Bool
+end module

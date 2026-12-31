@@ -1,6 +1,6 @@
-module Example.Identity is
+module Example.Identity
     generic [T: Type]
-    function Identity(value: T): T;
+    function Identity(value: T): T
 
-    function main(): ExitCode;
-end module.
+    function main(): ExitCode
+end module
