@@ -245,8 +245,9 @@ character constant = "'" (printable ASCII character
 string constant = '"' {any character other than '"' | '\"'} '"' ;
 ```
 
-A sign that touches its digits belongs to the number, so write `n - 1` with
-spaces: `n-1` reads as `n` followed by `-1`, which is an error.
+A `+` or `-` that touches its digits is the sign of a number, except directly
+after a name, a literal, `)` or `]`, where it is an operator: `n-1` subtracts
+one from `n`.
 
 ## Auxiliary Non-Terminals {#syntax-aux}
 

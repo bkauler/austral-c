@@ -2807,9 +2807,10 @@ character constant = &quot;&#39;&quot; (printable ASCII character
                           | &quot;\n&quot; | &quot;\r&quot; | &quot;\t&quot; | &quot;\\&quot;) &quot;&#39;&quot; ;
 
 string constant = &#39;&quot;&#39; {any character other than &#39;&quot;&#39; | &#39;\&quot;&#39;} &#39;&quot;&#39; ;</code></pre>
-<p>A sign that touches its digits belongs to the number, so write
-<code>n - 1</code> with spaces: <code>n-1</code> reads as <code>n</code>
-followed by <code>-1</code>, which is an error.</p>
+<p>A <code>+</code> or <code>-</code> that touches its digits is the
+sign of a number, except directly after a name, a literal,
+<code>)</code> or <code>]</code>, where it is an operator:
+<code>n-1</code> subtracts one from <code>n</code>.</p>
 <h2 id="syntax-aux">Auxiliary Non-Terminals</h2>
 <pre><code>letter = &quot;A&quot; | ... | &quot;Z&quot; | &quot;a&quot; | ... | &quot;z&quot; ;
 
@@ -4554,9 +4555,10 @@ parser.</li>
 now do so.</li>
 <li>A section on <a href="#module-line">the module line</a> was added.
 In the <a href="#module-examples">module examples</a>, stray commas in a
-record were removed, a missing universe and spaces around <code>-</code>
-were added, and <code>pragma Unsafe_Module</code> was moved above the
+record were removed, a missing universe was added, and
+<code>pragma Unsafe_Module</code> was moved above the
 <code>module</code> line.</li>
+<li><code>n-1</code>, without spaces, is a subtraction.</li>
 </ol>
 <p>The pseudo-code in the rationale, which is not Austral, was left as
 it was.</p>

@@ -83,6 +83,7 @@ austral-c uses a lighter syntax than the original:
 - A binary operator, or the `(` of a call, must be on the same line as what
   comes before it. To split an expression, break after the operator.
 - A value on its own is not a statement; calls and borrows are.
+- `n-1` subtracts, with or without spaces.
 
 The original syntax is still accepted for now, and will be removed later.
 To convert your own files (`.aum`, `.aui`, or ` ```ada ` blocks in `.md`),

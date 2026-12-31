@@ -17,7 +17,8 @@ Changes:
 4. The [grammar](#syntax) was rewritten from the austral-c parser.
 5. `end` can name what it closes, and the examples and maths now do so.
 6. A section on [the module line](#module-line) was added. In the
-   [module examples](#module-examples), stray commas in a record were removed, a missing universe and spaces
-   around `-` were added, and `pragma Unsafe_Module` was moved above the `module` line.
+   [module examples](#module-examples), stray commas in a record were removed, a missing universe was added,
+   and `pragma Unsafe_Module` was moved above the `module` line.
+7. `n-1`, without spaces, is a subtraction.
 
 The pseudo-code in the rationale, which is not Austral, was left as it was.

@@ -183,5 +183,26 @@ for name in R U C m main T; do
 done
 report end-names $pass $fail
 
+# `+` and `-` need no spaces, and signed numbers still work.
+pass=0 fail=0
+cat >"$tmp/Minus.aum" <<'EOF'
+function main(): ExitCode
+    let n: Int32 := 10
+    let m: Int32 := -1
+    printLn(n-1)
+    printLn(n+1)
+    printLn((n)-2)
+    printLn(20-3)
+    printLn(n - -1)
+    printLn(n*-1)
+    printLn(m)
+    return ExitSuccess()
+end main
+EOF
+if "$bin" compile "$tmp/Minus.aum" --entrypoint=Minus:main --output="$tmp/minus" &&
+        [ "$("$tmp/minus" | tr '\n' ' ')" = "9 11 8 17 11 -10 -1 " ]; then pass=1
+else fail=1; echo "failed: minus without spaces"; fi
+report minus $pass $fail
+
 rm -rf "$tmp"
 exit $status

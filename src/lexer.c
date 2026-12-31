@@ -61,6 +61,18 @@ static void put(Buf *b, char c) {
     b->s[b->n] = 0;
 }
 
+/* After one of these, `+` or `-` is an operator, not the sign of a number. */
+static int ends_operand(TokKind k) {
+    switch (k) {
+    case T_IDENT: case T_DEC: case T_HEX: case T_BIN: case T_OCT: case T_FLOAT:
+    case T_CHR: case T_STRING: case T_TRIPLE: case T_NIL: case T_TRUE: case T_FALSE:
+    case T_RPAREN: case T_RBRACKET:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 Token *lex(const char *file, const char *src, size_t len) {
     const char *p = src, *end = src + len;
     Token *t = NULL;
@@ -125,7 +137,8 @@ Token *lex(const char *file, const char *src, size_t len) {
             /* `borrow!` and `borrow~` start the older borrow statements */
             if (k->kind == T_BORROW && (*p == '!' || *p == '~')) p++;
             k->text = xstrndup(start, p - start);
-        } else if (float_len(p) || dec_len(p)) {
+        } else if ((float_len(p) || dec_len(p)) &&
+                   !((*p == '-' || *p == '+') && n > 1 && ends_operand(t[n - 2].kind))) {
             size_t f = float_len(p);
             k->kind = f ? T_FLOAT : T_DEC;
             p += f ? f : dec_len(p);
