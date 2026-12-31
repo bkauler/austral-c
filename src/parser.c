@@ -31,7 +31,12 @@ static Token *expect(P *p, TokKind k, const char *want) {
     if (peek(p) != k) fail(p, want);
     return next(p);
 }
-#define SEMI() expect(p, T_SEMI, "';'")
+/* A statement ends at `;`, at the end of its line, or before a closing word. */
+#define SEMI() (eat(p, T_SEMI) || !SAME_LINE(p) || peek(p) == T_END || peek(p) == T_ELSE || \
+                peek(p) == T_ELSE_IF || peek(p) == T_WHEN || peek(p) == T_EOF_ || (fail(p, "a new line"), 0))
+#define IS() eat(p, T_IS)
+/* is the next token on the same line as the one before it? */
+#define SAME_LINE(p) ((p)->t->line == (p)->t[-1].line)
 
 static Node *node(P *p, const char *kind, const char *text) {
     Node *n = xrealloc(NULL, sizeof *n);
@@ -243,7 +248,8 @@ static Node *atom(P *p) {
     /* identifier: variable, call or path */
     n = node(p, "var", NULL);
     n->text = ident(p);
-    if (eat(p, T_LPAREN)) {
+    if (peek(p) == T_LPAREN && SAME_LINE(p)) {
+        next(p);
         n->kind = "call";
         if (eat(p, T_RPAREN)) return n;
         int named = peek(p) == T_IDENT && p->t[1].kind == T_RIGHT_ARROW;
@@ -287,6 +293,7 @@ static Node *expr(P *p) {
     }
     lhs = atom(p);
     const char *kind;
+    if (!SAME_LINE(p)) return lhs;
     switch (peek(p)) {
     case T_EQ: case T_NEQ: case T_LT: case T_LTE: case T_GT: case T_GTE: kind = "compare"; break;
     case T_PLUS: case T_MINUS: case T_MUL: case T_DIV: kind = "arith"; break;
@@ -454,7 +461,11 @@ static Node *statement(P *p) {
             n = add(node(p, "assign", NULL), e);
             next(p);
             add(n, expr(p));
-        } else n = add(node(p, "discard", NULL), e);
+        } else {
+            if (strcmp(e->kind, "call") && strcmp(e->kind, "embed") && strcmp(e->kind, "borrow-read") &&
+                strcmp(e->kind, "borrow-write") && strcmp(e->kind, "reborrow")) fail(p, "':=' or a function call");
+            n = add(node(p, "discard", NULL), e);
+        }
         SEMI();
         return n;
     }
@@ -516,7 +527,7 @@ static Node *method(P *p, int is_body) {
     add(n, g);
     params(p, n);
     if (is_body) {
-        expect(p, T_IS, "'is'");
+        IS();
         add(n, block(p));
         expect(p, T_END, "'end'");
     }
@@ -585,13 +596,13 @@ static Node *decl(P *p, int is_body) {
         expect(p, T_COLON, "':'");
         add(n, node(p, "universe", p->t->text));
         universe(p);
-        expect(p, T_IS, "'is'");
+        IS();
         if (k == T_RECORD) slots(p, n);
         else while (peek(p) == T_CASE || (peek(p) == T_TRIPLE && p->t[1].kind == T_CASE)) {
             Node *cd = doc(p), *c = node(p, "variant", NULL);
             next(p);
             c->text = ident(p);
-            if (!eat(p, T_SEMI)) { expect(p, T_IS, "'is' or ';'"); slots(p, c); }
+            if (!eat(p, T_SEMI)) { IS(); slots(p, c); }
             if (cd) add(c, cd);
             add(n, c);
         }
@@ -605,7 +616,7 @@ static Node *decl(P *p, int is_body) {
         add(n, g ? g : node(p, "typarams", NULL));
         params(p, n);
         if (is_body) {
-            expect(p, T_IS, "'is'");
+            IS();
             add(n, peek(p) == T_END ? node(p, "block", NULL) : block(p));
             expect(p, T_END, "'end'");
         }
@@ -618,7 +629,7 @@ static Node *decl(P *p, int is_body) {
         expect(p, T_LPAREN, "'('");
         add(n, type_param(p));
         expect(p, T_RPAREN, "')'");
-        expect(p, T_IS, "'is'");
+        IS();
         while (peek(p) != T_END && peek(p) != T_EOF_) add(n, method(p, 0));
         next(p);
         SEMI();
@@ -632,7 +643,7 @@ static Node *decl(P *p, int is_body) {
         add(n, typespec(p));
         expect(p, T_RPAREN, "')'");
         if (is_body) {
-            expect(p, T_IS, "'is'");
+            IS();
             while (peek(p) != T_END && peek(p) != T_EOF_) add(n, method(p, 1));
             next(p);
         }
@@ -682,12 +693,12 @@ Node *parse(const char *file, Token *toks, int is_body) {
     expect(p, T_MODULE, "'module'");
     if (is_body) expect(p, T_BODY, "'body'");
     m->text = module_name(p);
-    expect(p, T_IS, "'is'");
+    IS();
     while (peek(p) != T_END && peek(p) != T_EOF_) add(m, decl(p, is_body));
     expect(p, T_END, "'end'");
     expect(p, T_MODULE, "'module'");
     if (is_body) expect(p, T_BODY, "'body'");
-    expect(p, T_PERIOD, "'.'");
+    eat(p, T_PERIOD);
     expect(p, T_EOF_, "end of file");
     if (d) add(m, d);
     return m;
