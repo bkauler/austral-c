@@ -165,38 +165,37 @@ handing it to someone else (passing it to a function, or returning it) or by
 taking it apart. After that, its name is dead.</p>
 <h2>An experiment: tickets</h2>
 <p>Think of a cinema ticket. You may look at it as often as you like, but you can
-hand it in only once. Save this as <code>tickets.aum</code>:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Tickets</span>
-    <span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span>
-        <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span>
-    <span class="k">end</span>
+hand it in only once. Save this as <code>Tickets.aum</code>:</p>
+<!-- file: Tickets.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span>
+    <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Ticket</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">look</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Ticket</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
-        <span class="nf">print</span><span class="p">(</span><span class="s">"Looking at ticket "</span><span class="p">)</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="n">ticket</span><span class="o">-&gt;</span><span class="n">number</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">look</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Ticket</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"Looking at ticket "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">ticket</span><span class="o">-&gt;</span><span class="n">number</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">look</span>
 
-    <span class="k">function</span> <span class="nf">redeem</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span>
-        <span class="k">let</span> <span class="p">{</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
-        <span class="nf">print</span><span class="p">(</span><span class="s">"Redeemed ticket "</span><span class="p">)</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span>
+<span class="k">function</span> <span class="nf">redeem</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"Redeemed ticket "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">redeem</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
-        <span class="k">let</span> <span class="n">t</span><span class="p">:</span> <span class="n">Ticket</span> <span class="o">:=</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">number</span> <span class="o">=&gt;</span> <span class="m">7</span><span class="p">)</span>
-        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">)</span>
-        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">)</span>
-        <span class="nf">redeem</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">t</span><span class="p">:</span> <span class="n">Ticket</span> <span class="o">:=</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">number</span> <span class="o">=&gt;</span> <span class="m">7</span><span class="p">)</span>
+    <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">)</span>
+    <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">)</span>
+    <span class="nf">redeem</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
 <p>Build and run it:</p>
-<pre><code>./austral-c compile tickets.aum --entrypoint=Tickets:main --output=tickets
+<pre><code>./austral-c compile Tickets.aum --entrypoint=Tickets:main --output=tickets
 ./tickets
 </code></pre>
 <p>Output:</p>
@@ -268,23 +267,23 @@ You write it, and the compiler works out what <code>R</code> is at each call.</p
 <tbody>
 <tr>
 <td>Delete <code>redeem(t)</code></td>
-<td><code>tickets.aum:24: `t` is not consumed before this return.</code></td>
+<td><code>Tickets.aum:23: `t` is not consumed before this return.</code></td>
 </tr>
 <tr>
 <td>Write <code>redeem(t)</code> twice</td>
-<td><code>tickets.aum:26: `t` was already consumed.</code></td>
+<td><code>Tickets.aum:25: `t` was already consumed.</code></td>
 </tr>
 <tr>
 <td>Move <code>look(&amp;t)</code> below <code>redeem(t)</code></td>
-<td><code>tickets.aum:25: Cannot borrow `t`: it was already consumed.</code></td>
+<td><code>Tickets.aum:24: Cannot borrow `t`: it was already consumed.</code></td>
 </tr>
 <tr>
 <td>Replace <code>redeem(t)</code> with <code>if true then redeem(t) end if</code></td>
-<td><code>tickets.aum:24: `t` is used inconsistently between branches.</code></td>
+<td><code>Tickets.aum:23: `t` is used inconsistently between branches.</code></td>
 </tr>
 <tr>
 <td>Replace <code>redeem(t)</code> with <code>for i from 1 to 3 do redeem(t) end for</code></td>
-<td><code>tickets.aum:24: `t` is consumed in the loop without being reassigned.</code></td>
+<td><code>Tickets.aum:23: `t` is consumed in the loop without being reassigned.</code></td>
 </tr>
 </tbody>
 </table>
@@ -318,7 +317,8 @@ capabilities are ordinary linear values.</p>
 </code></pre>
 <hr />
 <h1>Part 3: The greet program</h1>
-<p>Now for a program that asks for your name. Save this as <code>greet.aum</code>:</p>
+<p>Now for a program that asks for your name. Save this as <code>Greet.aum</code>:</p>
+<!-- file: Greet.aum -->
 <div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span> <span class="p">(</span>
     <span class="n">TerminalCapability</span><span class="p">,</span>
     <span class="n">acquireTerminal</span><span class="p">,</span>
@@ -337,31 +337,29 @@ capabilities are ordinary linear values.</p>
     <span class="n">length</span>
 <span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Greet</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
-        <span class="k">var</span> <span class="n">terminal</span><span class="p">:</span> <span class="n">TerminalCapability</span> <span class="o">:=</span> <span class="nf">acquireTerminal</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
-        <span class="k">var</span> <span class="n">input</span><span class="p">:</span> <span class="n">StandardInput</span> <span class="o">:=</span> <span class="nf">acquireInput</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">terminal</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">terminal</span><span class="p">:</span> <span class="n">TerminalCapability</span> <span class="o">:=</span> <span class="nf">acquireTerminal</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">input</span><span class="p">:</span> <span class="n">StandardInput</span> <span class="o">:=</span> <span class="nf">acquireInput</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">terminal</span><span class="p">)</span>
 
-        <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">)</span>
-        <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">)</span>
-        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
-            <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
-            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">))</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">)</span>
-        <span class="k">else</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, stranger!"</span><span class="p">)</span>
-        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">))</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">)</span>
+    <span class="k">else</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, stranger!"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
 
-        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-        <span class="nf">releaseInput</span><span class="p">(</span><span class="n">input</span><span class="p">)</span>
-        <span class="nf">releaseTerminal</span><span class="p">(</span><span class="n">terminal</span><span class="p">)</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+    <span class="nf">releaseInput</span><span class="p">(</span><span class="n">input</span><span class="p">)</span>
+    <span class="nf">releaseTerminal</span><span class="p">(</span><span class="n">terminal</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
 <h2>Compile it</h2>
@@ -375,7 +373,7 @@ LIBS="$S/Buffer.aui,$S/Buffer.aum
       $S/IO/IO.aui,$S/IO/IO.aum
       $S/IO/Terminal.aui,$S/IO/Terminal.aum"
 
-./austral-c compile $LIBS greet.aum --entrypoint=Greet:main --output=greet
+./austral-c compile $LIBS Greet.aum --entrypoint=Greet:main --output=greet
 ./greet
 </code></pre>
 <p>A session looks like this:</p>
@@ -446,29 +444,29 @@ linear value we created appears once in this list.</p>
 <tbody>
 <tr>
 <td>Delete <code>destroyByteString(line)</code></td>
-<td><code>greet.aum:40: `line` is not consumed before this return.</code></td>
+<td><code>Greet.aum:39: `line` is not consumed before this return.</code></td>
 </tr>
 <tr>
 <td>Delete <code>releaseInput(input)</code></td>
-<td><code>greet.aum:40: `input` is not consumed before this return.</code></td>
+<td><code>Greet.aum:39: `input` is not consumed before this return.</code></td>
 </tr>
 <tr>
 <td>Delete <code>surrenderRoot(myRoot)</code></td>
-<td><code>greet.aum:40: `myRoot` is not consumed before this return.</code></td>
+<td><code>Greet.aum:39: `myRoot` is not consumed before this return.</code></td>
 </tr>
 <tr>
 <td>Add a second <code>releaseTerminal(terminal)</code></td>
-<td><code>greet.aum:41: `terminal` was already consumed.</code></td>
+<td><code>Greet.aum:40: `terminal` was already consumed.</code></td>
 </tr>
 </tbody>
 </table>
 <h2>Passing permission to your own function</h2>
-<p>Add this function inside the module, above <code>main</code>:</p>
+<p>Add this function to the file, above <code>main</code>:</p>
 <div class="code"><pre><span></span>    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
     <span class="k">function</span> <span class="nf">askName</span><span class="p">(</span><span class="n">input</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">StandardInput</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ByteString</span>
         <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">)</span>
         <span class="k">return</span> <span class="nf">readLine</span><span class="p">(</span><span class="n">input</span><span class="p">)</span>
-    <span class="k">end</span>
+    <span class="k">end</span> <span class="n">askName</span>
 </pre></div>
 
 <p>Then, in <code>main</code>, replace the <code>print("What is your name? ")</code> and <code>readLine</code>

@@ -36,9 +36,9 @@ set this once in your terminal:
           $S/IO/IO.aui,$S/IO/IO.aum
           $S/IO/File.aui,$S/IO/File.aum"
 
-Then, for a program saved as `create.aum` whose module is called `Create`:
+Then, for a program saved as `Create.aum`, which makes it the module `Create`:
 
-    ./austral-c compile $LIBS create.aum --entrypoint=Create:main --output=create
+    ./austral-c compile $LIBS Create.aum --entrypoint=Create:main --output=create
     ./create
 
 File names such as `shopping.txt` are relative to the directory you run the
@@ -47,9 +47,10 @@ ones wrote.
 
 ## 3. Create a file
 
-Save as `create.aum`. **`openWrite` empties a file that already exists**, like
+Save as `Create.aum`. **`openWrite` empties a file that already exists**, like
 `>` in the shell.
 
+<!-- file: Create.aum -->
 ```ada
 import Standard.IO.File (
     FilesystemCapability,
@@ -61,32 +62,30 @@ import Standard.IO.File (
     writeLine
 )
 
-module body Create
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
-        var ok: Bool := false
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
 
-        case openWrite(&!fs, "shopping.txt") of
-            when Some(value as opened: OutputFile) do
-                var file: OutputFile := opened
-                writeLine(&!file, "apples")
-                writeLine(&!file, "bread")
-                writeLine(&!file, "coffee")
-                ok := closeOutput(file)
-            when None do
-                printLn("cannot create shopping.txt")
-        end case
+    case openWrite(&!fs, "shopping.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeLine(&!file, "apples")
+            writeLine(&!file, "bread")
+            writeLine(&!file, "coffee")
+            ok := closeOutput(file)
+        when None do
+            printLn("cannot create shopping.txt")
+    end case
 
-        releaseFilesystem(fs)
-        surrenderRoot(myRoot)
-        if ok then
-            return ExitSuccess()
-        else
-            return ExitFailure()
-        end if
-    end
-end module body
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main
 ```
 
 It prints nothing. Check with `cat shopping.txt`.
@@ -112,8 +111,9 @@ All the programs here have the same shape:
 
 ## 4. Read line by line
 
-Save as `lines.aum`, with module `Lines`.
+Save as `Lines.aum`.
 
+<!-- file: Lines.aum -->
 ```ada
 import Standard.IO.File (
     FilesystemCapability,
@@ -131,54 +131,52 @@ import Standard.ByteString (
     length
 )
 
-module body Lines
-    -- Print a ByteString. An empty one has no span to take.
-    generic [R: Region]
-    function show(text: &[ByteString, R]): Unit
-        let size: Index := length(text)
-        if size > 0 then
-            print(getSpan(text, 0, size - 1))
-        end if
-        return nil
-    end
+-- Print a ByteString. An empty one has no span to take.
+generic [R: Region]
+function show(text: &[ByteString, R]): Unit
+    let size: Index := length(text)
+    if size > 0 then
+        print(getSpan(text, 0, size - 1))
+    end if
+    return nil
+end show
 
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
-        var ok: Bool := false
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
 
-        case openRead(&!fs, "shopping.txt") of
-            when Some(value as opened: InputFile) do
-                var file: InputFile := opened
-                var number: Index := 0
-                var reading: Bool := true
-                while reading do
-                    case readLine(&!file) of
-                        when Some(value as line: ByteString) do
-                            number := number + 1
-                            print(number)
-                            print(": ")
-                            show(&line)
-                            printLn("")
-                            destroyByteString(line)
-                        when None do
-                            reading := false
-                    end case
-                end while
-                ok := closeInput(file)
-            when None do
-                printLn("cannot open shopping.txt")
-        end case
+    case openRead(&!fs, "shopping.txt") of
+        when Some(value as opened: InputFile) do
+            var file: InputFile := opened
+            var number: Index := 0
+            var reading: Bool := true
+            while reading do
+                case readLine(&!file) of
+                    when Some(value as line: ByteString) do
+                        number := number + 1
+                        print(number)
+                        print(": ")
+                        show(&line)
+                        printLn("")
+                        destroyByteString(line)
+                    when None do
+                        reading := false
+                end case
+            end while
+            ok := closeInput(file)
+        when None do
+            printLn("cannot open shopping.txt")
+    end case
 
-        releaseFilesystem(fs)
-        surrenderRoot(myRoot)
-        if ok then
-            return ExitSuccess()
-        else
-            return ExitFailure()
-        end if
-    end
-end module body
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main
 ```
 
 Output:
@@ -195,9 +193,10 @@ end of each line.
 ## 5. Read the whole file at once
 
 There is no single library function for this, but it is short to write: collect
-bytes in a `StringBuilder` until there are no more. Save as `whole.aum`, with
+bytes in a `StringBuilder` until there are no more. Save as `Whole.aum`, with
 module `Whole`.
 
+<!-- file: Whole.aum -->
 ```ada
 import Standard.IO (
     readByte
@@ -223,54 +222,52 @@ import Standard.StringBuilder (
     writeByte
 )
 
-module body Whole
-    -- Read everything that is left in the file.
-    generic [R: Region]
-    function readAll(file: &![InputFile, R]): ByteString
-        var builder: StringBuilder := makeStringBuilder()
-        var reading: Bool := true
-        while reading do
-            case readByte(&~file) of
-                when Some(value as byte: Nat8) do
-                    writeByte(&!builder, byte)
-                when None do
-                    reading := false
-            end case
-        end while
-        return finalize(builder)
-    end
-
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
-        var ok: Bool := false
-
-        case openRead(&!fs, "shopping.txt") of
-            when Some(value as opened: InputFile) do
-                var file: InputFile := opened
-                let contents: ByteString := readAll(&!file)
-                ok := closeInput(file)
-
-                let size: Index := length(&contents)
-                if size > 0 then
-                    print(getSpan(&contents, 0, size - 1))
-                end if
-                print("Bytes read: ")
-                printLn(size)
-                destroyByteString(contents)
+-- Read everything that is left in the file.
+generic [R: Region]
+function readAll(file: &![InputFile, R]): ByteString
+    var builder: StringBuilder := makeStringBuilder()
+    var reading: Bool := true
+    while reading do
+        case readByte(&~file) of
+            when Some(value as byte: Nat8) do
+                writeByte(&!builder, byte)
             when None do
-                printLn("cannot open shopping.txt")
+                reading := false
         end case
+    end while
+    return finalize(builder)
+end readAll
 
-        releaseFilesystem(fs)
-        surrenderRoot(myRoot)
-        if ok then
-            return ExitSuccess()
-        else
-            return ExitFailure()
-        end if
-    end
-end module body
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    case openRead(&!fs, "shopping.txt") of
+        when Some(value as opened: InputFile) do
+            var file: InputFile := opened
+            let contents: ByteString := readAll(&!file)
+            ok := closeInput(file)
+
+            let size: Index := length(&contents)
+            if size > 0 then
+                print(getSpan(&contents, 0, size - 1))
+            end if
+            print("Bytes read: ")
+            printLn(size)
+            destroyByteString(contents)
+        when None do
+            printLn("cannot open shopping.txt")
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main
 ```
 
 Output:
@@ -287,8 +284,9 @@ for a very large log. For large files, work a line or a byte at a time.
 
 Often you want to create a file, but **not** wipe one that is already there.
 `openNew` does that: it creates the file only if nothing has that name. Save as
-`careful.aum`, with module `Careful`.
+`Careful.aum`.
 
+<!-- file: Careful.aum -->
 ```ada
 import Standard.IO.File (
     FilesystemCapability,
@@ -303,47 +301,45 @@ import Standard.IO.File (
     writeLine
 )
 
-module body Careful
-    generic [R: Region, P: Region]
-    function canRead(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
-        case openRead(fs, path) of
-            when Some(value as opened: InputFile) do
-                closeInput(opened)
-                return true
-            when None do
-                return false
-        end case
-    end
+generic [R: Region, P: Region]
+function canRead(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
+    case openRead(fs, path) of
+        when Some(value as opened: InputFile) do
+            closeInput(opened)
+            return true
+        when None do
+            return false
+    end case
+end canRead
 
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
-        var ok: Bool := false
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
 
-        case openNew(&!fs, "settings.txt") of
-            when Some(value as opened: OutputFile) do
-                var file: OutputFile := opened
-                writeLine(&!file, "colour=blue")
-                ok := closeOutput(file)
-                printLn("created settings.txt")
-            when None do
-                if canRead(&!fs, "settings.txt") then
-                    printLn("settings.txt is already there, leaving it alone")
-                    ok := true
-                else
-                    printLn("cannot create settings.txt")
-                end if
-        end case
+    case openNew(&!fs, "settings.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeLine(&!file, "colour=blue")
+            ok := closeOutput(file)
+            printLn("created settings.txt")
+        when None do
+            if canRead(&!fs, "settings.txt") then
+                printLn("settings.txt is already there, leaving it alone")
+                ok := true
+            else
+                printLn("cannot create settings.txt")
+            end if
+    end case
 
-        releaseFilesystem(fs)
-        surrenderRoot(myRoot)
-        if ok then
-            return ExitSuccess()
-        else
-            return ExitFailure()
-        end if
-    end
-end module body
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main
 ```
 
 Run it twice:
@@ -372,8 +368,9 @@ FreeBSD; elsewhere it always returns `None`.
 ## 7. Append to a file
 
 `openAppend` adds to the end, and creates the file if it is not there. Save as
-`addlog.aum`, with module `AddLog`.
+`AddLog.aum`.
 
+<!-- file: AddLog.aum -->
 ```ada
 import Standard.IO.File (
     FilesystemCapability,
@@ -385,34 +382,32 @@ import Standard.IO.File (
     writeLine
 )
 
-module body AddLog
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
-        var ok: Bool := false
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
 
-        if argumentCount() = 2 then
-            case openAppend(&!fs, "log.txt") of
-                when Some(value as opened: OutputFile) do
-                    var file: OutputFile := opened
-                    writeLine(&!file, nthArgument(1))
-                    ok := closeOutput(file)
-                when None do
-                    printLn("cannot open log.txt")
-            end case
-        else
-            printLn("usage: addlog MESSAGE")
-        end if
+    if argumentCount() = 2 then
+        case openAppend(&!fs, "log.txt") of
+            when Some(value as opened: OutputFile) do
+                var file: OutputFile := opened
+                writeLine(&!file, nthArgument(1))
+                ok := closeOutput(file)
+            when None do
+                printLn("cannot open log.txt")
+        end case
+    else
+        printLn("usage: addlog MESSAGE")
+    end if
 
-        releaseFilesystem(fs)
-        surrenderRoot(myRoot)
-        if ok then
-            return ExitSuccess()
-        else
-            return ExitFailure()
-        end if
-    end
-end module body
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main
 ```
 
     $ ./addlog first
@@ -423,9 +418,10 @@ end module body
 
 ## 8. Copy, rename and remove
 
-Save as `tidy.aum`, with module `Tidy`. It copies `shopping.txt`, renames the
+Save as `Tidy.aum`. It copies `shopping.txt`, renames the
 copy to `shopping.bak`, and then removes the original.
 
+<!-- file: Tidy.aum -->
 ```ada
 import Standard.IO (
     readByte,
@@ -445,70 +441,68 @@ import Standard.IO.File (
     removeFile
 )
 
-module body Tidy
-    generic [R: Region, S: Region]
-    function copyBytes(source: &![InputFile, R], target: &![OutputFile, S]): Unit
-        var reading: Bool := true
-        while reading do
-            case readByte(&~source) of
-                when Some(value as byte: Nat8) do
-                    writeByte(&~target, byte)
-                when None do
-                    reading := false
-            end case
-        end while
-        return nil
-    end
-
-    generic [R: Region]
-    function copyFile(fs: &![FilesystemCapability, R], oldPath: Span[Nat8, Static], newPath: Span[Nat8, Static]): Bool
-        var ok: Bool := false
-        case openRead(&~fs, oldPath) of
-            when Some(value as opened: InputFile) do
-                var source: InputFile := opened
-                case openWrite(&~fs, newPath) of
-                    when Some(value as created: OutputFile) do
-                        var target: OutputFile := created
-                        copyBytes(&!source, &!target)
-                        ok := closeOutput(target)
-                    when None do
-                        skip
-                end case
-                if not closeInput(source) then
-                    ok := false
-                end if
+generic [R: Region, S: Region]
+function copyBytes(source: &![InputFile, R], target: &![OutputFile, S]): Unit
+    var reading: Bool := true
+    while reading do
+        case readByte(&~source) of
+            when Some(value as byte: Nat8) do
+                writeByte(&~target, byte)
             when None do
-                skip
+                reading := false
         end case
-        return ok
-    end
+    end while
+    return nil
+end copyBytes
 
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
-        var ok: Bool := false
-
-        if copyFile(&!fs, "shopping.txt", "backup.tmp") then
-            if renameFile(&!fs, "backup.tmp", "shopping.bak") then
-                printLn("made shopping.bak")
-                ok := removeFile(&!fs, "shopping.txt")
-                if ok then
-                    printLn("removed shopping.txt")
-                end if
+generic [R: Region]
+function copyFile(fs: &![FilesystemCapability, R], oldPath: Span[Nat8, Static], newPath: Span[Nat8, Static]): Bool
+    var ok: Bool := false
+    case openRead(&~fs, oldPath) of
+        when Some(value as opened: InputFile) do
+            var source: InputFile := opened
+            case openWrite(&~fs, newPath) of
+                when Some(value as created: OutputFile) do
+                    var target: OutputFile := created
+                    copyBytes(&!source, &!target)
+                    ok := closeOutput(target)
+                when None do
+                    skip
+            end case
+            if not closeInput(source) then
+                ok := false
             end if
-        else
-            printLn("could not copy shopping.txt")
-        end if
+        when None do
+            skip
+    end case
+    return ok
+end copyFile
 
-        releaseFilesystem(fs)
-        surrenderRoot(myRoot)
-        if ok then
-            return ExitSuccess()
-        else
-            return ExitFailure()
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    if copyFile(&!fs, "shopping.txt", "backup.tmp") then
+        if renameFile(&!fs, "backup.tmp", "shopping.bak") then
+            printLn("made shopping.bak")
+            ok := removeFile(&!fs, "shopping.txt")
+            if ok then
+                printLn("removed shopping.txt")
+            end if
         end if
-    end
-end module body
+    else
+        printLn("could not copy shopping.txt")
+    end if
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main
 ```
 
 Output:
@@ -527,7 +521,7 @@ Output:
 
 ## 9. Try breaking it
 
-In `create.aum`, delete the line `ok := closeOutput(file)` and compile. The
+In `Create.aum`, delete the line `ok := closeOutput(file)` and compile. The
 compiler complains that `file` is not consumed. In a shell or C program that
 mistake would go unnoticed.
 

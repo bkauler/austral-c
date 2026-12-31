@@ -84,21 +84,20 @@ def build_html(source):
 
 
 def check(sources):
-    """Compile each complete program (an ada block holding a module body)."""
+    """Compile each complete program (an ada block marked with its file name)."""
     failures = count = 0
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
         library = [f"{ROOT}/standard/src/{m}.aui,{ROOT}/standard/src/{m}.aum" for m in LIBRARY]
         interfaces = {}
         for source in sources:
-            for code in re.findall(r"(?ms)^```ada\n(.*?)^```$", source.read_text()):
-                body = re.search(r"(?m)^module body ([\w.]+)", code)
-                if not body:
-                    interface = re.search(r"(?m)^module ([\w.]+)", code)
-                    if interface:
-                        interfaces[interface[1]] = code
+            # The comment above a block names the file it is saved as.
+            blocks = re.findall(r"(?ms)^<!-- file: (\w+)\.(au[mi]) -->\n```ada\n(.*?)^```$",
+                                source.read_text())
+            for name, kind, code in blocks:
+                if kind == "aui":
+                    interfaces[name] = code
                     continue
-                name = body[1]
                 (work / f"{name}.aum").write_text(code)
                 files = f"{name}.aum"
                 if name in interfaces:

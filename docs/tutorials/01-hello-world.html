@@ -104,17 +104,16 @@ asks your C compiler to turn that into an executable.</p>
 <p>If you come from Python or BASIC, this is the main difference in how you work.
 You do not "run the source file". You compile it, then run the result.</p>
 <h2>2. Write, compile, run</h2>
-<p>In the <code>austral-c</code> directory, make a file called <code>hello.aum</code> containing:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+<p>In the <code>austral-c</code> directory, make a file called <code>Hello.aum</code> containing:</p>
+<!-- file: Hello.aum -->
+<div class="code"><pre><span></span><span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
 <p>Compile it, then run it:</p>
-<pre><code>./austral-c compile hello.aum --entrypoint=Hello:main --output=hello
+<pre><code>./austral-c compile Hello.aum --entrypoint=Hello:main --output=hello
 ./hello
 </code></pre>
 <p>You should see:</p>
@@ -134,7 +133,7 @@ You do not "run the source file". You compile it, then run the result.</p>
 <td>Build a program</td>
 </tr>
 <tr>
-<td><code>hello.aum</code></td>
+<td><code>Hello.aum</code></td>
 <td>The source file. <code>.aum</code> means "Austral module body"</td>
 </tr>
 <tr>
@@ -152,28 +151,25 @@ look through it out of curiosity. Your few lines are near the end, among a few
 hundred lines of supporting code.</p>
 <h2>3. The program, line by line</h2>
 <h3>The overall shape</h3>
-<p>The program is two boxes, one inside the other:</p>
-<pre><code>module body Hello               &lt;- open the module
-    function main(): ExitCode       &lt;- open the function
-        ...statements...
-    end                             &lt;- close the function
-end module body                 &lt;- close the module
+<p>The program is one box, a function:</p>
+<pre><code>function main(): ExitCode       &lt;- open the function
+    ...statements...
+end main                        &lt;- close the function
 </code></pre>
 <p>C marks a box with <code>{</code> and <code>}</code>. Python uses indentation. Austral uses words.
 The indentation in Austral is only there for people; the compiler ignores it.</p>
-<h3><code>module body Hello</code></h3>
+<h3>Modules</h3>
 <p>A <strong>module</strong> is a named collection of code. All Austral code lives in a module,
-even a three-line program.</p>
-<ul>
-<li><code>module body</code> says "here is the working code of a module".</li>
-<li><code>Hello</code> is the name you chose. It does not have to match the file name.
-  Names may contain dots, such as <code>Example.HelloWorld</code>, to group related
-  modules.</li>
-</ul>
+even a three-line program. You do not see it here because the file name gives
+it: <code>Hello.aum</code> is the module <code>Hello</code>. Capitals count.</p>
+<p>You can also write the name as the first line, <code>module Hello</code>. You need that
+line when the file name will not do, for example <code>hello-world.aum</code> (a hyphen is
+not allowed in a name), or for a name with dots, such as <code>Example.HelloWorld</code>.</p>
 <h3>How blocks open and close</h3>
-<p>A heading, such as <code>module body Hello</code>, needs nothing after it: its contents
-start on the following lines. Some statements inside a function end their
-heading with a word:</p>
+<p>A heading, such as <code>function main(): ExitCode</code>, needs nothing after it: its
+contents start on the following lines. Some statements inside a function end
+their heading with a word. Every block closes with <code>end</code> and says what it is
+closing:</p>
 <table>
 <thead>
 <tr>
@@ -183,12 +179,8 @@ heading with a word:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>module body Name</code></td>
-<td><code>end module body</code></td>
-</tr>
-<tr>
 <td><code>function name(): Type</code></td>
-<td><code>end</code></td>
+<td><code>end name</code></td>
 </tr>
 <tr>
 <td><code>if condition then</code></td>
@@ -256,12 +248,11 @@ Austral:  function add(a: Int32, b: Int32): Int32
 value by writing it like a function call with nothing in it.</p>
 <p>Every function in Austral must end with <code>return</code>, including one that has
 nothing useful to return.</p>
-<h3><code>end</code> and <code>end module body</code></h3>
-<p><code>end</code> closes the function. <code>end module body</code> closes the module.</p>
-<p>The closing words say what is being closed (<code>end if</code>, <code>end for</code>,
-<code>end module body</code>), so that in a long program you can tell which <code>end</code> belongs
-to what. Function declarations are the exception: they close with a plain
-<code>end</code>.</p>
+<h3><code>end main</code></h3>
+<p>This closes the function. The name is optional (a plain <code>end</code> is accepted), but
+use it: in a long program it tells you which <code>end</code> belongs to what, and the
+compiler reports a name that does not match. After <code>if</code>, <code>while</code> and <code>for</code>
+blocks, the word after <code>end</code> is required.</p>
 <h3>Lines and semicolons</h3>
 <p>It works much like a shell script:</p>
 <ul>
@@ -337,13 +328,13 @@ list, and you can compile Hello World without it:</p>
 file is enough.</p>
 <p>The repository's example has an interface, <code>HelloWorld.aui</code>:</p>
 <div class="code"><pre><span></span><span class="k">module</span> <span class="n">Example</span><span class="p">.</span><span class="n">HelloWorld</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
-<span class="k">end</span> <span class="k">module</span>
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
 </pre></div>
 
 <p>Compare it with the body:</p>
 <ul>
-<li>It starts with <code>module</code>, not <code>module body</code>, and ends with <code>end module</code>.</li>
+<li>It says <code>module Example.HelloWorld</code> first, because that name is not the file
+  name.</li>
 <li>The function has no contents and no <code>end</code>: the interface says that <code>main</code>
   <strong>exists</strong>, not what it <strong>does</strong>. (This is the same as a prototype in C.)</li>
 </ul>
@@ -356,7 +347,7 @@ first:</p>
 <p>The entry point uses the module's full name, <code>Example.HelloWorld</code>.</p>
 <h2>6. Break it on purpose</h2>
 <p>Compiler messages are easier to understand when you already know what you did
-wrong. Make one change at a time to <code>hello.aum</code>, compile, read the message,
+wrong. Make one change at a time to <code>Hello.aum</code>, compile, read the message,
 then undo it.</p>
 <table>
 <thead>
@@ -368,58 +359,61 @@ then undo it.</p>
 <tbody>
 <tr>
 <td>Put <code>return</code> on the same line as <code>printLn(...)</code>, without a <code>;</code></td>
-<td><code>hello.aum:3: Error during parse: expected a new line.</code></td>
+<td><code>Hello.aum:2: Error during parse: expected a new line.</code></td>
 </tr>
 <tr>
 <td>Write <code>println</code></td>
-<td><code>hello.aum:3: Nothing callable is named `println`.</code></td>
+<td><code>Hello.aum:2: Nothing callable is named `println`.</code></td>
 </tr>
 <tr>
 <td>Write <code>ExitSuccess</code> without <code>()</code></td>
-<td><code>hello.aum:4: No variable named `ExitSuccess`.</code></td>
+<td><code>Hello.aum:3: No variable named `ExitSuccess`.</code></td>
 </tr>
 <tr>
 <td>Delete the <code>return</code> line</td>
-<td><code>hello.aum:2: `main` does not end in a return statement.</code></td>
+<td><code>Hello.aum:1: `main` does not end in a return statement.</code></td>
 </tr>
 <tr>
-<td>Delete the function's <code>end</code></td>
-<td><code>hello.aum:5: Error during parse: expected a new line.</code></td>
+<td>Delete <code>end main</code></td>
+<td><code>Hello.aum:4: Error during parse: expected 'end'.</code></td>
+</tr>
+<tr>
+<td>Write <code>end mian</code></td>
+<td><code>Hello.aum:4: `end mian` does not close `main`.</code></td>
 </tr>
 </tbody>
 </table>
 <p>The number after the file name is the line where the compiler <strong>noticed</strong> the
-problem. A missing <code>end</code> shows this well: the compiler takes the <code>end</code> of
-<code>end module body</code> to be the end of your function, then finds <code>module</code> where it
-expected a new line. When a message seems to make no sense, look above.</p>
+problem. A missing <code>end</code> shows this well: the compiler only finds out when it
+reaches the end of the file, after your last line. When a message seems to make
+no sense, look above.</p>
 <h2>7. Grow it: a second program</h2>
-<p>Replace the contents of <code>hello.aum</code> with:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span>
-    <span class="c1">-- A comment starts with two dashes and runs to the end of the line.</span>
+<p>Replace the contents of <code>Hello.aum</code> with:</p>
+<!-- file: Hello.aum -->
+<div class="code"><pre><span></span><span class="c1">-- A comment starts with two dashes and runs to the end of the line.</span>
 
-    <span class="k">function</span> <span class="nf">greet</span><span class="p">():</span> <span class="kt">Unit</span>
-        <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="s">"world!"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span>
+<span class="k">function</span> <span class="nf">greet</span><span class="p">():</span> <span class="kt">Unit</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"world!"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">greet</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
-        <span class="k">let</span> <span class="n">answer</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">6</span> <span class="o">*</span> <span class="m">7</span>
-        <span class="k">var</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">answer</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">6</span> <span class="o">*</span> <span class="m">7</span>
+    <span class="k">var</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
 
-        <span class="nf">greet</span><span class="p">()</span>
+    <span class="nf">greet</span><span class="p">()</span>
 
-        <span class="nf">print</span><span class="p">(</span><span class="s">"The answer is "</span><span class="p">)</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"The answer is "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
 
-        <span class="n">count</span> <span class="o">:=</span> <span class="n">count</span> <span class="o">+</span> <span class="m">2</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="k">from</span> <span class="m">1</span> <span class="k">to</span> <span class="n">count</span> <span class="k">do</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
-        <span class="k">end</span> <span class="k">for</span>
+    <span class="n">count</span> <span class="o">:=</span> <span class="n">count</span> <span class="o">+</span> <span class="m">2</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="k">from</span> <span class="m">1</span> <span class="k">to</span> <span class="n">count</span> <span class="k">do</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">for</span>
 
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
 <p>Compile and run it with the same two commands as before. The output is:</p>

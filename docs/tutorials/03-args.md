@@ -19,25 +19,24 @@ parameters.
 
 ## 2. List the arguments
 
-Save this as `args.aum`:
+Save this as `Args.aum`:
 
+<!-- file: Args.aum -->
 ```ada
-module body Args
-    function main(): ExitCode
-        let count: Index := argumentCount()
-        for i from 0 to count - 1 do
-            print(i)
-            print(": ")
-            printLn(nthArgument(i))
-        end for
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let count: Index := argumentCount()
+    for i from 0 to count - 1 do
+        print(i)
+        print(": ")
+        printLn(nthArgument(i))
+    end for
+    return ExitSuccess()
+end main
 ```
 
 Compile and run:
 
-    ./austral-c compile args.aum --entrypoint=Args:main --output=args
+    ./austral-c compile Args.aum --entrypoint=Args:main --output=args
     ./args one "two words" -v
 
 Output:
@@ -101,7 +100,7 @@ C's `strcmp`. So we write one:
             i := i + 1
         end while
         return true
-    end
+    end same
 ```
 
 It says: texts of different lengths are different. Otherwise, walk along both,
@@ -137,7 +136,7 @@ Here is our own:
             i := i + 1
         end while
         return Some(value => total)
-    end
+    end parseNumber
 ```
 
 ### `Option`: an answer that might not exist
@@ -167,97 +166,96 @@ value: the program stops with an overflow error.
 
 ## 6. Put it together
 
-This program accepts `--help`, `--times N` and a name. Save it as `hail.aum`.
+This program accepts `--help`, `--times N` and a name. Save it as `Hail.aum`.
 
+<!-- file: Hail.aum -->
 ```ada
-module body Hail
-    generic [R: Region]
-    function same(a: Span[Nat8, R], b: Span[Nat8, Static]): Bool
-        if spanLength(a) /= spanLength(b) then
+generic [R: Region]
+function same(a: Span[Nat8, R], b: Span[Nat8, Static]): Bool
+    if spanLength(a) /= spanLength(b) then
+        return false
+    end if
+    var i: Index := 0
+    while i < spanLength(a) do
+        if a[i] /= b[i] then
             return false
         end if
-        var i: Index := 0
-        while i < spanLength(a) do
-            if a[i] /= b[i] then
-                return false
-            end if
-            i := i + 1
-        end while
-        return true
-    end
+        i := i + 1
+    end while
+    return true
+end same
 
-    function parseNumber(s: Span[Nat8, Static]): Option[Index]
-        if spanLength(s) = 0 then
+function parseNumber(s: Span[Nat8, Static]): Option[Index]
+    if spanLength(s) = 0 then
+        return None()
+    end if
+    var total: Index := 0
+    var i: Index := 0
+    while i < spanLength(s) do
+        let byte: Nat8 := s[i]
+        if (byte < '0') or (byte > '9') then
             return None()
         end if
-        var total: Index := 0
-        var i: Index := 0
-        while i < spanLength(s) do
-            let byte: Nat8 := s[i]
-            if (byte < '0') or (byte > '9') then
+        case toIndex(byte - '0') of
+            when Some(value as digit: Index) do
+                total := (total * 10) + digit
+            when None do
                 return None()
-            end if
-            case toIndex(byte - '0') of
-                when Some(value as digit: Index) do
-                    total := (total * 10) + digit
-                when None do
-                    return None()
-            end case
+        end case
+        i := i + 1
+    end while
+    return Some(value => total)
+end parseNumber
+
+function usage(): Unit
+    printLn("usage: hail [--help] [--times N] [NAME]")
+    return nil
+end usage
+
+function main(): ExitCode
+    var times: Index := 1
+    var name: Span[Nat8, Static] := "world"
+    var i: Index := 1
+
+    while i < argumentCount() do
+        let arg: Span[Nat8, Static] := nthArgument(i)
+        if same(arg, "--help") then
+            usage()
+            return ExitSuccess()
+        else if same(arg, "--times") then
             i := i + 1
-        end while
-        return Some(value => total)
-    end
-
-    function usage(): Unit
-        printLn("usage: hail [--help] [--times N] [NAME]")
-        return nil
-    end
-
-    function main(): ExitCode
-        var times: Index := 1
-        var name: Span[Nat8, Static] := "world"
-        var i: Index := 1
-
-        while i < argumentCount() do
-            let arg: Span[Nat8, Static] := nthArgument(i)
-            if same(arg, "--help") then
+            if i = argumentCount() then
                 usage()
-                return ExitSuccess()
-            else if same(arg, "--times") then
-                i := i + 1
-                if i = argumentCount() then
+                return ExitFailure()
+            end if
+            case parseNumber(nthArgument(i)) of
+                when Some(value as n: Index) do
+                    times := n
+                when None do
                     usage()
                     return ExitFailure()
-                end if
-                case parseNumber(nthArgument(i)) of
-                    when Some(value as n: Index) do
-                        times := n
-                    when None do
-                        usage()
-                        return ExitFailure()
-                end case
-            else
-                name := arg
-            end if
-            i := i + 1
-        end while
+            end case
+        else
+            name := arg
+        end if
+        i := i + 1
+    end while
 
-        var done: Index := 0
-        while done < times do
-            print("Hello, ")
-            print(name)
-            printLn("!")
-            done := done + 1
-        end while
+    var done: Index := 0
+    while done < times do
+        print("Hello, ")
+        print(name)
+        printLn("!")
+        done := done + 1
+    end while
 
-        return ExitSuccess()
-    end
-end module body
+    return ExitSuccess()
+end main
 ```
 
 Compile it:
 
-    ./austral-c compile hail.aum --entrypoint=Hail:main --output=hail
+    ./austral-c compile Hail.aum --entrypoint=Hail:main --output=hail
 
 Try it:
 

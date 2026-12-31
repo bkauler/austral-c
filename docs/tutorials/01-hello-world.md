@@ -27,20 +27,19 @@ You do not "run the source file". You compile it, then run the result.
 
 ## 2. Write, compile, run
 
-In the `austral-c` directory, make a file called `hello.aum` containing:
+In the `austral-c` directory, make a file called `Hello.aum` containing:
 
+<!-- file: Hello.aum -->
 ```ada
-module body Hello
-    function main(): ExitCode
-        printLn("Hello, world!")
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    printLn("Hello, world!")
+    return ExitSuccess()
+end main
 ```
 
 Compile it, then run it:
 
-    ./austral-c compile hello.aum --entrypoint=Hello:main --output=hello
+    ./austral-c compile Hello.aum --entrypoint=Hello:main --output=hello
     ./hello
 
 You should see:
@@ -52,7 +51,7 @@ The parts of the compile command are:
 | Part | Meaning |
 |---|---|
 | `compile` | Build a program |
-| `hello.aum` | The source file. `.aum` means "Austral module body" |
+| `Hello.aum` | The source file. `.aum` means "Austral module body" |
 | `--entrypoint=Hello:main` | Start at function `main` in module `Hello` |
 | `--output=hello` | Name of the executable to create |
 
@@ -64,39 +63,37 @@ hundred lines of supporting code.
 
 ### The overall shape
 
-The program is two boxes, one inside the other:
+The program is one box, a function:
 
 ```
-module body Hello               <- open the module
-    function main(): ExitCode       <- open the function
-        ...statements...
-    end                             <- close the function
-end module body                 <- close the module
+function main(): ExitCode       <- open the function
+    ...statements...
+end main                        <- close the function
 ```
 
 C marks a box with `{` and `}`. Python uses indentation. Austral uses words.
 The indentation in Austral is only there for people; the compiler ignores it.
 
-### `module body Hello`
+### Modules
 
 A **module** is a named collection of code. All Austral code lives in a module,
-even a three-line program.
+even a three-line program. You do not see it here because the file name gives
+it: `Hello.aum` is the module `Hello`. Capitals count.
 
-* `module body` says "here is the working code of a module".
-* `Hello` is the name you chose. It does not have to match the file name.
-  Names may contain dots, such as `Example.HelloWorld`, to group related
-  modules.
+You can also write the name as the first line, `module Hello`. You need that
+line when the file name will not do, for example `hello-world.aum` (a hyphen is
+not allowed in a name), or for a name with dots, such as `Example.HelloWorld`.
 
 ### How blocks open and close
 
-A heading, such as `module body Hello`, needs nothing after it: its contents
-start on the following lines. Some statements inside a function end their
-heading with a word:
+A heading, such as `function main(): ExitCode`, needs nothing after it: its
+contents start on the following lines. Some statements inside a function end
+their heading with a word. Every block closes with `end` and says what it is
+closing:
 
 | You write | It closes with |
 |---|---|
-| `module body Name` | `end module body` |
-| `function name(): Type` | `end` |
+| `function name(): Type` | `end name` |
 | `if condition then` | `end if` |
 | `while condition do` | `end while` |
 | `for i from 1 to 10 do` | `end for` |
@@ -148,14 +145,12 @@ value by writing it like a function call with nothing in it.
 Every function in Austral must end with `return`, including one that has
 nothing useful to return.
 
-### `end` and `end module body`
+### `end main`
 
-`end` closes the function. `end module body` closes the module.
-
-The closing words say what is being closed (`end if`, `end for`,
-`end module body`), so that in a long program you can tell which `end` belongs
-to what. Function declarations are the exception: they close with a plain
-`end`.
+This closes the function. The name is optional (a plain `end` is accepted), but
+use it: in a long program it tells you which `end` belongs to what, and the
+compiler reports a name that does not match. After `if`, `while` and `for`
+blocks, the word after `end` is required.
 
 ### Lines and semicolons
 
@@ -222,13 +217,13 @@ The repository's example has an interface, `HelloWorld.aui`:
 
 ```ada
 module Example.HelloWorld
-    function main(): ExitCode
-end module
+function main(): ExitCode
 ```
 
 Compare it with the body:
 
-* It starts with `module`, not `module body`, and ends with `end module`.
+* It says `module Example.HelloWorld` first, because that name is not the file
+  name.
 * The function has no contents and no `end`: the interface says that `main`
   **exists**, not what it **does**. (This is the same as a prototype in C.)
 
@@ -244,53 +239,53 @@ The entry point uses the module's full name, `Example.HelloWorld`.
 ## 6. Break it on purpose
 
 Compiler messages are easier to understand when you already know what you did
-wrong. Make one change at a time to `hello.aum`, compile, read the message,
+wrong. Make one change at a time to `Hello.aum`, compile, read the message,
 then undo it.
 
 | Change | Message |
 |---|---|
-| Put `return` on the same line as `printLn(...)`, without a `;` | `hello.aum:3: Error during parse: expected a new line.` |
-| Write `println` | ``hello.aum:3: Nothing callable is named `println`.`` |
-| Write `ExitSuccess` without `()` | ``hello.aum:4: No variable named `ExitSuccess`.`` |
-| Delete the `return` line | ``hello.aum:2: `main` does not end in a return statement.`` |
-| Delete the function's `end` | `hello.aum:5: Error during parse: expected a new line.` |
+| Put `return` on the same line as `printLn(...)`, without a `;` | `Hello.aum:2: Error during parse: expected a new line.` |
+| Write `println` | ``Hello.aum:2: Nothing callable is named `println`.`` |
+| Write `ExitSuccess` without `()` | ``Hello.aum:3: No variable named `ExitSuccess`.`` |
+| Delete the `return` line | ``Hello.aum:1: `main` does not end in a return statement.`` |
+| Delete `end main` | `Hello.aum:4: Error during parse: expected 'end'.` |
+| Write `end mian` | ``Hello.aum:4: `end mian` does not close `main`.`` |
 
 The number after the file name is the line where the compiler **noticed** the
-problem. A missing `end` shows this well: the compiler takes the `end` of
-`end module body` to be the end of your function, then finds `module` where it
-expected a new line. When a message seems to make no sense, look above.
+problem. A missing `end` shows this well: the compiler only finds out when it
+reaches the end of the file, after your last line. When a message seems to make
+no sense, look above.
 
 ## 7. Grow it: a second program
 
-Replace the contents of `hello.aum` with:
+Replace the contents of `Hello.aum` with:
 
+<!-- file: Hello.aum -->
 ```ada
-module body Hello
-    -- A comment starts with two dashes and runs to the end of the line.
+-- A comment starts with two dashes and runs to the end of the line.
 
-    function greet(): Unit
-        print("Hello, ")
-        printLn("world!")
-        return nil
-    end
+function greet(): Unit
+    print("Hello, ")
+    printLn("world!")
+    return nil
+end greet
 
-    function main(): ExitCode
-        let answer: Int32 := 6 * 7
-        var count: Index := 1
+function main(): ExitCode
+    let answer: Int32 := 6 * 7
+    var count: Index := 1
 
-        greet()
+    greet()
 
-        print("The answer is ")
-        printLn(answer)
+    print("The answer is ")
+    printLn(answer)
 
-        count := count + 2
-        for i from 1 to count do
-            printLn(i)
-        end for
+    count := count + 2
+    for i from 1 to count do
+        printLn(i)
+    end for
 
-        return ExitSuccess()
-    end
-end module body
+    return ExitSuccess()
+end main
 ```
 
 Compile and run it with the same two commands as before. The output is:

@@ -57,41 +57,40 @@ taking it apart. After that, its name is dead.
 ## An experiment: tickets
 
 Think of a cinema ticket. You may look at it as often as you like, but you can
-hand it in only once. Save this as `tickets.aum`:
+hand it in only once. Save this as `Tickets.aum`:
 
+<!-- file: Tickets.aum -->
 ```ada
-module body Tickets
-    record Ticket: Linear
-        number: Int32
-    end
+record Ticket: Linear
+    number: Int32
+end Ticket
 
-    generic [R: Region]
-    function look(ticket: &[Ticket, R]): Unit
-        print("Looking at ticket ")
-        printLn(ticket->number)
-        return nil
-    end
+generic [R: Region]
+function look(ticket: &[Ticket, R]): Unit
+    print("Looking at ticket ")
+    printLn(ticket->number)
+    return nil
+end look
 
-    function redeem(ticket: Ticket): Unit
-        let { number: Int32 } := ticket
-        print("Redeemed ticket ")
-        printLn(number)
-        return nil
-    end
+function redeem(ticket: Ticket): Unit
+    let { number: Int32 } := ticket
+    print("Redeemed ticket ")
+    printLn(number)
+    return nil
+end redeem
 
-    function main(): ExitCode
-        let t: Ticket := Ticket(number => 7)
-        look(&t)
-        look(&t)
-        redeem(t)
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    let t: Ticket := Ticket(number => 7)
+    look(&t)
+    look(&t)
+    redeem(t)
+    return ExitSuccess()
+end main
 ```
 
 Build and run it:
 
-    ./austral-c compile tickets.aum --entrypoint=Tickets:main --output=tickets
+    ./austral-c compile Tickets.aum --entrypoint=Tickets:main --output=tickets
     ./tickets
 
 Output:
@@ -139,11 +138,11 @@ Make one change at a time to `main`, compile, then undo it.
 
 | Change | Message |
 |---|---|
-| Delete `redeem(t)` | `` tickets.aum:24: `t` is not consumed before this return. `` |
-| Write `redeem(t)` twice | `` tickets.aum:26: `t` was already consumed. `` |
-| Move `look(&t)` below `redeem(t)` | `` tickets.aum:25: Cannot borrow `t`: it was already consumed. `` |
-| Replace `redeem(t)` with `if true then redeem(t) end if` | `` tickets.aum:24: `t` is used inconsistently between branches. `` |
-| Replace `redeem(t)` with `for i from 1 to 3 do redeem(t) end for` | `` tickets.aum:24: `t` is consumed in the loop without being reassigned. `` |
+| Delete `redeem(t)` | `` Tickets.aum:23: `t` is not consumed before this return. `` |
+| Write `redeem(t)` twice | `` Tickets.aum:25: `t` was already consumed. `` |
+| Move `look(&t)` below `redeem(t)` | `` Tickets.aum:24: Cannot borrow `t`: it was already consumed. `` |
+| Replace `redeem(t)` with `if true then redeem(t) end if` | `` Tickets.aum:23: `t` is used inconsistently between branches. `` |
+| Replace `redeem(t)` with `for i from 1 to 3 do redeem(t) end for` | `` Tickets.aum:23: `t` is consumed in the loop without being reassigned. `` |
 
 These are the leak, the double free and the use after free, all refused before
 the program exists. The last two show that the compiler considers **every
@@ -189,8 +188,9 @@ RootCapability              "may do anything"      given to main
 
 # Part 3: The greet program
 
-Now for a program that asks for your name. Save this as `greet.aum`:
+Now for a program that asks for your name. Save this as `Greet.aum`:
 
+<!-- file: Greet.aum -->
 ```ada
 import Standard.IO (
     TerminalCapability,
@@ -210,31 +210,29 @@ import Standard.ByteString (
     length
 )
 
-module body Greet
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var terminal: TerminalCapability := acquireTerminal(&!myRoot)
-        var input: StandardInput := acquireInput(&!terminal)
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var terminal: TerminalCapability := acquireTerminal(&!myRoot)
+    var input: StandardInput := acquireInput(&!terminal)
 
-        print("What is your name? ")
-        let line: ByteString := readLine(&!input)
-        let size: Index := length(&line)
+    print("What is your name? ")
+    let line: ByteString := readLine(&!input)
+    let size: Index := length(&line)
 
-        if size > 0 then
-            print("Hello, ")
-            print(getSpan(&line, 0, size - 1))
-            printLn("!")
-        else
-            printLn("Hello, stranger!")
-        end if
+    if size > 0 then
+        print("Hello, ")
+        print(getSpan(&line, 0, size - 1))
+        printLn("!")
+    else
+        printLn("Hello, stranger!")
+    end if
 
-        destroyByteString(line)
-        releaseInput(input)
-        releaseTerminal(terminal)
-        surrenderRoot(myRoot)
-        return ExitSuccess()
-    end
-end module body
+    destroyByteString(line)
+    releaseInput(input)
+    releaseTerminal(terminal)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main
 ```
 
 ## Compile it
@@ -250,7 +248,7 @@ Typing them once into a shell variable saves effort:
           $S/IO/IO.aui,$S/IO/IO.aum
           $S/IO/Terminal.aui,$S/IO/Terminal.aum"
 
-    ./austral-c compile $LIBS greet.aum --entrypoint=Greet:main --output=greet
+    ./austral-c compile $LIBS Greet.aum --entrypoint=Greet:main --output=greet
     ./greet
 
 A session looks like this:
@@ -311,21 +309,21 @@ linear value we created appears once in this list.
 
 | Change | Message |
 |---|---|
-| Delete `destroyByteString(line)` | `` greet.aum:40: `line` is not consumed before this return. `` |
-| Delete `releaseInput(input)` | `` greet.aum:40: `input` is not consumed before this return. `` |
-| Delete `surrenderRoot(myRoot)` | `` greet.aum:40: `myRoot` is not consumed before this return. `` |
-| Add a second `releaseTerminal(terminal)` | `` greet.aum:41: `terminal` was already consumed. `` |
+| Delete `destroyByteString(line)` | `` Greet.aum:39: `line` is not consumed before this return. `` |
+| Delete `releaseInput(input)` | `` Greet.aum:39: `input` is not consumed before this return. `` |
+| Delete `surrenderRoot(myRoot)` | `` Greet.aum:39: `myRoot` is not consumed before this return. `` |
+| Add a second `releaseTerminal(terminal)` | `` Greet.aum:40: `terminal` was already consumed. `` |
 
 ## Passing permission to your own function
 
-Add this function inside the module, above `main`:
+Add this function to the file, above `main`:
 
 ```ada
     generic [R: Region]
     function askName(input: &![StandardInput, R]): ByteString
         print("What is your name? ")
         return readLine(input)
-    end
+    end askName
 ```
 
 Then, in `main`, replace the `print("What is your name? ")` and `readLine`

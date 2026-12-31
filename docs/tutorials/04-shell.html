@@ -98,23 +98,22 @@ older, run <code>git pull</code> and <code>make</code>.</p>
 <h2>1. The quickest way</h2>
 <p>C has a function called <code>system</code>, which hands a line of text to <code>/bin/sh</code>.
 Austral lets you declare a C function and call it. Save this as
-<code>hello-shell.aum</code>:</p>
+<code>HelloShell.aum</code>:</p>
+<!-- file: HelloShell.aum -->
 <div class="code"><pre><span></span><span class="k">pragma</span> <span class="n">Unsafe_Module</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">HelloShell</span>
-    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"system"</span><span class="p">)</span>
-    <span class="k">function</span> <span class="nf">system</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
-    <span class="k">end</span>
+<span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"system"</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">system</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">system</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
-        <span class="nf">system</span><span class="p">(</span><span class="s">"uname -s"</span><span class="p">)</span>
-        <span class="nf">system</span><span class="p">(</span><span class="s">"printf 'one two\\nthree four\\n' | awk '{print $2}' | sed 's/^/&gt; /'"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">system</span><span class="p">(</span><span class="s">"uname -s"</span><span class="p">)</span>
+    <span class="nf">system</span><span class="p">(</span><span class="s">"printf 'one two\\nthree four\\n' | awk '{print $2}' | sed 's/^/&gt; /'"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
-<pre><code>./austral-c compile hello-shell.aum --entrypoint=HelloShell:main --output=hello-shell
+<pre><code>./austral-c compile HelloShell.aum --entrypoint=HelloShell:main --output=hello-shell
 ./hello-shell
 </code></pre>
 <p>On Linux you should see:</p>
@@ -153,7 +152,7 @@ them.</p>
 <p>Inside an Austral string, write <code>\n</code> as <code>\\n</code> if you want <code>printf</code>, <code>sed</code> or
 <code>awk</code> to see the backslash, and write a double quote as <code>\"</code>.</p>
 <h2>2. A better way: put the danger in one place</h2>
-<p><code>hello-shell.aum</code> works, but the whole program is now unsafe. The Austral habit
+<p><code>HelloShell.aum</code> works, but the whole program is now unsafe. The Austral habit
 is to keep the unsafe part in a small module, and give it a safe front door:</p>
 <ul>
 <li>the unsafe code lives in one file that you can check carefully;</li>
@@ -161,27 +160,26 @@ is to keep the unsafe part in a small module, and give it a safe front door:</p>
   run commands.</li>
 </ul>
 <p>The interface, <code>Shell.aui</code>, is all that other code sees:</p>
+<!-- file: Shell.aui -->
 <div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
     <span class="n">ByteString</span>
 <span class="p">)</span>
 
-<span class="k">module</span> <span class="n">Shell</span>
-    <span class="n">type</span> <span class="n">ShellCapability</span><span class="p">:</span> <span class="kt">Linear</span>
+<span class="n">type</span> <span class="n">ShellCapability</span><span class="p">:</span> <span class="kt">Linear</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ShellCapability</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ShellCapability</span>
 
-    <span class="k">function</span> <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span><span class="p">):</span> <span class="kt">Unit</span>
+<span class="k">function</span> <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span><span class="p">):</span> <span class="kt">Unit</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">run</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">run</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">capture</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="n">ByteString</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">capture</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="n">ByteString</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">setVariable</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Unit</span>
-<span class="k">end</span> <span class="k">module</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">setVariable</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Unit</span>
 </pre></div>
 
 <table>
@@ -207,6 +205,7 @@ is to keep the unsafe part in a small module, and give it a safe front door:</p>
 </tbody>
 </table>
 <p>The body, <code>Shell.aum</code>:</p>
+<!-- file: Shell.aum -->
 <div class="code"><pre><span></span><span class="k">pragma</span> <span class="n">Unsafe_Module</span>
 
 <span class="k">import</span> <span class="n">Austral</span><span class="p">.</span><span class="n">Memory</span> <span class="p">(</span>
@@ -224,92 +223,90 @@ is to keep the unsafe part in a small module, and give it a safe front door:</p>
     <span class="n">writeByte</span>
 <span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Shell</span>
-    <span class="k">record</span> <span class="n">ShellCapability</span><span class="p">:</span> <span class="kt">Linear</span>
-    <span class="k">end</span>
+<span class="k">record</span> <span class="n">ShellCapability</span><span class="p">:</span> <span class="kt">Linear</span>
+<span class="k">end</span> <span class="n">ShellCapability</span>
 
-    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"system"</span><span class="p">)</span>
-    <span class="k">function</span> <span class="nf">c_system</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
-    <span class="k">end</span>
+<span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"system"</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">c_system</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">c_system</span>
 
-    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"popen"</span><span class="p">)</span>
-    <span class="k">function</span> <span class="nf">c_popen</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">mode</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]</span>
-    <span class="k">end</span>
+<span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"popen"</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">c_popen</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">mode</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]</span>
+<span class="k">end</span> <span class="n">c_popen</span>
 
-    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"pclose"</span><span class="p">)</span>
-    <span class="k">function</span> <span class="nf">c_pclose</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]):</span> <span class="kt">Int32</span>
-    <span class="k">end</span>
+<span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"pclose"</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">c_pclose</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]):</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">c_pclose</span>
 
-    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"fgetc"</span><span class="p">)</span>
-    <span class="k">function</span> <span class="nf">c_fgetc</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]):</span> <span class="kt">Int32</span>
-    <span class="k">end</span>
+<span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"fgetc"</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">c_fgetc</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]):</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">c_fgetc</span>
 
-    <span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"setenv"</span><span class="p">)</span>
-    <span class="k">function</span> <span class="nf">c_setenv</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">overwrite</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span>
-    <span class="k">end</span>
+<span class="k">pragma</span> <span class="nf">Foreign_Import</span><span class="p">(</span><span class="n">External_Name</span> <span class="o">=&gt;</span> <span class="s">"setenv"</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">c_setenv</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">overwrite</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">c_setenv</span>
 
-    <span class="c1">-- Write out anything we have printed, so it appears before the</span>
-    <span class="c1">-- command's own output.</span>
-    <span class="k">function</span> <span class="nf">flush</span><span class="p">():</span> <span class="kt">Unit</span>
-        <span class="c1">-- fflush(0) is C for "flush every output stream".</span>
-        <span class="k">let</span> <span class="n">ignored</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="p">@</span><span class="nf">embed</span><span class="p">(</span><span class="kt">Int32</span><span class="p">,</span> <span class="s">"fflush(0)"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span>
+<span class="c1">-- Write out anything we have printed, so it appears before the</span>
+<span class="c1">-- command's own output.</span>
+<span class="k">function</span> <span class="nf">flush</span><span class="p">():</span> <span class="kt">Unit</span>
+    <span class="c1">-- fflush(0) is C for "flush every output stream".</span>
+    <span class="k">let</span> <span class="n">ignored</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="p">@</span><span class="nf">embed</span><span class="p">(</span><span class="kt">Int32</span><span class="p">,</span> <span class="s">"fflush(0)"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">flush</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ShellCapability</span>
-        <span class="k">return</span> <span class="nf">ShellCapability</span><span class="p">()</span>
-    <span class="k">end</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ShellCapability</span>
+    <span class="k">return</span> <span class="nf">ShellCapability</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">acquireShell</span>
 
-    <span class="k">function</span> <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span><span class="p">):</span> <span class="kt">Unit</span>
-        <span class="k">let</span> <span class="p">{}</span> <span class="o">:=</span> <span class="n">shell</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span>
+<span class="k">function</span> <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="p">{}</span> <span class="o">:=</span> <span class="n">shell</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">releaseShell</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">run</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
-        <span class="nf">flush</span><span class="p">()</span>
-        <span class="k">let</span> <span class="n">status</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">c_system</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
-        <span class="c1">-- On Linux the exit status is in the second byte.</span>
-        <span class="k">let</span> <span class="n">code</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="n">status</span> <span class="o">/</span> <span class="m">256</span>
-        <span class="c1">-- Anything else non-zero means it was killed, or never started.</span>
-        <span class="k">if</span> <span class="p">(</span><span class="n">status</span> <span class="o">/=</span> <span class="m">0</span><span class="p">)</span> <span class="k">and</span> <span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="m">0</span><span class="p">)</span> <span class="k">then</span>
-            <span class="k">return</span> <span class="m">255</span>
-        <span class="k">end</span> <span class="k">if</span>
-        <span class="k">return</span> <span class="n">code</span>
-    <span class="k">end</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">run</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Int32</span>
+    <span class="nf">flush</span><span class="p">()</span>
+    <span class="k">let</span> <span class="n">status</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">c_system</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+    <span class="c1">-- On Linux the exit status is in the second byte.</span>
+    <span class="k">let</span> <span class="n">code</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="n">status</span> <span class="o">/</span> <span class="m">256</span>
+    <span class="c1">-- Anything else non-zero means it was killed, or never started.</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">status</span> <span class="o">/=</span> <span class="m">0</span><span class="p">)</span> <span class="k">and</span> <span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="m">0</span><span class="p">)</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="m">255</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="n">code</span>
+<span class="k">end</span> <span class="n">run</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">capture</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="n">ByteString</span>
-        <span class="nf">flush</span><span class="p">()</span>
-        <span class="k">var</span> <span class="n">sb</span><span class="p">:</span> <span class="n">StringBuilder</span> <span class="o">:=</span> <span class="nf">makeStringBuilder</span><span class="p">()</span>
-        <span class="k">let</span> <span class="n">pipe</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">c_popen</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="s">"r"</span><span class="p">)</span>
-        <span class="k">case</span> <span class="nf">nullCheck</span><span class="p">(</span><span class="n">pipe</span><span class="p">)</span> <span class="k">of</span>
-            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Pointer</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">])</span> <span class="k">do</span>
-                <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
-                <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
-                    <span class="k">let</span> <span class="n">c</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">c_fgetc</span><span class="p">(</span><span class="n">pipe</span><span class="p">)</span>
-                    <span class="k">case</span> <span class="nf">toNat8</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">of</span>
-                        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span><span class="p">)</span> <span class="k">do</span>
-                            <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">sb</span><span class="p">,</span> <span class="n">byte</span><span class="p">)</span>
-                        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                            <span class="c1">-- End of file is -1, which is not a byte.</span>
-                            <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
-                    <span class="k">end</span> <span class="k">case</span>
-                <span class="k">end</span> <span class="k">while</span>
-                <span class="nf">c_pclose</span><span class="p">(</span><span class="n">pipe</span><span class="p">)</span>
-            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                <span class="k">skip</span>
-        <span class="k">end</span> <span class="k">case</span>
-        <span class="k">return</span> <span class="nf">finalize</span><span class="p">(</span><span class="n">sb</span><span class="p">)</span>
-    <span class="k">end</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">capture</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="n">ByteString</span>
+    <span class="nf">flush</span><span class="p">()</span>
+    <span class="k">var</span> <span class="n">sb</span><span class="p">:</span> <span class="n">StringBuilder</span> <span class="o">:=</span> <span class="nf">makeStringBuilder</span><span class="p">()</span>
+    <span class="k">let</span> <span class="n">pipe</span><span class="p">:</span> <span class="kt">Address</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">c_popen</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="s">"r"</span><span class="p">)</span>
+    <span class="k">case</span> <span class="nf">nullCheck</span><span class="p">(</span><span class="n">pipe</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Pointer</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">])</span> <span class="k">do</span>
+            <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+            <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
+                <span class="k">let</span> <span class="n">c</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">c_fgetc</span><span class="p">(</span><span class="n">pipe</span><span class="p">)</span>
+                <span class="k">case</span> <span class="nf">toNat8</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">of</span>
+                    <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span><span class="p">)</span> <span class="k">do</span>
+                        <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">sb</span><span class="p">,</span> <span class="n">byte</span><span class="p">)</span>
+                    <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                        <span class="c1">-- End of file is -1, which is not a byte.</span>
+                        <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
+                <span class="k">end</span> <span class="k">case</span>
+            <span class="k">end</span> <span class="k">while</span>
+            <span class="nf">c_pclose</span><span class="p">(</span><span class="n">pipe</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="k">skip</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="nf">finalize</span><span class="p">(</span><span class="n">sb</span><span class="p">)</span>
+<span class="k">end</span> <span class="n">capture</span>
 
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">setVariable</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Unit</span>
-        <span class="nf">c_setenv</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="m">1</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">setVariable</span><span class="p">(</span><span class="n">shell</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ShellCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="nf">c_setenv</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="m">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">setVariable</span>
 </pre></div>
 
 <p>Points worth noticing:</p>
@@ -325,7 +322,8 @@ is to keep the unsafe part in a small module, and give it a safe front door:</p>
   destroy it. It does not report the command's exit status.</li>
 </ul>
 <h2>3. Use it</h2>
-<p>Save this as <code>report.aum</code>:</p>
+<p>Save this as <code>Report.aum</code>:</p>
+<!-- file: Report.aum -->
 <div class="code"><pre><span></span><span class="k">import</span> <span class="n">Shell</span> <span class="p">(</span>
     <span class="n">ShellCapability</span><span class="p">,</span>
     <span class="n">acquireShell</span><span class="p">,</span>
@@ -341,34 +339,32 @@ is to keep the unsafe part in a small module, and give it a safe front door:</p>
     <span class="n">length</span>
 <span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Report</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
-        <span class="k">var</span> <span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span> <span class="o">:=</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">shell</span><span class="p">:</span> <span class="n">ShellCapability</span> <span class="o">:=</span> <span class="nf">acquireShell</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
 
-        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Kernel:"</span><span class="p">)</span>
-        <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"uname -s"</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"Kernel:"</span><span class="p">)</span>
+    <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"uname -s"</span><span class="p">)</span>
 
-        <span class="k">let</span> <span class="n">count</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">capture</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"printf 'a\\nb\\nc\\n' | wc -l"</span><span class="p">)</span>
-        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">count</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
-            <span class="nf">print</span><span class="p">(</span><span class="s">"Lines counted: "</span><span class="p">)</span>
-            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">count</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">))</span>
-        <span class="k">end</span> <span class="k">if</span>
-        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">count</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">capture</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"printf 'a\\nb\\nc\\n' | wc -l"</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">count</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Lines counted: "</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">count</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">))</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="o">=</span> <span class="m">2</span> <span class="k">then</span>
-            <span class="nf">setVariable</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"TARGET"</span><span class="p">,</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
-            <span class="k">let</span> <span class="n">status</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"ls -d -- \"$TARGET\""</span><span class="p">)</span>
-            <span class="nf">print</span><span class="p">(</span><span class="s">"ls exit status: "</span><span class="p">)</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
-        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="o">=</span> <span class="m">2</span> <span class="k">then</span>
+        <span class="nf">setVariable</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"TARGET"</span><span class="p">,</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
+        <span class="k">let</span> <span class="n">status</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">shell</span><span class="p">,</span> <span class="s">"ls -d -- \"$TARGET\""</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"ls exit status: "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
 
-        <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">)</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+    <span class="nf">releaseShell</span><span class="p">(</span><span class="n">shell</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
 <p>The library files and <code>Shell</code> must come before the program that imports them:</p>
@@ -377,7 +373,7 @@ LIBS="$S/Buffer.aui,$S/Buffer.aum
       $S/ByteString.aui,$S/ByteString.aum
       $S/StringBuilder.aui,$S/StringBuilder.aum"
 
-./austral-c compile $LIBS Shell.aui,Shell.aum report.aum \
+./austral-c compile $LIBS Shell.aui,Shell.aum Report.aum \
     --entrypoint=Report:main --output=report
 ./report /tmp
 </code></pre>
@@ -396,7 +392,7 @@ at run time, such as a line from the keyboard: the compiler refuses it. There is
 one gap. Command-line arguments are also <code>Static</code>, so <code>run(&amp;!shell,
 nthArgument(1))</code> compiles, and <strong>runs whatever the user typed</strong>. Don't.</p>
 <p>To hand a value to a command, put it in an environment variable and quote it in
-the command, as <code>report.aum</code> does:</p>
+the command, as <code>Report.aum</code> does:</p>
 <pre><code>setVariable(&amp;!shell, "TARGET", nthArgument(1))
 run(&amp;!shell, "ls -d -- \"$TARGET\"")
 </code></pre>

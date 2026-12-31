@@ -116,22 +116,21 @@ after their name, such as:</p>
 no library files to list, and no capability is needed. <code>main</code> takes no
 parameters.</p>
 <h2>2. List the arguments</h2>
-<p>Save this as <code>args.aum</code>:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Args</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
-        <span class="k">let</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">argumentCount</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="k">from</span> <span class="m">0</span> <span class="k">to</span> <span class="n">count</span> <span class="o">-</span> <span class="m">1</span> <span class="k">do</span>
-            <span class="nf">print</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
-            <span class="nf">print</span><span class="p">(</span><span class="s">": "</span><span class="p">)</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
-        <span class="k">end</span> <span class="k">for</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+<p>Save this as <code>Args.aum</code>:</p>
+<!-- file: Args.aum -->
+<div class="code"><pre><span></span><span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">argumentCount</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="k">from</span> <span class="m">0</span> <span class="k">to</span> <span class="n">count</span> <span class="o">-</span> <span class="m">1</span> <span class="k">do</span>
+        <span class="nf">print</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">": "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
+    <span class="k">end</span> <span class="k">for</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
 <p>Compile and run:</p>
-<pre><code>./austral-c compile args.aum --entrypoint=Args:main --output=args
+<pre><code>./austral-c compile Args.aum --entrypoint=Args:main --output=args
 ./args one "two words" -v
 </code></pre>
 <p>Output:</p>
@@ -214,7 +213,7 @@ C's <code>strcmp</code>. So we write one:</p>
             <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
         <span class="k">end</span> <span class="k">while</span>
         <span class="k">return</span> <span class="k">true</span>
-    <span class="k">end</span>
+    <span class="k">end</span> <span class="n">same</span>
 </pre></div>
 
 <p>It says: texts of different lengths are different. Otherwise, walk along both,
@@ -247,7 +246,7 @@ Here is our own:</p>
             <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
         <span class="k">end</span> <span class="k">while</span>
         <span class="k">return</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="o">=&gt;</span> <span class="n">total</span><span class="p">)</span>
-    <span class="k">end</span>
+    <span class="k">end</span> <span class="n">parseNumber</span>
 </pre></div>
 
 <h3><code>Option</code>: an answer that might not exist</h3>
@@ -282,94 +281,93 @@ which is why there are brackets in <code>(total * 10) + digit</code>.</p>
 <p>A huge number such as <code>99999999999999999999</code> does not wrap round to a wrong
 value: the program stops with an overflow error.</p>
 <h2>6. Put it together</h2>
-<p>This program accepts <code>--help</code>, <code>--times N</code> and a name. Save it as <code>hail.aum</code>.</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hail</span>
-    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">same</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">b</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Bool</span>
-        <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">/=</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">then</span>
+<p>This program accepts <code>--help</code>, <code>--times N</code> and a name. Save it as <code>Hail.aum</code>.</p>
+<!-- file: Hail.aum -->
+<div class="code"><pre><span></span><span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">same</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">b</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Bool</span>
+    <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">/=</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="k">false</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">do</span>
+        <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/=</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">then</span>
             <span class="k">return</span> <span class="k">false</span>
         <span class="k">end</span> <span class="k">if</span>
-        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
-        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">do</span>
-            <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/=</span> <span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">then</span>
-                <span class="k">return</span> <span class="k">false</span>
-            <span class="k">end</span> <span class="k">if</span>
-            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
-        <span class="k">end</span> <span class="k">while</span>
-        <span class="k">return</span> <span class="k">true</span>
-    <span class="k">end</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="k">true</span>
+<span class="k">end</span> <span class="n">same</span>
 
-    <span class="k">function</span> <span class="nf">parseNumber</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Index</span><span class="p">]</span>
-        <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">=</span> <span class="m">0</span> <span class="k">then</span>
+<span class="k">function</span> <span class="nf">parseNumber</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Index</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">=</span> <span class="m">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">None</span><span class="p">()</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">var</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span> <span class="o">:=</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&lt;</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">or</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&gt;</span> <span class="sc">'9'</span><span class="p">)</span> <span class="k">then</span>
             <span class="k">return</span> <span class="nf">None</span><span class="p">()</span>
         <span class="k">end</span> <span class="k">if</span>
-        <span class="k">var</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
-        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
-        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">do</span>
-            <span class="k">let</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span> <span class="o">:=</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&lt;</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">or</span> <span class="p">(</span><span class="n">byte</span> <span class="o">&gt;</span> <span class="sc">'9'</span><span class="p">)</span> <span class="k">then</span>
+        <span class="k">case</span> <span class="nf">toIndex</span><span class="p">(</span><span class="n">byte</span> <span class="o">-</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">digit</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+                <span class="n">total</span> <span class="o">:=</span> <span class="p">(</span><span class="n">total</span> <span class="o">*</span> <span class="m">10</span><span class="p">)</span> <span class="o">+</span> <span class="n">digit</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
                 <span class="k">return</span> <span class="nf">None</span><span class="p">()</span>
-            <span class="k">end</span> <span class="k">if</span>
-            <span class="k">case</span> <span class="nf">toIndex</span><span class="p">(</span><span class="n">byte</span> <span class="o">-</span> <span class="sc">'0'</span><span class="p">)</span> <span class="k">of</span>
-                <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">digit</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
-                    <span class="n">total</span> <span class="o">:=</span> <span class="p">(</span><span class="n">total</span> <span class="o">*</span> <span class="m">10</span><span class="p">)</span> <span class="o">+</span> <span class="n">digit</span>
-                <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                    <span class="k">return</span> <span class="nf">None</span><span class="p">()</span>
-            <span class="k">end</span> <span class="k">case</span>
+        <span class="k">end</span> <span class="k">case</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="o">=&gt;</span> <span class="n">total</span><span class="p">)</span>
+<span class="k">end</span> <span class="n">parseNumber</span>
+
+<span class="k">function</span> <span class="nf">usage</span><span class="p">():</span> <span class="kt">Unit</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"usage: hail [--help] [--times N] [NAME]"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">usage</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">times</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
+    <span class="k">var</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"world"</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
+
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">arg</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nf">same</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s">"--help"</span><span class="p">)</span> <span class="k">then</span>
+            <span class="nf">usage</span><span class="p">()</span>
+            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="nf">same</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s">"--times"</span><span class="p">)</span> <span class="k">then</span>
             <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
-        <span class="k">end</span> <span class="k">while</span>
-        <span class="k">return</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="o">=&gt;</span> <span class="n">total</span><span class="p">)</span>
-    <span class="k">end</span>
-
-    <span class="k">function</span> <span class="nf">usage</span><span class="p">():</span> <span class="kt">Unit</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="s">"usage: hail [--help] [--times N] [NAME]"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span>
-
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
-        <span class="k">var</span> <span class="n">times</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
-        <span class="k">var</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"world"</span>
-        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
-
-        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
-            <span class="k">let</span> <span class="n">arg</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nf">same</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s">"--help"</span><span class="p">)</span> <span class="k">then</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">=</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">then</span>
                 <span class="nf">usage</span><span class="p">()</span>
-                <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-            <span class="k">else</span> <span class="k">if</span> <span class="nf">same</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s">"--times"</span><span class="p">)</span> <span class="k">then</span>
-                <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
-                <span class="k">if</span> <span class="n">i</span> <span class="o">=</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">then</span>
+                <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">case</span> <span class="nf">parseNumber</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="k">of</span>
+                <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">n</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+                    <span class="n">times</span> <span class="o">:=</span> <span class="n">n</span>
+                <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
                     <span class="nf">usage</span><span class="p">()</span>
                     <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
-                <span class="k">end</span> <span class="k">if</span>
-                <span class="k">case</span> <span class="nf">parseNumber</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="k">of</span>
-                    <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">n</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
-                        <span class="n">times</span> <span class="o">:=</span> <span class="n">n</span>
-                    <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                        <span class="nf">usage</span><span class="p">()</span>
-                        <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
-                <span class="k">end</span> <span class="k">case</span>
-            <span class="k">else</span>
-                <span class="n">name</span> <span class="o">:=</span> <span class="n">arg</span>
-            <span class="k">end</span> <span class="k">if</span>
-            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
-        <span class="k">end</span> <span class="k">while</span>
+            <span class="k">end</span> <span class="k">case</span>
+        <span class="k">else</span>
+            <span class="n">name</span> <span class="o">:=</span> <span class="n">arg</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
 
-        <span class="k">var</span> <span class="n">done</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
-        <span class="k">while</span> <span class="n">done</span> <span class="o">&lt;</span> <span class="n">times</span> <span class="k">do</span>
-            <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
-            <span class="nf">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">)</span>
-            <span class="n">done</span> <span class="o">:=</span> <span class="n">done</span> <span class="o">+</span> <span class="m">1</span>
-        <span class="k">end</span> <span class="k">while</span>
+    <span class="k">var</span> <span class="n">done</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">done</span> <span class="o">&lt;</span> <span class="n">times</span> <span class="k">do</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">)</span>
+        <span class="n">done</span> <span class="o">:=</span> <span class="n">done</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
 
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
-    <span class="k">end</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
 </pre></div>
 
 <p>Compile it:</p>
-<pre><code>./austral-c compile hail.aum --entrypoint=Hail:main --output=hail
+<pre><code>./austral-c compile Hail.aum --entrypoint=Hail:main --output=hail
 </code></pre>
 <p>Try it:</p>
 <table>

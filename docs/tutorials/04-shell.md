@@ -18,25 +18,24 @@ older, run `git pull` and `make`.
 
 C has a function called `system`, which hands a line of text to `/bin/sh`.
 Austral lets you declare a C function and call it. Save this as
-`hello-shell.aum`:
+`HelloShell.aum`:
 
+<!-- file: HelloShell.aum -->
 ```ada
 pragma Unsafe_Module
 
-module body HelloShell
-    pragma Foreign_Import(External_Name => "system")
-    function system(command: Span[Nat8, Static]): Int32
-    end
+pragma Foreign_Import(External_Name => "system")
+function system(command: Span[Nat8, Static]): Int32
+end system
 
-    function main(): ExitCode
-        system("uname -s")
-        system("printf 'one two\\nthree four\\n' | awk '{print $2}' | sed 's/^/> /'")
-        return ExitSuccess()
-    end
-end module body
+function main(): ExitCode
+    system("uname -s")
+    system("printf 'one two\\nthree four\\n' | awk '{print $2}' | sed 's/^/> /'")
+    return ExitSuccess()
+end main
 ```
 
-    ./austral-c compile hello-shell.aum --entrypoint=HelloShell:main --output=hello-shell
+    ./austral-c compile HelloShell.aum --entrypoint=HelloShell:main --output=hello-shell
     ./hello-shell
 
 On Linux you should see:
@@ -60,7 +59,7 @@ Inside an Austral string, write `\n` as `\\n` if you want `printf`, `sed` or
 
 ## 2. A better way: put the danger in one place
 
-`hello-shell.aum` works, but the whole program is now unsafe. The Austral habit
+`HelloShell.aum` works, but the whole program is now unsafe. The Austral habit
 is to keep the unsafe part in a small module, and give it a safe front door:
 
 * the unsafe code lives in one file that you can check carefully;
@@ -69,28 +68,27 @@ is to keep the unsafe part in a small module, and give it a safe front door:
 
 The interface, `Shell.aui`, is all that other code sees:
 
+<!-- file: Shell.aui -->
 ```ada
 import Standard.ByteString (
     ByteString
 )
 
-module Shell
-    type ShellCapability: Linear
+type ShellCapability: Linear
 
-    generic [R: Region]
-    function acquireShell(root: &![RootCapability, R]): ShellCapability
+generic [R: Region]
+function acquireShell(root: &![RootCapability, R]): ShellCapability
 
-    function releaseShell(shell: ShellCapability): Unit
+function releaseShell(shell: ShellCapability): Unit
 
-    generic [R: Region]
-    function run(shell: &![ShellCapability, R], command: Span[Nat8, Static]): Int32
+generic [R: Region]
+function run(shell: &![ShellCapability, R], command: Span[Nat8, Static]): Int32
 
-    generic [R: Region]
-    function capture(shell: &![ShellCapability, R], command: Span[Nat8, Static]): ByteString
+generic [R: Region]
+function capture(shell: &![ShellCapability, R], command: Span[Nat8, Static]): ByteString
 
-    generic [R: Region]
-    function setVariable(shell: &![ShellCapability, R], name: Span[Nat8, Static], value: Span[Nat8, Static]): Unit
-end module
+generic [R: Region]
+function setVariable(shell: &![ShellCapability, R], name: Span[Nat8, Static], value: Span[Nat8, Static]): Unit
 ```
 
 | Function | Like, in bash |
@@ -101,6 +99,7 @@ end module
 
 The body, `Shell.aum`:
 
+<!-- file: Shell.aum -->
 ```ada
 pragma Unsafe_Module
 
@@ -119,92 +118,90 @@ import Standard.StringBuilder (
     writeByte
 )
 
-module body Shell
-    record ShellCapability: Linear
-    end
+record ShellCapability: Linear
+end ShellCapability
 
-    pragma Foreign_Import(External_Name => "system")
-    function c_system(command: Span[Nat8, Static]): Int32
-    end
+pragma Foreign_Import(External_Name => "system")
+function c_system(command: Span[Nat8, Static]): Int32
+end c_system
 
-    pragma Foreign_Import(External_Name => "popen")
-    function c_popen(command: Span[Nat8, Static], mode: Span[Nat8, Static]): Address[Nat8]
-    end
+pragma Foreign_Import(External_Name => "popen")
+function c_popen(command: Span[Nat8, Static], mode: Span[Nat8, Static]): Address[Nat8]
+end c_popen
 
-    pragma Foreign_Import(External_Name => "pclose")
-    function c_pclose(stream: Address[Nat8]): Int32
-    end
+pragma Foreign_Import(External_Name => "pclose")
+function c_pclose(stream: Address[Nat8]): Int32
+end c_pclose
 
-    pragma Foreign_Import(External_Name => "fgetc")
-    function c_fgetc(stream: Address[Nat8]): Int32
-    end
+pragma Foreign_Import(External_Name => "fgetc")
+function c_fgetc(stream: Address[Nat8]): Int32
+end c_fgetc
 
-    pragma Foreign_Import(External_Name => "setenv")
-    function c_setenv(name: Span[Nat8, Static], value: Span[Nat8, Static], overwrite: Int32): Int32
-    end
+pragma Foreign_Import(External_Name => "setenv")
+function c_setenv(name: Span[Nat8, Static], value: Span[Nat8, Static], overwrite: Int32): Int32
+end c_setenv
 
-    -- Write out anything we have printed, so it appears before the
-    -- command's own output.
-    function flush(): Unit
-        -- fflush(0) is C for "flush every output stream".
-        let ignored: Int32 := @embed(Int32, "fflush(0)")
-        return nil
-    end
+-- Write out anything we have printed, so it appears before the
+-- command's own output.
+function flush(): Unit
+    -- fflush(0) is C for "flush every output stream".
+    let ignored: Int32 := @embed(Int32, "fflush(0)")
+    return nil
+end flush
 
-    generic [R: Region]
-    function acquireShell(root: &![RootCapability, R]): ShellCapability
-        return ShellCapability()
-    end
+generic [R: Region]
+function acquireShell(root: &![RootCapability, R]): ShellCapability
+    return ShellCapability()
+end acquireShell
 
-    function releaseShell(shell: ShellCapability): Unit
-        let {} := shell
-        return nil
-    end
+function releaseShell(shell: ShellCapability): Unit
+    let {} := shell
+    return nil
+end releaseShell
 
-    generic [R: Region]
-    function run(shell: &![ShellCapability, R], command: Span[Nat8, Static]): Int32
-        flush()
-        let status: Int32 := c_system(command)
-        -- On Linux the exit status is in the second byte.
-        let code: Int32 := status / 256
-        -- Anything else non-zero means it was killed, or never started.
-        if (status /= 0) and (code = 0) then
-            return 255
-        end if
-        return code
-    end
+generic [R: Region]
+function run(shell: &![ShellCapability, R], command: Span[Nat8, Static]): Int32
+    flush()
+    let status: Int32 := c_system(command)
+    -- On Linux the exit status is in the second byte.
+    let code: Int32 := status / 256
+    -- Anything else non-zero means it was killed, or never started.
+    if (status /= 0) and (code = 0) then
+        return 255
+    end if
+    return code
+end run
 
-    generic [R: Region]
-    function capture(shell: &![ShellCapability, R], command: Span[Nat8, Static]): ByteString
-        flush()
-        var sb: StringBuilder := makeStringBuilder()
-        let pipe: Address[Nat8] := c_popen(command, "r")
-        case nullCheck(pipe) of
-            when Some(value as ok: Pointer[Nat8]) do
-                var reading: Bool := true
-                while reading do
-                    let c: Int32 := c_fgetc(pipe)
-                    case toNat8(c) of
-                        when Some(value as byte: Nat8) do
-                            writeByte(&!sb, byte)
-                        when None do
-                            -- End of file is -1, which is not a byte.
-                            reading := false
-                    end case
-                end while
-                c_pclose(pipe)
-            when None do
-                skip
-        end case
-        return finalize(sb)
-    end
+generic [R: Region]
+function capture(shell: &![ShellCapability, R], command: Span[Nat8, Static]): ByteString
+    flush()
+    var sb: StringBuilder := makeStringBuilder()
+    let pipe: Address[Nat8] := c_popen(command, "r")
+    case nullCheck(pipe) of
+        when Some(value as ok: Pointer[Nat8]) do
+            var reading: Bool := true
+            while reading do
+                let c: Int32 := c_fgetc(pipe)
+                case toNat8(c) of
+                    when Some(value as byte: Nat8) do
+                        writeByte(&!sb, byte)
+                    when None do
+                        -- End of file is -1, which is not a byte.
+                        reading := false
+                end case
+            end while
+            c_pclose(pipe)
+        when None do
+            skip
+    end case
+    return finalize(sb)
+end capture
 
-    generic [R: Region]
-    function setVariable(shell: &![ShellCapability, R], name: Span[Nat8, Static], value: Span[Nat8, Static]): Unit
-        c_setenv(name, value, 1)
-        return nil
-    end
-end module body
+generic [R: Region]
+function setVariable(shell: &![ShellCapability, R], name: Span[Nat8, Static], value: Span[Nat8, Static]): Unit
+    c_setenv(name, value, 1)
+    return nil
+end setVariable
 ```
 
 Points worth noticing:
@@ -221,8 +218,9 @@ Points worth noticing:
 
 ## 3. Use it
 
-Save this as `report.aum`:
+Save this as `Report.aum`:
 
+<!-- file: Report.aum -->
 ```ada
 import Shell (
     ShellCapability,
@@ -239,34 +237,32 @@ import Standard.ByteString (
     length
 )
 
-module body Report
-    function main(root: RootCapability): ExitCode
-        var myRoot: RootCapability := root
-        var shell: ShellCapability := acquireShell(&!myRoot)
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var shell: ShellCapability := acquireShell(&!myRoot)
 
-        printLn("Kernel:")
-        run(&!shell, "uname -s")
+    printLn("Kernel:")
+    run(&!shell, "uname -s")
 
-        let count: ByteString := capture(&!shell, "printf 'a\\nb\\nc\\n' | wc -l")
-        let size: Index := length(&count)
-        if size > 0 then
-            print("Lines counted: ")
-            print(getSpan(&count, 0, size - 1))
-        end if
-        destroyByteString(count)
+    let count: ByteString := capture(&!shell, "printf 'a\\nb\\nc\\n' | wc -l")
+    let size: Index := length(&count)
+    if size > 0 then
+        print("Lines counted: ")
+        print(getSpan(&count, 0, size - 1))
+    end if
+    destroyByteString(count)
 
-        if argumentCount() = 2 then
-            setVariable(&!shell, "TARGET", nthArgument(1))
-            let status: Int32 := run(&!shell, "ls -d -- \"$TARGET\"")
-            print("ls exit status: ")
-            printLn(status)
-        end if
+    if argumentCount() = 2 then
+        setVariable(&!shell, "TARGET", nthArgument(1))
+        let status: Int32 := run(&!shell, "ls -d -- \"$TARGET\"")
+        print("ls exit status: ")
+        printLn(status)
+    end if
 
-        releaseShell(shell)
-        surrenderRoot(myRoot)
-        return ExitSuccess()
-    end
-end module body
+    releaseShell(shell)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main
 ```
 
 The library files and `Shell` must come before the program that imports them:
@@ -276,7 +272,7 @@ The library files and `Shell` must come before the program that imports them:
           $S/ByteString.aui,$S/ByteString.aum
           $S/StringBuilder.aui,$S/StringBuilder.aum"
 
-    ./austral-c compile $LIBS Shell.aui,Shell.aum report.aum \
+    ./austral-c compile $LIBS Shell.aui,Shell.aum Report.aum \
         --entrypoint=Report:main --output=report
     ./report /tmp
 
@@ -299,7 +295,7 @@ one gap. Command-line arguments are also `Static`, so `run(&!shell,
 nthArgument(1))` compiles, and **runs whatever the user typed**. Don't.
 
 To hand a value to a command, put it in an environment variable and quote it in
-the command, as `report.aum` does:
+the command, as `Report.aum` does:
 
     setVariable(&!shell, "TARGET", nthArgument(1))
     run(&!shell, "ls -d -- \"$TARGET\"")
