@@ -3,6 +3,9 @@
 This is for you if you have done an introductory programming course, or know a
 little C, Python or BASIC, and have never seen Austral.
 
+These tutorials use the syntax of `austral-c`, which is lighter than that of the
+original Austral compiler. Code here will not compile with the original.
+
 You will write a small program, run it, take it apart line by line, break it on
 purpose, and then extend it.
 
@@ -27,12 +30,12 @@ You do not "run the source file". You compile it, then run the result.
 In the `austral-c` directory, make a file called `hello.aum` containing:
 
 ```ada
-module body Hello is
-    function main(): ExitCode is
-        printLn("Hello, world!");
-        return ExitSuccess();
-    end;
-end module body.
+module body Hello
+    function main(): ExitCode
+        printLn("Hello, world!")
+        return ExitSuccess()
+    end
+end module body
 ```
 
 Compile it, then run it:
@@ -64,17 +67,17 @@ hundred lines of supporting code.
 The program is two boxes, one inside the other:
 
 ```
-module body Hello is            <- open the module
-    function main(): ExitCode is    <- open the function
+module body Hello               <- open the module
+    function main(): ExitCode       <- open the function
         ...statements...
-    end;                            <- close the function
-end module body.                <- close the module
+    end                             <- close the function
+end module body                 <- close the module
 ```
 
 C marks a box with `{` and `}`. Python uses indentation. Austral uses words.
 The indentation in Austral is only there for people; the compiler ignores it.
 
-### `module body Hello is`
+### `module body Hello`
 
 A **module** is a named collection of code. All Austral code lives in a module,
 even a three-line program.
@@ -83,30 +86,22 @@ even a three-line program.
 * `Hello` is the name you chose. It does not have to match the file name.
   Names may contain dots, such as `Example.HelloWorld`, to group related
   modules.
-* `is` says "and here is what it consists of".
 
-### Why is there an `is` at the end of the line?
+### How blocks open and close
 
-Read the line as an English sentence: "module body Hello **is** ...", followed
-by the contents, followed by "end".
-
-`is` separates the **heading** (what this thing is called) from its
-**contents**. It does the job of the opening `{` in C, or the `:` after `def`
-in Python. Austral borrowed this style from the Ada language, which belongs to
-the same family as Pascal and Modula-2.
-
-`is` introduces definitions: modules, functions, records and so on. Other
-words open the blocks *inside* a function:
+A heading, such as `module body Hello`, needs nothing after it: its contents
+start on the following lines. Some statements inside a function end their
+heading with a word:
 
 | You write | It closes with |
 |---|---|
-| `module body Name is` | `end module body.` |
-| `function name(): Type is` | `end;` |
-| `if condition then` | `end if;` |
-| `while condition do` | `end while;` |
-| `for i from 1 to 10 do` | `end for;` |
+| `module body Name` | `end module body` |
+| `function name(): Type` | `end` |
+| `if condition then` | `end if` |
+| `while condition do` | `end while` |
+| `for i from 1 to 10 do` | `end for` |
 
-### `function main(): ExitCode is`
+### `function main(): ExitCode`
 
 * `function` starts a function: a named piece of code that can be called.
 * `main` is its name. `main` is the custom, but it is the `--entrypoint`
@@ -114,28 +109,27 @@ words open the blocks *inside* a function:
 * `()` holds the parameters (the inputs). This function has none.
 * `: ExitCode` is the **return type**: the kind of value the function hands
   back.
-* `is` opens the function's contents.
 
 Austral puts the type **after** the name:
 
 ```
 C:        int add(int a, int b)
-Austral:  function add(a: Int32, b: Int32): Int32 is
+Austral:  function add(a: Int32, b: Int32): Int32
 ```
 
 The function where a program starts must return an `ExitCode`.
 
-### `printLn("Hello, world!");`
+### `printLn("Hello, world!")`
 
 * `printLn` means "print, then start a new line". Capitals matter: `println`
   is a different name, and does not exist.
 * `"Hello, world!"` is a **string**, written in double quotes. Single quotes
   around text are not accepted.
-* `;` ends the statement.
+* The end of the line ends the statement.
 
 `printLn` has a relative, `print`, which does not start a new line.
 
-### `return ExitSuccess();`
+### `return ExitSuccess()`
 
 This ends the function and tells the operating system that the program worked.
 
@@ -154,24 +148,31 @@ value by writing it like a function call with nothing in it.
 Every function in Austral must end with `return`, including one that has
 nothing useful to return.
 
-### `end;` and `end module body.`
+### `end` and `end module body`
 
-`end;` closes the function. `end module body.` closes the module, and finishes
-with a **full stop**, like the end of a long sentence.
+`end` closes the function. `end module body` closes the module.
 
 The closing words say what is being closed (`end if`, `end for`,
 `end module body`), so that in a long program you can tell which `end` belongs
 to what. Function declarations are the exception: they close with a plain
-`end;`.
+`end`.
 
-### Punctuation summary
+### Lines and semicolons
 
-| Symbol | Where it goes |
-|---|---|
-| `;` | After each statement, and after `end` (`end;`, `end if;`) |
-| `.` | After the final `end module` or `end module body` |
-| `:` | Between a name and its type |
-| `is` | Between a heading and its contents |
+It works much like a shell script:
+
+* One statement per line, with nothing at the end.
+* Use `;` to put two statements on one line:
+
+      print("Hello, "); printLn("world!")
+
+* To split a long expression, break **after** the operator, so that the line is
+  visibly unfinished:
+
+      let total: Int32 := first +
+          second
+
+* Keep the `(` of a call on the same line as the function's name.
 
 ## 4. Where do `printLn` and friends come from?
 
@@ -220,17 +221,16 @@ file is enough.
 The repository's example has an interface, `HelloWorld.aui`:
 
 ```ada
-module Example.HelloWorld is
-    function main(): ExitCode;
-end module.
+module Example.HelloWorld
+    function main(): ExitCode
+end module
 ```
 
 Compare it with the body:
 
-* It starts with `module`, not `module body`, and ends with `end module.`
-* The function line ends with `;` instead of `is`. There are no contents: it
-  says that `main` **exists**, not what it **does**. (This is the same as a
-  prototype in C.)
+* It starts with `module`, not `module body`, and ends with `end module`.
+* The function has no contents and no `end`: the interface says that `main`
+  **exists**, not what it **does**. (This is the same as a prototype in C.)
 
 To compile with both files, join them with a comma and **no space**, interface
 first:
@@ -249,48 +249,49 @@ then undo it.
 
 | Change | Message |
 |---|---|
-| Remove `is` after `ExitCode` | `hello.aum:3: Error during parse: expected 'is'.` |
-| Remove the `;` after `printLn(...)` | `hello.aum:4: Error during parse: expected ';'.` |
+| Put `return` on the same line as `printLn(...)`, without a `;` | `hello.aum:3: Error during parse: expected a new line.` |
 | Write `println` | ``hello.aum:3: Nothing callable is named `println`.`` |
 | Write `ExitSuccess` without `()` | ``hello.aum:4: No variable named `ExitSuccess`.`` |
 | Delete the `return` line | ``hello.aum:2: `main` does not end in a return statement.`` |
-| Write `end module body;` | `hello.aum:6: Error during parse: expected '.'.` |
+| Delete the function's `end` | `hello.aum:5: Error during parse: expected a new line.` |
+| Write `end module` without `body` | `hello.aum:7: Error during parse: expected 'body'.` |
 
 The number after the file name is the line where the compiler **noticed** the
-problem. A missing `is` or `;` is often noticed on the following line, so look
-there and just above.
+problem. A missing `end` shows this well: the compiler takes the `end` of
+`end module body` to be the end of your function, then finds `module` where it
+expected a new line. When a message seems to make no sense, look above.
 
 ## 7. Grow it: a second program
 
 Replace the contents of `hello.aum` with:
 
 ```ada
-module body Hello is
+module body Hello
     -- A comment starts with two dashes and runs to the end of the line.
 
-    function greet(): Unit is
-        print("Hello, ");
-        printLn("world!");
-        return nil;
-    end;
+    function greet(): Unit
+        print("Hello, ")
+        printLn("world!")
+        return nil
+    end
 
-    function main(): ExitCode is
-        let answer: Int32 := 6 * 7;
-        var count: Index := 1;
+    function main(): ExitCode
+        let answer: Int32 := 6 * 7
+        var count: Index := 1
 
-        greet();
+        greet()
 
-        print("The answer is ");
-        printLn(answer);
+        print("The answer is ")
+        printLn(answer)
 
-        count := count + 2;
+        count := count + 2
         for i from 1 to count do
-            printLn(i);
-        end for;
+            printLn(i)
+        end for
 
-        return ExitSuccess();
-    end;
-end module body.
+        return ExitSuccess()
+    end
+end module body
 ```
 
 Compile and run it with the same two commands as before. The output is:
@@ -305,9 +306,9 @@ What is new:
 
 * **`Unit` and `nil`.** `greet` has nothing to report, so its return type is
   `Unit`, a type with only one value, called `nil`. It is like `void` in C,
-  except that you still write `return nil;`.
+  except that you still write `return nil`.
 * **`let` and `var`.** `let` makes a name whose value cannot be changed. `var`
-  makes one that can. Try adding `answer := 0;` and see what the compiler says.
+  makes one that can. Try adding `answer := 0` and see what the compiler says.
 * **Types are written out.** You say `answer: Int32` (a 32-bit whole number).
   Python would work this out for you; Austral asks you to state it.
 * **`Index`** is a whole number that cannot be negative, used for counting and
@@ -330,7 +331,7 @@ compiler refuses:
 
     `root` is not consumed before this return.
 
-The cure is to call `surrenderRoot(root);` before returning. This "use it
+The cure is to call `surrenderRoot(root)` before returning. This "use it
 exactly once" rule is the central idea of Austral: it lets the compiler catch
 forgotten and twice-released resources before the program runs. It deserves a
 tutorial of its own.

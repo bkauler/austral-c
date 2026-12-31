@@ -85,7 +85,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .code .vm { color: #19177C } /* Name.Variable.Magic */
 .code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
 <h1>Austral "Greet": linear types and capabilities</h1>
-<p>This follows the Hello World tutorial (<a href="TUTORIAL.html">Hello World</a>). You will meet the two
+<p>This follows the Hello World tutorial (<a href="01-hello-world.html">Hello World</a>). You will meet the two
 ideas that make Austral different from C, Python and BASIC:</p>
 <ul>
 <li><strong>Linear types:</strong> some values must be used up exactly once.</li>
@@ -166,33 +166,33 @@ taking it apart. After that, its name is dead.</p>
 <h2>An experiment: tickets</h2>
 <p>Think of a cinema ticket. You may look at it as often as you like, but you can
 hand it in only once. Save this as <code>tickets.aum</code>:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Tickets</span> <span class="k">is</span>
-    <span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span> <span class="k">is</span>
-        <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Tickets</span>
+    <span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span>
+        <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="k">end</span>
 
     <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">look</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Ticket</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span> <span class="k">is</span>
-        <span class="nf">print</span><span class="p">(</span><span class="s">"Looking at ticket "</span><span class="p">);</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="n">ticket</span><span class="o">-&gt;</span><span class="n">number</span><span class="p">);</span>
-        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">look</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Ticket</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Looking at ticket "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">ticket</span><span class="o">-&gt;</span><span class="n">number</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span>
 
-    <span class="k">function</span> <span class="nf">redeem</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span> <span class="k">is</span>
-        <span class="k">let</span> <span class="p">{</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span><span class="p">;</span>
-        <span class="nf">print</span><span class="p">(</span><span class="s">"Redeemed ticket "</span><span class="p">);</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="n">number</span><span class="p">);</span>
-        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">redeem</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span>
+        <span class="k">let</span> <span class="p">{</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Redeemed ticket "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">let</span> <span class="n">t</span><span class="p">:</span> <span class="n">Ticket</span> <span class="o">:=</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">number</span> <span class="o">=&gt;</span> <span class="m">7</span><span class="p">);</span>
-        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">);</span>
-        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">);</span>
-        <span class="nf">redeem</span><span class="p">(</span><span class="n">t</span><span class="p">);</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+        <span class="k">let</span> <span class="n">t</span><span class="p">:</span> <span class="n">Ticket</span> <span class="o">:=</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">number</span> <span class="o">=&gt;</span> <span class="m">7</span><span class="p">)</span>
+        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">)</span>
+        <span class="nf">look</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">)</span>
+        <span class="nf">redeem</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>Build and run it:</p>
@@ -206,11 +206,11 @@ Redeemed ticket 7
 </code></pre>
 <h3>What the new parts mean</h3>
 <ul>
-<li><code>record Ticket: Linear is ... end;</code> defines a new type with one <strong>field</strong>,
+<li><code>record Ticket: Linear ... end</code> defines a new type with one <strong>field</strong>,
   <code>number</code>. It is like a <code>struct</code> in C. <code>: Linear</code> puts it under the
   "exactly once" rule.</li>
 <li><code>Ticket(number =&gt; 7)</code> makes a ticket. <code>=&gt;</code> says which field gets which value.</li>
-<li><code>let { number: Int32 } := ticket;</code> takes the ticket <strong>apart</strong>. The number
+<li><code>let { number: Int32 } := ticket</code> takes the ticket <strong>apart</strong>. The number
   comes out as an ordinary value and the ticket no longer exists. This is how a
   linear value finally ends its life.</li>
 <li><code>look(&amp;t)</code> <strong>lends</strong> the ticket. This is explained next.</li>
@@ -267,23 +267,23 @@ You write it, and the compiler works out what <code>R</code> is at each call.</p
 </thead>
 <tbody>
 <tr>
-<td>Delete <code>redeem(t);</code></td>
+<td>Delete <code>redeem(t)</code></td>
 <td><code>tickets.aum:24: `t` is not consumed before this return.</code></td>
 </tr>
 <tr>
-<td>Write <code>redeem(t);</code> twice</td>
-<td><code>tickets.aum:25: `t` was already consumed.</code></td>
+<td>Write <code>redeem(t)</code> twice</td>
+<td><code>tickets.aum:26: `t` was already consumed.</code></td>
 </tr>
 <tr>
-<td>Move <code>look(&amp;t);</code> below <code>redeem(t);</code></td>
-<td><code>tickets.aum:23: Cannot borrow `t`: it was already consumed.</code></td>
+<td>Move <code>look(&amp;t)</code> below <code>redeem(t)</code></td>
+<td><code>tickets.aum:25: Cannot borrow `t`: it was already consumed.</code></td>
 </tr>
 <tr>
-<td>Replace <code>redeem(t);</code> with <code>if true then redeem(t); end if;</code></td>
+<td>Replace <code>redeem(t)</code> with <code>if true then redeem(t) end if</code></td>
 <td><code>tickets.aum:24: `t` is used inconsistently between branches.</code></td>
 </tr>
 <tr>
-<td>Replace <code>redeem(t);</code> with <code>for i from 1 to 3 do redeem(t); end for;</code></td>
+<td>Replace <code>redeem(t)</code> with <code>for i from 1 to 3 do redeem(t) end for</code></td>
 <td><code>tickets.aum:24: `t` is consumed in the loop without being reassigned.</code></td>
 </tr>
 </tbody>
@@ -323,45 +323,45 @@ capabilities are ordinary linear values.</p>
     <span class="n">TerminalCapability</span><span class="p">,</span>
     <span class="n">acquireTerminal</span><span class="p">,</span>
     <span class="n">releaseTerminal</span>
-<span class="p">);</span>
+<span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">Terminal</span> <span class="p">(</span>
     <span class="n">StandardInput</span><span class="p">,</span>
     <span class="n">acquireInput</span><span class="p">,</span>
     <span class="n">releaseInput</span><span class="p">,</span>
     <span class="n">readLine</span>
-<span class="p">);</span>
+<span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
     <span class="n">ByteString</span><span class="p">,</span>
     <span class="n">destroyByteString</span><span class="p">,</span>
     <span class="n">getSpan</span><span class="p">,</span>
     <span class="n">length</span>
-<span class="p">);</span>
+<span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Greet</span> <span class="k">is</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">terminal</span><span class="p">:</span> <span class="n">TerminalCapability</span> <span class="o">:=</span> <span class="nf">acquireTerminal</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">var</span> <span class="n">input</span><span class="p">:</span> <span class="n">StandardInput</span> <span class="o">:=</span> <span class="nf">acquireInput</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">terminal</span><span class="p">);</span>
+<span class="k">module</span> <span class="k">body</span> <span class="n">Greet</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+        <span class="k">var</span> <span class="n">terminal</span><span class="p">:</span> <span class="n">TerminalCapability</span> <span class="o">:=</span> <span class="nf">acquireTerminal</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">var</span> <span class="n">input</span><span class="p">:</span> <span class="n">StandardInput</span> <span class="o">:=</span> <span class="nf">acquireInput</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">terminal</span><span class="p">)</span>
 
-        <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">);</span>
-        <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">);</span>
-        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">);</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">)</span>
+        <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">)</span>
+        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
-            <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">);</span>
-            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">));</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">);</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">))</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"!"</span><span class="p">)</span>
         <span class="k">else</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, stranger!"</span><span class="p">);</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, stranger!"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">if</span>
 
-        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
-        <span class="nf">releaseInput</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
-        <span class="nf">releaseTerminal</span><span class="p">(</span><span class="n">terminal</span><span class="p">);</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="nf">releaseInput</span><span class="p">(</span><span class="n">input</span><span class="p">)</span>
+        <span class="nf">releaseTerminal</span><span class="p">(</span><span class="n">terminal</span><span class="p">)</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <h2>Compile it</h2>
@@ -384,13 +384,13 @@ Hello, Barry!
 </code></pre>
 <h2>Line by line</h2>
 <h3>The imports</h3>
-<p><code>import Module (names);</code> brings in just the names you list. <code>length</code> comes from
+<p><code>import Module (names)</code> brings in just the names you list. <code>length</code> comes from
 <code>Standard.ByteString</code>. <code>print</code>, <code>printLn</code> and <code>surrenderRoot</code> are built in, so
 they need no import.</p>
-<h3><code>function main(root: RootCapability): ExitCode is</code></h3>
+<h3><code>function main(root: RootCapability): ExitCode</code></h3>
 <p>By asking for <code>root</code>, <code>main</code> receives all the authority the program has. It is
 linear, so <code>main</code> is now obliged to consume it.</p>
-<h3><code>var myRoot: RootCapability := root;</code></h3>
+<h3><code>var myRoot: RootCapability := root</code></h3>
 <p>This moves the capability from <code>root</code> into <code>myRoot</code>; <code>root</code> is now dead. We do
 it because we want to write-borrow it, which needs a <code>var</code>.</p>
 <h3>The two <code>acquire</code> lines</h3>
@@ -416,19 +416,19 @@ Positions start at 0, and both ends are included, so five letters are positions
 </thead>
 <tbody>
 <tr>
-<td><code>destroyByteString(line);</code></td>
+<td><code>destroyByteString(line)</code></td>
 <td>the string, freeing its memory</td>
 </tr>
 <tr>
-<td><code>releaseInput(input);</code></td>
+<td><code>releaseInput(input)</code></td>
 <td>permission to read the keyboard</td>
 </tr>
 <tr>
-<td><code>releaseTerminal(terminal);</code></td>
+<td><code>releaseTerminal(terminal)</code></td>
 <td>permission to use the terminal</td>
 </tr>
 <tr>
-<td><code>surrenderRoot(myRoot);</code></td>
+<td><code>surrenderRoot(myRoot)</code></td>
 <td>all remaining authority</td>
 </tr>
 </tbody>
@@ -445,35 +445,35 @@ linear value we created appears once in this list.</p>
 </thead>
 <tbody>
 <tr>
-<td>Delete <code>destroyByteString(line);</code></td>
+<td>Delete <code>destroyByteString(line)</code></td>
 <td><code>greet.aum:40: `line` is not consumed before this return.</code></td>
 </tr>
 <tr>
-<td>Delete <code>releaseInput(input);</code></td>
+<td>Delete <code>releaseInput(input)</code></td>
 <td><code>greet.aum:40: `input` is not consumed before this return.</code></td>
 </tr>
 <tr>
-<td>Delete <code>surrenderRoot(myRoot);</code></td>
+<td>Delete <code>surrenderRoot(myRoot)</code></td>
 <td><code>greet.aum:40: `myRoot` is not consumed before this return.</code></td>
 </tr>
 <tr>
-<td>Add a second <code>releaseTerminal(terminal);</code></td>
-<td><code>greet.aum:40: `terminal` was already consumed.</code></td>
+<td>Add a second <code>releaseTerminal(terminal)</code></td>
+<td><code>greet.aum:41: `terminal` was already consumed.</code></td>
 </tr>
 </tbody>
 </table>
 <h2>Passing permission to your own function</h2>
 <p>Add this function inside the module, above <code>main</code>:</p>
 <div class="code"><pre><span></span>    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">askName</span><span class="p">(</span><span class="n">input</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">StandardInput</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ByteString</span> <span class="k">is</span>
-        <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">);</span>
-        <span class="k">return</span> <span class="nf">readLine</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
-    <span class="k">end</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">askName</span><span class="p">(</span><span class="n">input</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">StandardInput</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ByteString</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"What is your name? "</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nf">readLine</span><span class="p">(</span><span class="n">input</span><span class="p">)</span>
+    <span class="k">end</span>
 </pre></div>
 
-<p>Then, in <code>main</code>, replace the <code>print("What is your name? ");</code> and <code>readLine</code>
+<p>Then, in <code>main</code>, replace the <code>print("What is your name? ")</code> and <code>readLine</code>
 lines with:</p>
-<div class="code"><pre><span></span>        <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">askName</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">);</span>
+<div class="code"><pre><span></span>        <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">askName</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">input</span><span class="p">)</span>
 </pre></div>
 
 <p>The heading of <code>askName</code> says what it gets: a loan of the keyboard, and nothing
@@ -485,7 +485,7 @@ must destroy it.</p>
 <ul>
 <li><code>print</code> and <code>printLn</code> are built in and need <strong>no</strong> capability. Any code can
   write to the screen.</li>
-<li>Modules marked <code>pragma Unsafe_Module;</code> may call C directly, and C is not
+<li>Modules marked <code>pragma Unsafe_Module</code> may call C directly, and C is not
   bound by these rules. <code>Standard.IO.Terminal</code> is one: it wraps C's <code>fgetc</code> in
   an interface that requires a capability. To trust a program, you still have
   to check its unsafe modules.</li>

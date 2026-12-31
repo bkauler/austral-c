@@ -1,6 +1,6 @@
 # Austral "Greet": linear types and capabilities
 
-This follows the Hello World tutorial (`TUTORIAL.md`). You will meet the two
+This follows the Hello World tutorial ([Hello World](01-hello-world.md)). You will meet the two
 ideas that make Austral different from C, Python and BASIC:
 
 * **Linear types:** some values must be used up exactly once.
@@ -60,33 +60,33 @@ Think of a cinema ticket. You may look at it as often as you like, but you can
 hand it in only once. Save this as `tickets.aum`:
 
 ```ada
-module body Tickets is
-    record Ticket: Linear is
-        number: Int32;
-    end;
+module body Tickets
+    record Ticket: Linear
+        number: Int32
+    end
 
     generic [R: Region]
-    function look(ticket: &[Ticket, R]): Unit is
-        print("Looking at ticket ");
-        printLn(ticket->number);
-        return nil;
-    end;
+    function look(ticket: &[Ticket, R]): Unit
+        print("Looking at ticket ")
+        printLn(ticket->number)
+        return nil
+    end
 
-    function redeem(ticket: Ticket): Unit is
-        let { number: Int32 } := ticket;
-        print("Redeemed ticket ");
-        printLn(number);
-        return nil;
-    end;
+    function redeem(ticket: Ticket): Unit
+        let { number: Int32 } := ticket
+        print("Redeemed ticket ")
+        printLn(number)
+        return nil
+    end
 
-    function main(): ExitCode is
-        let t: Ticket := Ticket(number => 7);
-        look(&t);
-        look(&t);
-        redeem(t);
-        return ExitSuccess();
-    end;
-end module body.
+    function main(): ExitCode
+        let t: Ticket := Ticket(number => 7)
+        look(&t)
+        look(&t)
+        redeem(t)
+        return ExitSuccess()
+    end
+end module body
 ```
 
 Build and run it:
@@ -102,11 +102,11 @@ Output:
 
 ### What the new parts mean
 
-* `record Ticket: Linear is ... end;` defines a new type with one **field**,
+* `record Ticket: Linear ... end` defines a new type with one **field**,
   `number`. It is like a `struct` in C. `: Linear` puts it under the
   "exactly once" rule.
 * `Ticket(number => 7)` makes a ticket. `=>` says which field gets which value.
-* `let { number: Int32 } := ticket;` takes the ticket **apart**. The number
+* `let { number: Int32 } := ticket` takes the ticket **apart**. The number
   comes out as an ordinary value and the ticket no longer exists. This is how a
   linear value finally ends its life.
 * `look(&t)` **lends** the ticket. This is explained next.
@@ -139,11 +139,11 @@ Make one change at a time to `main`, compile, then undo it.
 
 | Change | Message |
 |---|---|
-| Delete `redeem(t);` | `` tickets.aum:24: `t` is not consumed before this return. `` |
-| Write `redeem(t);` twice | `` tickets.aum:25: `t` was already consumed. `` |
-| Move `look(&t);` below `redeem(t);` | `` tickets.aum:23: Cannot borrow `t`: it was already consumed. `` |
-| Replace `redeem(t);` with `if true then redeem(t); end if;` | `` tickets.aum:24: `t` is used inconsistently between branches. `` |
-| Replace `redeem(t);` with `for i from 1 to 3 do redeem(t); end for;` | `` tickets.aum:24: `t` is consumed in the loop without being reassigned. `` |
+| Delete `redeem(t)` | `` tickets.aum:24: `t` is not consumed before this return. `` |
+| Write `redeem(t)` twice | `` tickets.aum:26: `t` was already consumed. `` |
+| Move `look(&t)` below `redeem(t)` | `` tickets.aum:25: Cannot borrow `t`: it was already consumed. `` |
+| Replace `redeem(t)` with `if true then redeem(t) end if` | `` tickets.aum:24: `t` is used inconsistently between branches. `` |
+| Replace `redeem(t)` with `for i from 1 to 3 do redeem(t) end for` | `` tickets.aum:24: `t` is consumed in the loop without being reassigned. `` |
 
 These are the leak, the double free and the use after free, all refused before
 the program exists. The last two show that the compiler considers **every
@@ -196,45 +196,45 @@ import Standard.IO (
     TerminalCapability,
     acquireTerminal,
     releaseTerminal
-);
+)
 import Standard.IO.Terminal (
     StandardInput,
     acquireInput,
     releaseInput,
     readLine
-);
+)
 import Standard.ByteString (
     ByteString,
     destroyByteString,
     getSpan,
     length
-);
+)
 
-module body Greet is
-    function main(root: RootCapability): ExitCode is
-        var myRoot: RootCapability := root;
-        var terminal: TerminalCapability := acquireTerminal(&!myRoot);
-        var input: StandardInput := acquireInput(&!terminal);
+module body Greet
+    function main(root: RootCapability): ExitCode
+        var myRoot: RootCapability := root
+        var terminal: TerminalCapability := acquireTerminal(&!myRoot)
+        var input: StandardInput := acquireInput(&!terminal)
 
-        print("What is your name? ");
-        let line: ByteString := readLine(&!input);
-        let size: Index := length(&line);
+        print("What is your name? ")
+        let line: ByteString := readLine(&!input)
+        let size: Index := length(&line)
 
         if size > 0 then
-            print("Hello, ");
-            print(getSpan(&line, 0, size - 1));
-            printLn("!");
+            print("Hello, ")
+            print(getSpan(&line, 0, size - 1))
+            printLn("!")
         else
-            printLn("Hello, stranger!");
-        end if;
+            printLn("Hello, stranger!")
+        end if
 
-        destroyByteString(line);
-        releaseInput(input);
-        releaseTerminal(terminal);
-        surrenderRoot(myRoot);
-        return ExitSuccess();
-    end;
-end module body.
+        destroyByteString(line)
+        releaseInput(input)
+        releaseTerminal(terminal)
+        surrenderRoot(myRoot)
+        return ExitSuccess()
+    end
+end module body
 ```
 
 ## Compile it
@@ -262,16 +262,16 @@ A session looks like this:
 
 ### The imports
 
-`import Module (names);` brings in just the names you list. `length` comes from
+`import Module (names)` brings in just the names you list. `length` comes from
 `Standard.ByteString`. `print`, `printLn` and `surrenderRoot` are built in, so
 they need no import.
 
-### `function main(root: RootCapability): ExitCode is`
+### `function main(root: RootCapability): ExitCode`
 
 By asking for `root`, `main` receives all the authority the program has. It is
 linear, so `main` is now obliged to consume it.
 
-### `var myRoot: RootCapability := root;`
+### `var myRoot: RootCapability := root`
 
 This moves the capability from `root` into `myRoot`; `root` is now dead. We do
 it because we want to write-borrow it, which needs a `var`.
@@ -299,10 +299,10 @@ The `if` matters. An `Index` cannot be negative, so with an empty line
 
 | Line | What it consumes |
 |---|---|
-| `destroyByteString(line);` | the string, freeing its memory |
-| `releaseInput(input);` | permission to read the keyboard |
-| `releaseTerminal(terminal);` | permission to use the terminal |
-| `surrenderRoot(myRoot);` | all remaining authority |
+| `destroyByteString(line)` | the string, freeing its memory |
+| `releaseInput(input)` | permission to read the keyboard |
+| `releaseTerminal(terminal)` | permission to use the terminal |
+| `surrenderRoot(myRoot)` | all remaining authority |
 
 We release in the reverse order of acquiring, which is a tidy habit. Every
 linear value we created appears once in this list.
@@ -311,10 +311,10 @@ linear value we created appears once in this list.
 
 | Change | Message |
 |---|---|
-| Delete `destroyByteString(line);` | `` greet.aum:40: `line` is not consumed before this return. `` |
-| Delete `releaseInput(input);` | `` greet.aum:40: `input` is not consumed before this return. `` |
-| Delete `surrenderRoot(myRoot);` | `` greet.aum:40: `myRoot` is not consumed before this return. `` |
-| Add a second `releaseTerminal(terminal);` | `` greet.aum:40: `terminal` was already consumed. `` |
+| Delete `destroyByteString(line)` | `` greet.aum:40: `line` is not consumed before this return. `` |
+| Delete `releaseInput(input)` | `` greet.aum:40: `input` is not consumed before this return. `` |
+| Delete `surrenderRoot(myRoot)` | `` greet.aum:40: `myRoot` is not consumed before this return. `` |
+| Add a second `releaseTerminal(terminal)` | `` greet.aum:41: `terminal` was already consumed. `` |
 
 ## Passing permission to your own function
 
@@ -322,17 +322,17 @@ Add this function inside the module, above `main`:
 
 ```ada
     generic [R: Region]
-    function askName(input: &![StandardInput, R]): ByteString is
-        print("What is your name? ");
-        return readLine(input);
-    end;
+    function askName(input: &![StandardInput, R]): ByteString
+        print("What is your name? ")
+        return readLine(input)
+    end
 ```
 
-Then, in `main`, replace the `print("What is your name? ");` and `readLine`
+Then, in `main`, replace the `print("What is your name? ")` and `readLine`
 lines with:
 
 ```ada
-        let line: ByteString := askName(&!input);
+        let line: ByteString := askName(&!input)
 ```
 
 The heading of `askName` says what it gets: a loan of the keyboard, and nothing
@@ -347,7 +347,7 @@ It is worth being exact about the limits:
 
 * `print` and `printLn` are built in and need **no** capability. Any code can
   write to the screen.
-* Modules marked `pragma Unsafe_Module;` may call C directly, and C is not
+* Modules marked `pragma Unsafe_Module` may call C directly, and C is not
   bound by these rules. `Standard.IO.Terminal` is one: it wraps C's `fgetc` in
   an interface that requires a capability. To trust a program, you still have
   to check its unsafe modules.

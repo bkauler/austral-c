@@ -1,7 +1,7 @@
 # Austral and the command line
 
-This is the third tutorial, after [Hello World](TUTORIAL.md) and
-[Greet](TUTORIAL-greet.md). You will write programs that read what was typed
+This is the third tutorial, after [Hello World](01-hello-world.md) and
+[Greet](02-greet.md). You will write programs that read what was typed
 after their name, such as:
 
     ./hail --times 3 Barry
@@ -22,17 +22,17 @@ parameters.
 Save this as `args.aum`:
 
 ```ada
-module body Args is
-    function main(): ExitCode is
-        let count: Index := argumentCount();
+module body Args
+    function main(): ExitCode
+        let count: Index := argumentCount()
         for i from 0 to count - 1 do
-            print(i);
-            print(": ");
-            printLn(nthArgument(i));
-        end for;
-        return ExitSuccess();
-    end;
-end module body.
+            print(i)
+            print(": ")
+            printLn(nthArgument(i))
+        end for
+        return ExitSuccess()
+    end
+end module body
 ```
 
 Compile and run:
@@ -89,19 +89,19 @@ C's `strcmp`. So we write one:
 
 ```ada
     generic [R: Region]
-    function same(a: Span[Nat8, R], b: Span[Nat8, Static]): Bool is
+    function same(a: Span[Nat8, R], b: Span[Nat8, Static]): Bool
         if spanLength(a) /= spanLength(b) then
-            return false;
-        end if;
-        var i: Index := 0;
+            return false
+        end if
+        var i: Index := 0
         while i < spanLength(a) do
             if a[i] /= b[i] then
-                return false;
-            end if;
-            i := i + 1;
-        end while;
-        return true;
-    end;
+                return false
+            end if
+            i := i + 1
+        end while
+        return true
+    end
 ```
 
 It says: texts of different lengths are different. Otherwise, walk along both,
@@ -117,27 +117,27 @@ and stop at the first byte that differs.
 Here is our own:
 
 ```ada
-    function parseNumber(s: Span[Nat8, Static]): Option[Index] is
+    function parseNumber(s: Span[Nat8, Static]): Option[Index]
         if spanLength(s) = 0 then
-            return None();
-        end if;
-        var total: Index := 0;
-        var i: Index := 0;
+            return None()
+        end if
+        var total: Index := 0
+        var i: Index := 0
         while i < spanLength(s) do
-            let byte: Nat8 := s[i];
+            let byte: Nat8 := s[i]
             if (byte < '0') or (byte > '9') then
-                return None();
-            end if;
+                return None()
+            end if
             case toIndex(byte - '0') of
                 when Some(value as digit: Index) do
-                    total := (total * 10) + digit;
+                    total := (total * 10) + digit
                 when None do
-                    return None();
-            end case;
-            i := i + 1;
-        end while;
-        return Some(value => total);
-    end;
+                    return None()
+            end case
+            i := i + 1
+        end while
+        return Some(value => total)
+    end
 ```
 
 ### `Option`: an answer that might not exist
@@ -170,89 +170,89 @@ value: the program stops with an overflow error.
 This program accepts `--help`, `--times N` and a name. Save it as `hail.aum`.
 
 ```ada
-module body Hail is
+module body Hail
     generic [R: Region]
-    function same(a: Span[Nat8, R], b: Span[Nat8, Static]): Bool is
+    function same(a: Span[Nat8, R], b: Span[Nat8, Static]): Bool
         if spanLength(a) /= spanLength(b) then
-            return false;
-        end if;
-        var i: Index := 0;
+            return false
+        end if
+        var i: Index := 0
         while i < spanLength(a) do
             if a[i] /= b[i] then
-                return false;
-            end if;
-            i := i + 1;
-        end while;
-        return true;
-    end;
+                return false
+            end if
+            i := i + 1
+        end while
+        return true
+    end
 
-    function parseNumber(s: Span[Nat8, Static]): Option[Index] is
+    function parseNumber(s: Span[Nat8, Static]): Option[Index]
         if spanLength(s) = 0 then
-            return None();
-        end if;
-        var total: Index := 0;
-        var i: Index := 0;
+            return None()
+        end if
+        var total: Index := 0
+        var i: Index := 0
         while i < spanLength(s) do
-            let byte: Nat8 := s[i];
+            let byte: Nat8 := s[i]
             if (byte < '0') or (byte > '9') then
-                return None();
-            end if;
+                return None()
+            end if
             case toIndex(byte - '0') of
                 when Some(value as digit: Index) do
-                    total := (total * 10) + digit;
+                    total := (total * 10) + digit
                 when None do
-                    return None();
-            end case;
-            i := i + 1;
-        end while;
-        return Some(value => total);
-    end;
+                    return None()
+            end case
+            i := i + 1
+        end while
+        return Some(value => total)
+    end
 
-    function usage(): Unit is
-        printLn("usage: hail [--help] [--times N] [NAME]");
-        return nil;
-    end;
+    function usage(): Unit
+        printLn("usage: hail [--help] [--times N] [NAME]")
+        return nil
+    end
 
-    function main(): ExitCode is
-        var times: Index := 1;
-        var name: Span[Nat8, Static] := "world";
-        var i: Index := 1;
+    function main(): ExitCode
+        var times: Index := 1
+        var name: Span[Nat8, Static] := "world"
+        var i: Index := 1
 
         while i < argumentCount() do
-            let arg: Span[Nat8, Static] := nthArgument(i);
+            let arg: Span[Nat8, Static] := nthArgument(i)
             if same(arg, "--help") then
-                usage();
-                return ExitSuccess();
+                usage()
+                return ExitSuccess()
             else if same(arg, "--times") then
-                i := i + 1;
+                i := i + 1
                 if i = argumentCount() then
-                    usage();
-                    return ExitFailure();
-                end if;
+                    usage()
+                    return ExitFailure()
+                end if
                 case parseNumber(nthArgument(i)) of
                     when Some(value as n: Index) do
-                        times := n;
+                        times := n
                     when None do
-                        usage();
-                        return ExitFailure();
-                end case;
+                        usage()
+                        return ExitFailure()
+                end case
             else
-                name := arg;
-            end if;
-            i := i + 1;
-        end while;
+                name := arg
+            end if
+            i := i + 1
+        end while
 
-        var done: Index := 0;
+        var done: Index := 0
         while done < times do
-            print("Hello, ");
-            print(name);
-            printLn("!");
-            done := done + 1;
-        end while;
+            print("Hello, ")
+            print(name)
+            printLn("!")
+            done := done + 1
+        end while
 
-        return ExitSuccess();
-    end;
-end module body.
+        return ExitSuccess()
+    end
+end module body
 ```
 
 Compile it:
@@ -275,7 +275,7 @@ Try it:
 * We use `while`, not `for`, because `--times` uses up two arguments, so we
   sometimes need to move `i` on an extra step.
 * We check that something follows `--times` before asking for it.
-* `else if` continues the same `if`, so there is only one `end if;` for the
+* `else if` continues the same `if`, so there is only one `end if` for the
   chain. It is like `elif` in Python.
 * We count `done < times` rather than `for n from 1 to times`, so that
   `--times 0` simply prints nothing.

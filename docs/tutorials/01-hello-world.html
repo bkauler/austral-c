@@ -87,6 +87,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <h1>Austral "Hello, World!", one piece at a time</h1>
 <p>This is for you if you have done an introductory programming course, or know a
 little C, Python or BASIC, and have never seen Austral.</p>
+<p>These tutorials use the syntax of <code>austral-c</code>, which is lighter than that of the
+original Austral compiler. Code here will not compile with the original.</p>
 <p>You will write a small program, run it, take it apart line by line, break it on
 purpose, and then extend it.</p>
 <h2>1. Get the compiler</h2>
@@ -103,12 +105,12 @@ asks your C compiler to turn that into an executable.</p>
 You do not "run the source file". You compile it, then run the result.</p>
 <h2>2. Write, compile, run</h2>
 <p>In the <code>austral-c</code> directory, make a file called <code>hello.aum</code> containing:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span> <span class="k">is</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">);</span>
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>Compile it, then run it:</p>
@@ -151,15 +153,15 @@ hundred lines of supporting code.</p>
 <h2>3. The program, line by line</h2>
 <h3>The overall shape</h3>
 <p>The program is two boxes, one inside the other:</p>
-<pre><code>module body Hello is            &lt;- open the module
-    function main(): ExitCode is    &lt;- open the function
+<pre><code>module body Hello               &lt;- open the module
+    function main(): ExitCode       &lt;- open the function
         ...statements...
-    end;                            &lt;- close the function
-end module body.                &lt;- close the module
+    end                             &lt;- close the function
+end module body                 &lt;- close the module
 </code></pre>
 <p>C marks a box with <code>{</code> and <code>}</code>. Python uses indentation. Austral uses words.
 The indentation in Austral is only there for people; the compiler ignores it.</p>
-<h3><code>module body Hello is</code></h3>
+<h3><code>module body Hello</code></h3>
 <p>A <strong>module</strong> is a named collection of code. All Austral code lives in a module,
 even a three-line program.</p>
 <ul>
@@ -167,17 +169,11 @@ even a three-line program.</p>
 <li><code>Hello</code> is the name you chose. It does not have to match the file name.
   Names may contain dots, such as <code>Example.HelloWorld</code>, to group related
   modules.</li>
-<li><code>is</code> says "and here is what it consists of".</li>
 </ul>
-<h3>Why is there an <code>is</code> at the end of the line?</h3>
-<p>Read the line as an English sentence: "module body Hello <strong>is</strong> ...", followed
-by the contents, followed by "end".</p>
-<p><code>is</code> separates the <strong>heading</strong> (what this thing is called) from its
-<strong>contents</strong>. It does the job of the opening <code>{</code> in C, or the <code>:</code> after <code>def</code>
-in Python. Austral borrowed this style from the Ada language, which belongs to
-the same family as Pascal and Modula-2.</p>
-<p><code>is</code> introduces definitions: modules, functions, records and so on. Other
-words open the blocks <em>inside</em> a function:</p>
+<h3>How blocks open and close</h3>
+<p>A heading, such as <code>module body Hello</code>, needs nothing after it: its contents
+start on the following lines. Some statements inside a function end their
+heading with a word:</p>
 <table>
 <thead>
 <tr>
@@ -187,28 +183,28 @@ words open the blocks <em>inside</em> a function:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>module body Name is</code></td>
-<td><code>end module body.</code></td>
+<td><code>module body Name</code></td>
+<td><code>end module body</code></td>
 </tr>
 <tr>
-<td><code>function name(): Type is</code></td>
-<td><code>end;</code></td>
+<td><code>function name(): Type</code></td>
+<td><code>end</code></td>
 </tr>
 <tr>
 <td><code>if condition then</code></td>
-<td><code>end if;</code></td>
+<td><code>end if</code></td>
 </tr>
 <tr>
 <td><code>while condition do</code></td>
-<td><code>end while;</code></td>
+<td><code>end while</code></td>
 </tr>
 <tr>
 <td><code>for i from 1 to 10 do</code></td>
-<td><code>end for;</code></td>
+<td><code>end for</code></td>
 </tr>
 </tbody>
 </table>
-<h3><code>function main(): ExitCode is</code></h3>
+<h3><code>function main(): ExitCode</code></h3>
 <ul>
 <li><code>function</code> starts a function: a named piece of code that can be called.</li>
 <li><code>main</code> is its name. <code>main</code> is the custom, but it is the <code>--entrypoint</code>
@@ -216,23 +212,22 @@ words open the blocks <em>inside</em> a function:</p>
 <li><code>()</code> holds the parameters (the inputs). This function has none.</li>
 <li><code>: ExitCode</code> is the <strong>return type</strong>: the kind of value the function hands
   back.</li>
-<li><code>is</code> opens the function's contents.</li>
 </ul>
 <p>Austral puts the type <strong>after</strong> the name:</p>
 <pre><code>C:        int add(int a, int b)
-Austral:  function add(a: Int32, b: Int32): Int32 is
+Austral:  function add(a: Int32, b: Int32): Int32
 </code></pre>
 <p>The function where a program starts must return an <code>ExitCode</code>.</p>
-<h3><code>printLn("Hello, world!");</code></h3>
+<h3><code>printLn("Hello, world!")</code></h3>
 <ul>
 <li><code>printLn</code> means "print, then start a new line". Capitals matter: <code>println</code>
   is a different name, and does not exist.</li>
 <li><code>"Hello, world!"</code> is a <strong>string</strong>, written in double quotes. Single quotes
   around text are not accepted.</li>
-<li><code>;</code> ends the statement.</li>
+<li>The end of the line ends the statement.</li>
 </ul>
 <p><code>printLn</code> has a relative, <code>print</code>, which does not start a new line.</p>
-<h3><code>return ExitSuccess();</code></h3>
+<h3><code>return ExitSuccess()</code></h3>
 <p>This ends the function and tells the operating system that the program worked.</p>
 <p><code>ExitCode</code> is a type with exactly two possible values:</p>
 <table>
@@ -261,40 +256,30 @@ Austral:  function add(a: Int32, b: Int32): Int32 is
 value by writing it like a function call with nothing in it.</p>
 <p>Every function in Austral must end with <code>return</code>, including one that has
 nothing useful to return.</p>
-<h3><code>end;</code> and <code>end module body.</code></h3>
-<p><code>end;</code> closes the function. <code>end module body.</code> closes the module, and finishes
-with a <strong>full stop</strong>, like the end of a long sentence.</p>
+<h3><code>end</code> and <code>end module body</code></h3>
+<p><code>end</code> closes the function. <code>end module body</code> closes the module.</p>
 <p>The closing words say what is being closed (<code>end if</code>, <code>end for</code>,
 <code>end module body</code>), so that in a long program you can tell which <code>end</code> belongs
 to what. Function declarations are the exception: they close with a plain
-<code>end;</code>.</p>
-<h3>Punctuation summary</h3>
-<table>
-<thead>
-<tr>
-<th>Symbol</th>
-<th>Where it goes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>;</code></td>
-<td>After each statement, and after <code>end</code> (<code>end;</code>, <code>end if;</code>)</td>
-</tr>
-<tr>
-<td><code>.</code></td>
-<td>After the final <code>end module</code> or <code>end module body</code></td>
-</tr>
-<tr>
-<td><code>:</code></td>
-<td>Between a name and its type</td>
-</tr>
-<tr>
-<td><code>is</code></td>
-<td>Between a heading and its contents</td>
-</tr>
-</tbody>
-</table>
+<code>end</code>.</p>
+<h3>Lines and semicolons</h3>
+<p>It works much like a shell script:</p>
+<ul>
+<li>One statement per line, with nothing at the end.</li>
+<li>
+<p>Use <code>;</code> to put two statements on one line:</p>
+<p>print("Hello, "); printLn("world!")</p>
+</li>
+<li>
+<p>To split a long expression, break <strong>after</strong> the operator, so that the line is
+  visibly unfinished:</p>
+<p>let total: Int32 := first +
+      second</p>
+</li>
+<li>
+<p>Keep the <code>(</code> of a call on the same line as the function's name.</p>
+</li>
+</ul>
 <h2>4. Where do <code>printLn</code> and friends come from?</h2>
 <p>You did not write <code>printLn</code>, and you did not <code>import</code> it (Austral's equivalent
 of C's <code>#include</code> or Python's <code>import</code>). So where is it?</p>
@@ -351,17 +336,16 @@ list, and you can compile Hello World without it:</p>
 <p>With one module and nobody else using it, there is nothing to hide, so one
 file is enough.</p>
 <p>The repository's example has an interface, <code>HelloWorld.aui</code>:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Example</span><span class="p">.</span><span class="n">HelloWorld</span> <span class="k">is</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span><span class="p">.</span>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Example</span><span class="p">.</span><span class="n">HelloWorld</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+<span class="k">end</span> <span class="k">module</span>
 </pre></div>
 
 <p>Compare it with the body:</p>
 <ul>
-<li>It starts with <code>module</code>, not <code>module body</code>, and ends with <code>end module.</code></li>
-<li>The function line ends with <code>;</code> instead of <code>is</code>. There are no contents: it
-  says that <code>main</code> <strong>exists</strong>, not what it <strong>does</strong>. (This is the same as a
-  prototype in C.)</li>
+<li>It starts with <code>module</code>, not <code>module body</code>, and ends with <code>end module</code>.</li>
+<li>The function has no contents and no <code>end</code>: the interface says that <code>main</code>
+  <strong>exists</strong>, not what it <strong>does</strong>. (This is the same as a prototype in C.)</li>
 </ul>
 <p>To compile with both files, join them with a comma and <strong>no space</strong>, interface
 first:</p>
@@ -383,12 +367,8 @@ then undo it.</p>
 </thead>
 <tbody>
 <tr>
-<td>Remove <code>is</code> after <code>ExitCode</code></td>
-<td><code>hello.aum:3: Error during parse: expected 'is'.</code></td>
-</tr>
-<tr>
-<td>Remove the <code>;</code> after <code>printLn(...)</code></td>
-<td><code>hello.aum:4: Error during parse: expected ';'.</code></td>
+<td>Put <code>return</code> on the same line as <code>printLn(...)</code>, without a <code>;</code></td>
+<td><code>hello.aum:3: Error during parse: expected a new line.</code></td>
 </tr>
 <tr>
 <td>Write <code>println</code></td>
@@ -403,42 +383,47 @@ then undo it.</p>
 <td><code>hello.aum:2: `main` does not end in a return statement.</code></td>
 </tr>
 <tr>
-<td>Write <code>end module body;</code></td>
-<td><code>hello.aum:6: Error during parse: expected '.'.</code></td>
+<td>Delete the function's <code>end</code></td>
+<td><code>hello.aum:5: Error during parse: expected a new line.</code></td>
+</tr>
+<tr>
+<td>Write <code>end module</code> without <code>body</code></td>
+<td><code>hello.aum:7: Error during parse: expected 'body'.</code></td>
 </tr>
 </tbody>
 </table>
 <p>The number after the file name is the line where the compiler <strong>noticed</strong> the
-problem. A missing <code>is</code> or <code>;</code> is often noticed on the following line, so look
-there and just above.</p>
+problem. A missing <code>end</code> shows this well: the compiler takes the <code>end</code> of
+<code>end module body</code> to be the end of your function, then finds <code>module</code> where it
+expected a new line. When a message seems to make no sense, look above.</p>
 <h2>7. Grow it: a second program</h2>
 <p>Replace the contents of <code>hello.aum</code> with:</p>
-<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span> <span class="k">is</span>
+<div class="code"><pre><span></span><span class="k">module</span> <span class="k">body</span> <span class="n">Hello</span>
     <span class="c1">-- A comment starts with two dashes and runs to the end of the line.</span>
 
-    <span class="k">function</span> <span class="nf">greet</span><span class="p">():</span> <span class="kt">Unit</span> <span class="k">is</span>
-        <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">);</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="s">"world!"</span><span class="p">);</span>
-        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">greet</span><span class="p">():</span> <span class="kt">Unit</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"Hello, "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"world!"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">let</span> <span class="n">answer</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">6</span> <span class="o">*</span> <span class="m">7</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+        <span class="k">let</span> <span class="n">answer</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">6</span> <span class="o">*</span> <span class="m">7</span>
+        <span class="k">var</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
 
-        <span class="nf">greet</span><span class="p">();</span>
+        <span class="nf">greet</span><span class="p">()</span>
 
-        <span class="nf">print</span><span class="p">(</span><span class="s">"The answer is "</span><span class="p">);</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="n">answer</span><span class="p">);</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"The answer is "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
 
-        <span class="n">count</span> <span class="o">:=</span> <span class="n">count</span> <span class="o">+</span> <span class="m">2</span><span class="p">;</span>
+        <span class="n">count</span> <span class="o">:=</span> <span class="n">count</span> <span class="o">+</span> <span class="m">2</span>
         <span class="k">for</span> <span class="n">i</span> <span class="k">from</span> <span class="m">1</span> <span class="k">to</span> <span class="n">count</span> <span class="k">do</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
-        <span class="k">end</span> <span class="k">for</span><span class="p">;</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">for</span>
 
-        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>Compile and run it with the same two commands as before. The output is:</p>
@@ -452,9 +437,9 @@ The answer is 42
 <ul>
 <li><strong><code>Unit</code> and <code>nil</code>.</strong> <code>greet</code> has nothing to report, so its return type is
   <code>Unit</code>, a type with only one value, called <code>nil</code>. It is like <code>void</code> in C,
-  except that you still write <code>return nil;</code>.</li>
+  except that you still write <code>return nil</code>.</li>
 <li><strong><code>let</code> and <code>var</code>.</strong> <code>let</code> makes a name whose value cannot be changed. <code>var</code>
-  makes one that can. Try adding <code>answer := 0;</code> and see what the compiler says.</li>
+  makes one that can. Try adding <code>answer := 0</code> and see what the compiler says.</li>
 <li><strong>Types are written out.</strong> You say <code>answer: Int32</code> (a 32-bit whole number).
   Python would work this out for you; Austral asks you to state it.</li>
 <li><strong><code>Index</code></strong> is a whole number that cannot be negative, used for counting and
@@ -474,7 +459,7 @@ Hello World short.</p>
 compiler refuses:</p>
 <pre><code>`root` is not consumed before this return.
 </code></pre>
-<p>The cure is to call <code>surrenderRoot(root);</code> before returning. This "use it
+<p>The cure is to call <code>surrenderRoot(root)</code> before returning. This "use it
 exactly once" rule is the central idea of Austral: it lets the compiler catch
 forgotten and twice-released resources before the program runs. It deserves a
 tutorial of its own.</p>

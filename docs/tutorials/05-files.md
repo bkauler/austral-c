@@ -1,6 +1,6 @@
 # Working with files
 
-This tutorial follows [Greet](TUTORIAL-greet.md), which explains linear types,
+This tutorial follows [Greet](02-greet.md), which explains linear types,
 capabilities and borrowing. It uses the standard library module
 `Standard.IO.File` to do the everyday things with files.
 
@@ -59,34 +59,34 @@ import Standard.IO.File (
     openWrite,
     closeOutput,
     writeLine
-);
+)
 
-module body Create is
-    function main(root: RootCapability): ExitCode is
-        var myRoot: RootCapability := root;
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot);
-        var ok: Bool := false;
+module body Create
+    function main(root: RootCapability): ExitCode
+        var myRoot: RootCapability := root
+        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+        var ok: Bool := false
 
         case openWrite(&!fs, "shopping.txt") of
             when Some(value as opened: OutputFile) do
-                var file: OutputFile := opened;
-                writeLine(&!file, "apples");
-                writeLine(&!file, "bread");
-                writeLine(&!file, "coffee");
-                ok := closeOutput(file);
+                var file: OutputFile := opened
+                writeLine(&!file, "apples")
+                writeLine(&!file, "bread")
+                writeLine(&!file, "coffee")
+                ok := closeOutput(file)
             when None do
-                printLn("cannot create shopping.txt");
-        end case;
+                printLn("cannot create shopping.txt")
+        end case
 
-        releaseFilesystem(fs);
-        surrenderRoot(myRoot);
+        releaseFilesystem(fs)
+        surrenderRoot(myRoot)
         if ok then
-            return ExitSuccess();
+            return ExitSuccess()
         else
-            return ExitFailure();
-        end if;
-    end;
-end module body.
+            return ExitFailure()
+        end if
+    end
+end module body
 ```
 
 It prints nothing. Check with `cat shopping.txt`.
@@ -97,12 +97,12 @@ All the programs here have the same shape:
 
     case openWrite(&!fs, "shopping.txt") of
         when Some(value as opened: OutputFile) do
-            var file: OutputFile := opened;
+            var file: OutputFile := opened
             ... use the file ...
-            ok := closeOutput(file);
+            ok := closeOutput(file)
         when None do
             ... say what went wrong ...
-    end case;
+    end case
 
 * `&!fs` lends the capability.
 * `var file := opened` moves the file into a variable that can be
@@ -123,62 +123,62 @@ import Standard.IO.File (
     openRead,
     closeInput,
     readLine
-);
+)
 import Standard.ByteString (
     ByteString,
     destroyByteString,
     getSpan,
     length
-);
+)
 
-module body Lines is
+module body Lines
     -- Print a ByteString. An empty one has no span to take.
     generic [R: Region]
-    function show(text: &[ByteString, R]): Unit is
-        let size: Index := length(text);
+    function show(text: &[ByteString, R]): Unit
+        let size: Index := length(text)
         if size > 0 then
-            print(getSpan(text, 0, size - 1));
-        end if;
-        return nil;
-    end;
+            print(getSpan(text, 0, size - 1))
+        end if
+        return nil
+    end
 
-    function main(root: RootCapability): ExitCode is
-        var myRoot: RootCapability := root;
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot);
-        var ok: Bool := false;
+    function main(root: RootCapability): ExitCode
+        var myRoot: RootCapability := root
+        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+        var ok: Bool := false
 
         case openRead(&!fs, "shopping.txt") of
             when Some(value as opened: InputFile) do
-                var file: InputFile := opened;
-                var number: Index := 0;
-                var reading: Bool := true;
+                var file: InputFile := opened
+                var number: Index := 0
+                var reading: Bool := true
                 while reading do
                     case readLine(&!file) of
                         when Some(value as line: ByteString) do
-                            number := number + 1;
-                            print(number);
-                            print(": ");
-                            show(&line);
-                            printLn("");
-                            destroyByteString(line);
+                            number := number + 1
+                            print(number)
+                            print(": ")
+                            show(&line)
+                            printLn("")
+                            destroyByteString(line)
                         when None do
-                            reading := false;
-                    end case;
-                end while;
-                ok := closeInput(file);
+                            reading := false
+                    end case
+                end while
+                ok := closeInput(file)
             when None do
-                printLn("cannot open shopping.txt");
-        end case;
+                printLn("cannot open shopping.txt")
+        end case
 
-        releaseFilesystem(fs);
-        surrenderRoot(myRoot);
+        releaseFilesystem(fs)
+        surrenderRoot(myRoot)
         if ok then
-            return ExitSuccess();
+            return ExitSuccess()
         else
-            return ExitFailure();
-        end if;
-    end;
-end module body.
+            return ExitFailure()
+        end if
+    end
+end module body
 ```
 
 Output:
@@ -201,7 +201,7 @@ module `Whole`.
 ```ada
 import Standard.IO (
     readByte
-);
+)
 import Standard.IO.File (
     FilesystemCapability,
     InputFile,
@@ -209,68 +209,68 @@ import Standard.IO.File (
     releaseFilesystem,
     openRead,
     closeInput
-);
+)
 import Standard.ByteString (
     ByteString,
     destroyByteString,
     getSpan,
     length
-);
+)
 import Standard.StringBuilder (
     StringBuilder,
     makeStringBuilder,
     finalize,
     writeByte
-);
+)
 
-module body Whole is
+module body Whole
     -- Read everything that is left in the file.
     generic [R: Region]
-    function readAll(file: &![InputFile, R]): ByteString is
-        var builder: StringBuilder := makeStringBuilder();
-        var reading: Bool := true;
+    function readAll(file: &![InputFile, R]): ByteString
+        var builder: StringBuilder := makeStringBuilder()
+        var reading: Bool := true
         while reading do
             case readByte(&~file) of
                 when Some(value as byte: Nat8) do
-                    writeByte(&!builder, byte);
+                    writeByte(&!builder, byte)
                 when None do
-                    reading := false;
-            end case;
-        end while;
-        return finalize(builder);
-    end;
+                    reading := false
+            end case
+        end while
+        return finalize(builder)
+    end
 
-    function main(root: RootCapability): ExitCode is
-        var myRoot: RootCapability := root;
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot);
-        var ok: Bool := false;
+    function main(root: RootCapability): ExitCode
+        var myRoot: RootCapability := root
+        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+        var ok: Bool := false
 
         case openRead(&!fs, "shopping.txt") of
             when Some(value as opened: InputFile) do
-                var file: InputFile := opened;
-                let contents: ByteString := readAll(&!file);
-                ok := closeInput(file);
+                var file: InputFile := opened
+                let contents: ByteString := readAll(&!file)
+                ok := closeInput(file)
 
-                let size: Index := length(&contents);
+                let size: Index := length(&contents)
                 if size > 0 then
-                    print(getSpan(&contents, 0, size - 1));
-                end if;
-                print("Bytes read: ");
-                printLn(size);
-                destroyByteString(contents);
+                    print(getSpan(&contents, 0, size - 1))
+                end if
+                print("Bytes read: ")
+                printLn(size)
+                destroyByteString(contents)
             when None do
-                printLn("cannot open shopping.txt");
-        end case;
+                printLn("cannot open shopping.txt")
+        end case
 
-        releaseFilesystem(fs);
-        surrenderRoot(myRoot);
+        releaseFilesystem(fs)
+        surrenderRoot(myRoot)
         if ok then
-            return ExitSuccess();
+            return ExitSuccess()
         else
-            return ExitFailure();
-        end if;
-    end;
-end module body.
+            return ExitFailure()
+        end if
+    end
+end module body
 ```
 
 Output:
@@ -301,49 +301,49 @@ import Standard.IO.File (
     closeInput,
     closeOutput,
     writeLine
-);
+)
 
-module body Careful is
+module body Careful
     generic [R: Region, P: Region]
-    function canRead(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool is
+    function canRead(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
         case openRead(fs, path) of
             when Some(value as opened: InputFile) do
-                closeInput(opened);
-                return true;
+                closeInput(opened)
+                return true
             when None do
-                return false;
-        end case;
-    end;
+                return false
+        end case
+    end
 
-    function main(root: RootCapability): ExitCode is
-        var myRoot: RootCapability := root;
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot);
-        var ok: Bool := false;
+    function main(root: RootCapability): ExitCode
+        var myRoot: RootCapability := root
+        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+        var ok: Bool := false
 
         case openNew(&!fs, "settings.txt") of
             when Some(value as opened: OutputFile) do
-                var file: OutputFile := opened;
-                writeLine(&!file, "colour=blue");
-                ok := closeOutput(file);
-                printLn("created settings.txt");
+                var file: OutputFile := opened
+                writeLine(&!file, "colour=blue")
+                ok := closeOutput(file)
+                printLn("created settings.txt")
             when None do
                 if canRead(&!fs, "settings.txt") then
-                    printLn("settings.txt is already there, leaving it alone");
-                    ok := true;
+                    printLn("settings.txt is already there, leaving it alone")
+                    ok := true
                 else
-                    printLn("cannot create settings.txt");
-                end if;
-        end case;
+                    printLn("cannot create settings.txt")
+                end if
+        end case
 
-        releaseFilesystem(fs);
-        surrenderRoot(myRoot);
+        releaseFilesystem(fs)
+        surrenderRoot(myRoot)
         if ok then
-            return ExitSuccess();
+            return ExitSuccess()
         else
-            return ExitFailure();
-        end if;
-    end;
-end module body.
+            return ExitFailure()
+        end if
+    end
+end module body
 ```
 
 Run it twice:
@@ -383,36 +383,36 @@ import Standard.IO.File (
     openAppend,
     closeOutput,
     writeLine
-);
+)
 
-module body AddLog is
-    function main(root: RootCapability): ExitCode is
-        var myRoot: RootCapability := root;
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot);
-        var ok: Bool := false;
+module body AddLog
+    function main(root: RootCapability): ExitCode
+        var myRoot: RootCapability := root
+        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+        var ok: Bool := false
 
         if argumentCount() = 2 then
             case openAppend(&!fs, "log.txt") of
                 when Some(value as opened: OutputFile) do
-                    var file: OutputFile := opened;
-                    writeLine(&!file, nthArgument(1));
-                    ok := closeOutput(file);
+                    var file: OutputFile := opened
+                    writeLine(&!file, nthArgument(1))
+                    ok := closeOutput(file)
                 when None do
-                    printLn("cannot open log.txt");
-            end case;
+                    printLn("cannot open log.txt")
+            end case
         else
-            printLn("usage: addlog MESSAGE");
-        end if;
+            printLn("usage: addlog MESSAGE")
+        end if
 
-        releaseFilesystem(fs);
-        surrenderRoot(myRoot);
+        releaseFilesystem(fs)
+        surrenderRoot(myRoot)
         if ok then
-            return ExitSuccess();
+            return ExitSuccess()
         else
-            return ExitFailure();
-        end if;
-    end;
-end module body.
+            return ExitFailure()
+        end if
+    end
+end module body
 ```
 
     $ ./addlog first
@@ -430,7 +430,7 @@ copy to `shopping.bak`, and then removes the original.
 import Standard.IO (
     readByte,
     writeByte
-);
+)
 import Standard.IO.File (
     FilesystemCapability,
     InputFile,
@@ -443,72 +443,72 @@ import Standard.IO.File (
     closeOutput,
     renameFile,
     removeFile
-);
+)
 
-module body Tidy is
+module body Tidy
     generic [R: Region, S: Region]
-    function copyBytes(source: &![InputFile, R], target: &![OutputFile, S]): Unit is
-        var reading: Bool := true;
+    function copyBytes(source: &![InputFile, R], target: &![OutputFile, S]): Unit
+        var reading: Bool := true
         while reading do
             case readByte(&~source) of
                 when Some(value as byte: Nat8) do
-                    writeByte(&~target, byte);
+                    writeByte(&~target, byte)
                 when None do
-                    reading := false;
-            end case;
-        end while;
-        return nil;
-    end;
+                    reading := false
+            end case
+        end while
+        return nil
+    end
 
     generic [R: Region]
-    function copyFile(fs: &![FilesystemCapability, R], oldPath: Span[Nat8, Static], newPath: Span[Nat8, Static]): Bool is
-        var ok: Bool := false;
+    function copyFile(fs: &![FilesystemCapability, R], oldPath: Span[Nat8, Static], newPath: Span[Nat8, Static]): Bool
+        var ok: Bool := false
         case openRead(&~fs, oldPath) of
             when Some(value as opened: InputFile) do
-                var source: InputFile := opened;
+                var source: InputFile := opened
                 case openWrite(&~fs, newPath) of
                     when Some(value as created: OutputFile) do
-                        var target: OutputFile := created;
-                        copyBytes(&!source, &!target);
-                        ok := closeOutput(target);
+                        var target: OutputFile := created
+                        copyBytes(&!source, &!target)
+                        ok := closeOutput(target)
                     when None do
-                        skip;
-                end case;
+                        skip
+                end case
                 if not closeInput(source) then
-                    ok := false;
-                end if;
+                    ok := false
+                end if
             when None do
-                skip;
-        end case;
-        return ok;
-    end;
+                skip
+        end case
+        return ok
+    end
 
-    function main(root: RootCapability): ExitCode is
-        var myRoot: RootCapability := root;
-        var fs: FilesystemCapability := acquireFilesystem(&!myRoot);
-        var ok: Bool := false;
+    function main(root: RootCapability): ExitCode
+        var myRoot: RootCapability := root
+        var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+        var ok: Bool := false
 
         if copyFile(&!fs, "shopping.txt", "backup.tmp") then
             if renameFile(&!fs, "backup.tmp", "shopping.bak") then
-                printLn("made shopping.bak");
-                ok := removeFile(&!fs, "shopping.txt");
+                printLn("made shopping.bak")
+                ok := removeFile(&!fs, "shopping.txt")
                 if ok then
-                    printLn("removed shopping.txt");
-                end if;
-            end if;
+                    printLn("removed shopping.txt")
+                end if
+            end if
         else
-            printLn("could not copy shopping.txt");
-        end if;
+            printLn("could not copy shopping.txt")
+        end if
 
-        releaseFilesystem(fs);
-        surrenderRoot(myRoot);
+        releaseFilesystem(fs)
+        surrenderRoot(myRoot)
         if ok then
-            return ExitSuccess();
+            return ExitSuccess()
         else
-            return ExitFailure();
-        end if;
-    end;
-end module body.
+            return ExitFailure()
+        end if
+    end
+end module body
 ```
 
 Output:
@@ -527,7 +527,7 @@ Output:
 
 ## 9. Try breaking it
 
-In `create.aum`, delete the line `ok := closeOutput(file);` and compile. The
+In `create.aum`, delete the line `ok := closeOutput(file)` and compile. The
 compiler complains that `file` is not consumed. In a shell or C program that
 mistake would go unnoticed.
 
@@ -543,4 +543,4 @@ mistake would go unnoticed.
 | Say why something failed | the error message from `cat`, `rm` and so on |
 
 For some of these you can
-[call a Linux utility](TUTORIAL-shell.md) in the meantime.
+[call a Linux utility](04-shell.md) in the meantime.

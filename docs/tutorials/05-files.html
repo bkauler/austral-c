@@ -85,7 +85,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .code .vm { color: #19177C } /* Name.Variable.Magic */
 .code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
 <h1>Working with files</h1>
-<p>This tutorial follows <a href="TUTORIAL-greet.html">Greet</a>, which explains linear types,
+<p>This tutorial follows <a href="02-greet.html">Greet</a>, which explains linear types,
 capabilities and borrowing. It uses the standard library module
 <code>Standard.IO.File</code> to do the everyday things with files.</p>
 <h2>1. The ideas</h2>
@@ -160,34 +160,34 @@ ones wrote.</p>
     <span class="n">openWrite</span><span class="p">,</span>
     <span class="n">closeOutput</span><span class="p">,</span>
     <span class="n">writeLine</span>
-<span class="p">);</span>
+<span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Create</span> <span class="k">is</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+<span class="k">module</span> <span class="k">body</span> <span class="n">Create</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
 
         <span class="k">case</span> <span class="nf">openWrite</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shopping.txt"</span><span class="p">)</span> <span class="k">of</span>
             <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">OutputFile</span><span class="p">)</span> <span class="k">do</span>
-                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span><span class="p">;</span>
-                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"apples"</span><span class="p">);</span>
-                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"bread"</span><span class="p">);</span>
-                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"coffee"</span><span class="p">);</span>
-                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
+                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"apples"</span><span class="p">)</span>
+                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"bread"</span><span class="p">)</span>
+                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"coffee"</span><span class="p">)</span>
+                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
             <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot create shopping.txt"</span><span class="p">);</span>
-        <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot create shopping.txt"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">case</span>
 
-        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
-            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
         <span class="k">else</span>
-            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>It prints nothing. Check with <code>cat shopping.txt</code>.</p>
@@ -195,12 +195,12 @@ ones wrote.</p>
 <p>All the programs here have the same shape:</p>
 <pre><code>case openWrite(&amp;!fs, "shopping.txt") of
     when Some(value as opened: OutputFile) do
-        var file: OutputFile := opened;
+        var file: OutputFile := opened
         ... use the file ...
-        ok := closeOutput(file);
+        ok := closeOutput(file)
     when None do
         ... say what went wrong ...
-end case;
+end case
 </code></pre>
 <ul>
 <li><code>&amp;!fs</code> lends the capability.</li>
@@ -219,62 +219,62 @@ end case;
     <span class="n">openRead</span><span class="p">,</span>
     <span class="n">closeInput</span><span class="p">,</span>
     <span class="n">readLine</span>
-<span class="p">);</span>
+<span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
     <span class="n">ByteString</span><span class="p">,</span>
     <span class="n">destroyByteString</span><span class="p">,</span>
     <span class="n">getSpan</span><span class="p">,</span>
     <span class="n">length</span>
-<span class="p">);</span>
+<span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Lines</span> <span class="k">is</span>
+<span class="k">module</span> <span class="k">body</span> <span class="n">Lines</span>
     <span class="c1">-- Print a ByteString. An empty one has no span to take.</span>
     <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span> <span class="k">is</span>
-        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="n">text</span><span class="p">);</span>
+    <span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+        <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
-            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">));</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+            <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">))</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
 
         <span class="k">case</span> <span class="nf">openRead</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shopping.txt"</span><span class="p">)</span> <span class="k">of</span>
             <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">InputFile</span><span class="p">)</span> <span class="k">do</span>
-                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span><span class="p">;</span>
-                <span class="k">var</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span>
-                <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span><span class="p">;</span>
+                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+                <span class="k">var</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+                <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
                 <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
                     <span class="k">case</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">)</span> <span class="k">of</span>
                         <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
-                            <span class="n">number</span> <span class="o">:=</span> <span class="n">number</span> <span class="o">+</span> <span class="m">1</span><span class="p">;</span>
-                            <span class="nf">print</span><span class="p">(</span><span class="n">number</span><span class="p">);</span>
-                            <span class="nf">print</span><span class="p">(</span><span class="s">": "</span><span class="p">);</span>
-                            <span class="nf">show</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">);</span>
-                            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
-                            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+                            <span class="n">number</span> <span class="o">:=</span> <span class="n">number</span> <span class="o">+</span> <span class="m">1</span>
+                            <span class="nf">print</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+                            <span class="nf">print</span><span class="p">(</span><span class="s">": "</span><span class="p">)</span>
+                            <span class="nf">show</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">)</span>
+                            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+                            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
                         <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                            <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
-                    <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
-                <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
-                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
+                            <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
+                    <span class="k">end</span> <span class="k">case</span>
+                <span class="k">end</span> <span class="k">while</span>
+                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
             <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open shopping.txt"</span><span class="p">);</span>
-        <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open shopping.txt"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">case</span>
 
-        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
-            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
         <span class="k">else</span>
-            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>Output:</p>
@@ -292,7 +292,7 @@ bytes in a <code>StringBuilder</code> until there are no more. Save as <code>who
 module <code>Whole</code>.</p>
 <div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span> <span class="p">(</span>
     <span class="n">readByte</span>
-<span class="p">);</span>
+<span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
     <span class="n">FilesystemCapability</span><span class="p">,</span>
     <span class="n">InputFile</span><span class="p">,</span>
@@ -300,68 +300,68 @@ module <code>Whole</code>.</p>
     <span class="n">releaseFilesystem</span><span class="p">,</span>
     <span class="n">openRead</span><span class="p">,</span>
     <span class="n">closeInput</span>
-<span class="p">);</span>
+<span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
     <span class="n">ByteString</span><span class="p">,</span>
     <span class="n">destroyByteString</span><span class="p">,</span>
     <span class="n">getSpan</span><span class="p">,</span>
     <span class="n">length</span>
-<span class="p">);</span>
+<span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">StringBuilder</span> <span class="p">(</span>
     <span class="n">StringBuilder</span><span class="p">,</span>
     <span class="n">makeStringBuilder</span><span class="p">,</span>
     <span class="n">finalize</span><span class="p">,</span>
     <span class="n">writeByte</span>
-<span class="p">);</span>
+<span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Whole</span> <span class="k">is</span>
+<span class="k">module</span> <span class="k">body</span> <span class="n">Whole</span>
     <span class="c1">-- Read everything that is left in the file.</span>
     <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">readAll</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">InputFile</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ByteString</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">builder</span><span class="p">:</span> <span class="n">StringBuilder</span> <span class="o">:=</span> <span class="nf">makeStringBuilder</span><span class="p">();</span>
-        <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">readAll</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">InputFile</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">ByteString</span>
+        <span class="k">var</span> <span class="n">builder</span><span class="p">:</span> <span class="n">StringBuilder</span> <span class="o">:=</span> <span class="nf">makeStringBuilder</span><span class="p">()</span>
+        <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
         <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
             <span class="k">case</span> <span class="nf">readByte</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">file</span><span class="p">)</span> <span class="k">of</span>
                 <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span><span class="p">)</span> <span class="k">do</span>
-                    <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">builder</span><span class="p">,</span> <span class="n">byte</span><span class="p">);</span>
+                    <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">builder</span><span class="p">,</span> <span class="n">byte</span><span class="p">)</span>
                 <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                    <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
-            <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
-        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
-        <span class="k">return</span> <span class="nf">finalize</span><span class="p">(</span><span class="n">builder</span><span class="p">);</span>
-    <span class="k">end</span><span class="p">;</span>
+                    <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
+            <span class="k">end</span> <span class="k">case</span>
+        <span class="k">end</span> <span class="k">while</span>
+        <span class="k">return</span> <span class="nf">finalize</span><span class="p">(</span><span class="n">builder</span><span class="p">)</span>
+    <span class="k">end</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
 
         <span class="k">case</span> <span class="nf">openRead</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shopping.txt"</span><span class="p">)</span> <span class="k">of</span>
             <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">InputFile</span><span class="p">)</span> <span class="k">do</span>
-                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span><span class="p">;</span>
-                <span class="k">let</span> <span class="n">contents</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">readAll</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">);</span>
-                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
+                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+                <span class="k">let</span> <span class="n">contents</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">readAll</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">)</span>
+                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
 
-                <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">contents</span><span class="p">);</span>
+                <span class="k">let</span> <span class="n">size</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">contents</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">then</span>
-                    <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">contents</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">));</span>
-                <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-                <span class="nf">print</span><span class="p">(</span><span class="s">"Bytes read: "</span><span class="p">);</span>
-                <span class="nf">printLn</span><span class="p">(</span><span class="n">size</span><span class="p">);</span>
-                <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">contents</span><span class="p">);</span>
+                    <span class="nf">print</span><span class="p">(</span><span class="nf">getSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">contents</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="m">1</span><span class="p">))</span>
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">"Bytes read: "</span><span class="p">)</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+                <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">contents</span><span class="p">)</span>
             <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open shopping.txt"</span><span class="p">);</span>
-        <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open shopping.txt"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">case</span>
 
-        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
-            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
         <span class="k">else</span>
-            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>Output:</p>
@@ -387,49 +387,49 @@ for a very large log. For large files, work a line or a byte at a time.</p>
     <span class="n">closeInput</span><span class="p">,</span>
     <span class="n">closeOutput</span><span class="p">,</span>
     <span class="n">writeLine</span>
-<span class="p">);</span>
+<span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Careful</span> <span class="k">is</span>
+<span class="k">module</span> <span class="k">body</span> <span class="n">Careful</span>
     <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">P</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">canRead</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">path</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">P</span><span class="p">]):</span> <span class="kt">Bool</span> <span class="k">is</span>
+    <span class="k">function</span> <span class="nf">canRead</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">path</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">P</span><span class="p">]):</span> <span class="kt">Bool</span>
         <span class="k">case</span> <span class="nf">openRead</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="k">of</span>
             <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">InputFile</span><span class="p">)</span> <span class="k">do</span>
-                <span class="nf">closeInput</span><span class="p">(</span><span class="n">opened</span><span class="p">);</span>
-                <span class="k">return</span> <span class="k">true</span><span class="p">;</span>
+                <span class="nf">closeInput</span><span class="p">(</span><span class="n">opened</span><span class="p">)</span>
+                <span class="k">return</span> <span class="k">true</span>
             <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
-        <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+                <span class="k">return</span> <span class="k">false</span>
+        <span class="k">end</span> <span class="k">case</span>
+    <span class="k">end</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
 
         <span class="k">case</span> <span class="nf">openNew</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"settings.txt"</span><span class="p">)</span> <span class="k">of</span>
             <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">OutputFile</span><span class="p">)</span> <span class="k">do</span>
-                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span><span class="p">;</span>
-                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"colour=blue"</span><span class="p">);</span>
-                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
-                <span class="nf">printLn</span><span class="p">(</span><span class="s">"created settings.txt"</span><span class="p">);</span>
+                <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+                <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"colour=blue"</span><span class="p">)</span>
+                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"created settings.txt"</span><span class="p">)</span>
             <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
                 <span class="k">if</span> <span class="nf">canRead</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"settings.txt"</span><span class="p">)</span> <span class="k">then</span>
-                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"settings.txt is already there, leaving it alone"</span><span class="p">);</span>
-                    <span class="n">ok</span> <span class="o">:=</span> <span class="k">true</span><span class="p">;</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"settings.txt is already there, leaving it alone"</span><span class="p">)</span>
+                    <span class="n">ok</span> <span class="o">:=</span> <span class="k">true</span>
                 <span class="k">else</span>
-                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot create settings.txt"</span><span class="p">);</span>
-                <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-        <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot create settings.txt"</span><span class="p">)</span>
+                <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">case</span>
 
-        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
-            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
         <span class="k">else</span>
-            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>Run it twice:</p>
@@ -487,36 +487,36 @@ FreeBSD; elsewhere it always returns <code>None</code>.</p>
     <span class="n">openAppend</span><span class="p">,</span>
     <span class="n">closeOutput</span><span class="p">,</span>
     <span class="n">writeLine</span>
-<span class="p">);</span>
+<span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">AddLog</span> <span class="k">is</span>
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+<span class="k">module</span> <span class="k">body</span> <span class="n">AddLog</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
 
         <span class="k">if</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="o">=</span> <span class="m">2</span> <span class="k">then</span>
             <span class="k">case</span> <span class="nf">openAppend</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"log.txt"</span><span class="p">)</span> <span class="k">of</span>
                 <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">OutputFile</span><span class="p">)</span> <span class="k">do</span>
-                    <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span><span class="p">;</span>
-                    <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="m">1</span><span class="p">));</span>
-                    <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
+                    <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+                    <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
+                    <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
                 <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open log.txt"</span><span class="p">);</span>
-            <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open log.txt"</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">case</span>
         <span class="k">else</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="s">"usage: addlog MESSAGE"</span><span class="p">);</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"usage: addlog MESSAGE"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">if</span>
 
-        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
-            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
         <span class="k">else</span>
-            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <pre><code>$ ./addlog first
@@ -531,7 +531,7 @@ copy to <code>shopping.bak</code>, and then removes the original.</p>
 <div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span> <span class="p">(</span>
     <span class="n">readByte</span><span class="p">,</span>
     <span class="n">writeByte</span>
-<span class="p">);</span>
+<span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
     <span class="n">FilesystemCapability</span><span class="p">,</span>
     <span class="n">InputFile</span><span class="p">,</span>
@@ -544,72 +544,72 @@ copy to <code>shopping.bak</code>, and then removes the original.</p>
     <span class="n">closeOutput</span><span class="p">,</span>
     <span class="n">renameFile</span><span class="p">,</span>
     <span class="n">removeFile</span>
-<span class="p">);</span>
+<span class="p">)</span>
 
-<span class="k">module</span> <span class="k">body</span> <span class="n">Tidy</span> <span class="k">is</span>
+<span class="k">module</span> <span class="k">body</span> <span class="n">Tidy</span>
     <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">S</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">copyBytes</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">InputFile</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">target</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">OutputFile</span><span class="p">,</span> <span class="n">S</span><span class="p">]):</span> <span class="kt">Unit</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">copyBytes</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">InputFile</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">target</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">OutputFile</span><span class="p">,</span> <span class="n">S</span><span class="p">]):</span> <span class="kt">Unit</span>
+        <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
         <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
             <span class="k">case</span> <span class="nf">readByte</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">source</span><span class="p">)</span> <span class="k">of</span>
                 <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">byte</span><span class="p">:</span> <span class="kt">Nat8</span><span class="p">)</span> <span class="k">do</span>
-                    <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">target</span><span class="p">,</span> <span class="n">byte</span><span class="p">);</span>
+                    <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">target</span><span class="p">,</span> <span class="n">byte</span><span class="p">)</span>
                 <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                    <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
-            <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
-        <span class="k">end</span> <span class="k">while</span><span class="p">;</span>
-        <span class="k">return</span> <span class="k">nil</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+                    <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
+            <span class="k">end</span> <span class="k">case</span>
+        <span class="k">end</span> <span class="k">while</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span>
 
     <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
-    <span class="k">function</span> <span class="nf">copyFile</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">oldPath</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">newPath</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Bool</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">copyFile</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">oldPath</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">newPath</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]):</span> <span class="kt">Bool</span>
+        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
         <span class="k">case</span> <span class="nf">openRead</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">fs</span><span class="p">,</span> <span class="n">oldPath</span><span class="p">)</span> <span class="k">of</span>
             <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">InputFile</span><span class="p">)</span> <span class="k">do</span>
-                <span class="k">var</span> <span class="n">source</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span><span class="p">;</span>
+                <span class="k">var</span> <span class="n">source</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span>
                 <span class="k">case</span> <span class="nf">openWrite</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">fs</span><span class="p">,</span> <span class="n">newPath</span><span class="p">)</span> <span class="k">of</span>
                     <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">created</span><span class="p">:</span> <span class="n">OutputFile</span><span class="p">)</span> <span class="k">do</span>
-                        <span class="k">var</span> <span class="n">target</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">created</span><span class="p">;</span>
-                        <span class="nf">copyBytes</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">source</span><span class="p">,</span> <span class="o">&amp;!</span><span class="n">target</span><span class="p">);</span>
-                        <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">target</span><span class="p">);</span>
+                        <span class="k">var</span> <span class="n">target</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">created</span>
+                        <span class="nf">copyBytes</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">source</span><span class="p">,</span> <span class="o">&amp;!</span><span class="n">target</span><span class="p">)</span>
+                        <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
                     <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                        <span class="k">skip</span><span class="p">;</span>
-                <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
+                        <span class="k">skip</span>
+                <span class="k">end</span> <span class="k">case</span>
                 <span class="k">if</span> <span class="k">not</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">source</span><span class="p">)</span> <span class="k">then</span>
-                    <span class="n">ok</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
-                <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+                    <span class="n">ok</span> <span class="o">:=</span> <span class="k">false</span>
+                <span class="k">end</span> <span class="k">if</span>
             <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
-                <span class="k">skip</span><span class="p">;</span>
-        <span class="k">end</span> <span class="k">case</span><span class="p">;</span>
-        <span class="k">return</span> <span class="n">ok</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
+                <span class="k">skip</span>
+        <span class="k">end</span> <span class="k">case</span>
+        <span class="k">return</span> <span class="n">ok</span>
+    <span class="k">end</span>
 
-    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span> <span class="k">is</span>
-        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span><span class="p">;</span>
-        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">);</span>
-        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span><span class="p">;</span>
+    <span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+        <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+        <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+        <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
 
         <span class="k">if</span> <span class="nf">copyFile</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shopping.txt"</span><span class="p">,</span> <span class="s">"backup.tmp"</span><span class="p">)</span> <span class="k">then</span>
             <span class="k">if</span> <span class="nf">renameFile</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"backup.tmp"</span><span class="p">,</span> <span class="s">"shopping.bak"</span><span class="p">)</span> <span class="k">then</span>
-                <span class="nf">printLn</span><span class="p">(</span><span class="s">"made shopping.bak"</span><span class="p">);</span>
-                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">removeFile</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shopping.txt"</span><span class="p">);</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"made shopping.bak"</span><span class="p">)</span>
+                <span class="n">ok</span> <span class="o">:=</span> <span class="nf">removeFile</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shopping.txt"</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
-                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"removed shopping.txt"</span><span class="p">);</span>
-                <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-            <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"removed shopping.txt"</span><span class="p">)</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
         <span class="k">else</span>
-            <span class="nf">printLn</span><span class="p">(</span><span class="s">"could not copy shopping.txt"</span><span class="p">);</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"could not copy shopping.txt"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">if</span>
 
-        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span>
-        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">);</span>
+        <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+        <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
-            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">();</span>
+            <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
         <span class="k">else</span>
-            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">();</span>
-        <span class="k">end</span> <span class="k">if</span><span class="p">;</span>
-    <span class="k">end</span><span class="p">;</span>
-<span class="k">end</span> <span class="k">module</span> <span class="k">body</span><span class="p">.</span>
+            <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span>
+<span class="k">end</span> <span class="k">module</span> <span class="k">body</span>
 </pre></div>
 
 <p>Output:</p>
@@ -627,7 +627,7 @@ removed shopping.txt
 <li>The original is removed only after the copy has been closed successfully.</li>
 </ul>
 <h2>9. Try breaking it</h2>
-<p>In <code>create.aum</code>, delete the line <code>ok := closeOutput(file);</code> and compile. The
+<p>In <code>create.aum</code>, delete the line <code>ok := closeOutput(file)</code> and compile. The
 compiler complains that <code>file</code> is not consumed. In a shell or C program that
 mistake would go unnoticed.</p>
 <h2>10. What the library cannot do yet</h2>
@@ -666,5 +666,5 @@ mistake would go unnoticed.</p>
 </tbody>
 </table>
 <p>For some of these you can
-<a href="TUTORIAL-shell.html">call a Linux utility</a> in the meantime.</p>
+<a href="04-shell.html">call a Linux utility</a> in the meantime.</p>
 </body></html>
