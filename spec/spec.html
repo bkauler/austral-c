@@ -5,16 +5,19 @@
     <meta name="generator" content="pandoc" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
           <meta name="author" content="Fernando Borretti" />
+          <meta name="author" content="the austral-c project (modifications)" />
                 <title>
-      The Austral Language Specification
+      The austral-c Language Specification
     </title>
     <link rel="stylesheet" href="spec.css" />
   </head>
   <body>
     <div class="container">
       <header id="title-block-header">
-        <h1 class="title">The Austral Language Specification</h1>
+        <h1 class="title">The austral-c Language Specification</h1>
                 <p class="author">Fernando Borretti</p>
+                <p class="author">the austral-c project
+(modifications)</p>
                       </header>
       <div class="toc-box">
         <nav id="TOC" role="doc-toc">
@@ -36,10 +39,18 @@
           <ul>
           <li><a href="#syntax-meta"
           id="toc-syntax-meta">Meta-Language</a></li>
+          <li><a href="#syntax-lines" id="toc-syntax-lines">Ending
+          Statements and Lines</a></li>
           <li><a href="#syntax-modules"
           id="toc-syntax-modules">Modules</a></li>
           <li><a href="#syntax-declarations"
           id="toc-syntax-declarations">Declarations</a></li>
+          <li><a href="#syntax-types"
+          id="toc-syntax-types">Types</a></li>
+          <li><a href="#syntax-statements"
+          id="toc-syntax-statements">Statements</a></li>
+          <li><a href="#syntax-expressions"
+          id="toc-syntax-expressions">Expressions</a></li>
           <li><a href="#syntax-identifiers"
           id="toc-syntax-identifiers">Identifiers</a></li>
           <li><a href="#syntax-comments"
@@ -63,6 +74,8 @@
           id="toc-instance-imports">Instance Imports</a></li>
           <li><a href="#unsafe-modules" id="toc-unsafe-modules">Unsafe
           Modules</a></li>
+          <li><a href="#module-line" id="toc-module-line">The Module
+          Line</a></li>
           <li><a href="#module-examples"
           id="toc-module-examples">Examples</a></li>
           </ul></li>
@@ -198,6 +211,7 @@
           <li><a href="#style-case-convention"
           id="toc-style-case-convention">Case Convention</a></li>
           </ul></li>
+          <li><a href="#history" id="toc-history">History</a></li>
           <li><a href="#license" id="toc-license">Appendix A: GNU Free
           Documentation License</a></li>
           </ul>
@@ -205,6 +219,16 @@
       </div>
       <div class="content-box">
         <article class="content">
+<p>This is a modified version of <em>The Austral Language
+Specification</em> by Fernando Borretti, adapted to describe the
+austral-c compiler. It is not the specification of the original Austral
+language. See <a href="#history">History</a> for what was changed.</p>
+<p>Copyright © 2021–2026 Fernando Borretti. Modifications copyright ©
+2026–2027 the austral-c contributors.</p>
+<p>Permission is granted to copy, distribute and/or modify this document
+under the terms of the <a href="#license">GNU Free Documentation
+License</a>, Version 1.3 or any later version published by the Free
+Software Foundation.</p>
 <h1 id="intro">Introduction</h1>
 <blockquote>
 <p>Time, which attenuates all memories, sharpens that of the Zahir.</p>
@@ -387,7 +411,7 @@ symbols, e.g. <code>begin</code> and <code>end</code> rather than
 e.g. <code>end if</code> and <code>end for</code>.</p></li>
 <li><p>Verbose names are preferred over inscrutable
 abbreviations.</p></li>
-<li><p>Statements are terminated by semicolons.</p></li>
+<li><p>Statements end at the end of the line.</p></li>
 </ol>
 <p>These decisions will be justified individually.</p>
 <h3 id="stmt-orientation">Statement Orientation</h3>
@@ -512,31 +536,31 @@ column where the second <code>for</code> loop begins, scroll down to the
 closing curly brace at that column position, and insert the code there.
 This is manual and error-prone.</p>
 <p>Consider the equivalent in an Ada-like syntax:</p>
-<pre><code>function f() is
-    for (int i = 0; i &lt; N; i++) do
-        if (test()) then
-            for( int j = 0; j &lt; N; j++) do
-                if (test()) then
-                    g();
-                end if;
-            end for;
-        end if;
-    end for;
-end f;</code></pre>
+<pre><code>function f(): Unit
+    for i from 0 to n do
+        if test() then
+            for j from 0 to n do
+                if test() then
+                    g()
+                end if
+            end for
+        end if
+    end for
+end f</code></pre>
 <p>Then, even if the code spans multiple pages, finding the second
 <code>for</code> loop is easy:</p>
-<pre><code>                end if;
-            end for;
-        end if;
-    end for;
-end f;</code></pre>
+<pre><code>                end if
+            end for
+        end if
+    end for
+end f</code></pre>
 <p>We have, from top to bottom:</p>
 <ol type="1">
 <li>The end of the second <code>if</code> statement.</li>
 <li>The end of the second <code>for</code> loop.</li>
 <li>The end of the first <code>if</code> statement.</li>
 <li>The end of the first <code>for</code> loop.</li>
-<li>The end of the function <code>f</code>.</li>
+<li>The end of the function.</li>
 </ol>
 <p>Thus, delimiters which include the name of the construct they
 terminate involve more typing, but make code more readable.</p>
@@ -545,30 +569,52 @@ things like this:</p>
 <pre><code>} // access check</code></pre>
 <p>or,</p>
 <pre><code>&lt;/table&gt; // user data table</code></pre>
-<p>However, declarations end with a simple <code>end</code>, not
-including the name of the declaration construct. This is because
-declarations are rarely nested, and including the name of the
-declaration would be unnecessarily verbose.</p>
+<p>The original Austral ends declarations with a plain <code>end</code>,
+arguing that they are rarely nested, so naming them would be
+unnecessarily verbose. austral-c lets <code>end</code> name what it
+closes, as in <code>end f</code> above. The name is optional, but
+recommended: it shows where a long declaration ends, and a name that
+does not match is reported as an error.</p>
 <h3 id="terseness">Terseness versus Verbosity</h3>
 <p>The rule is: verbose enough to be readable without context, terse
 enough that people will not be discouraged from factoring code into many
 small functions and types.</p>
-<h3 id="semicolons">Semicolons</h3>
-<p>It is a common misconception that semicolons are needed for the
-compiler to know where a statement or expression ends. That is: that
-without semicolons, languages would be ambiguous. This obviously depends
-on the language grammar, but in the case of Austral it is not true, and
-the grammar would remain unambiguous even without semicolons.</p>
-<p>The purpose of the semicolon is to provide <em>redundancy</em>, which
-aids both reading and parser error recovery. For example, in the
-following code:</p>
-<pre><code>let x : T := f(a, b, c;</code></pre>
-<p>The programmer has forgotten the closing parenthesis in a function
-call. However, the parser can report the error as soon as it encounters
-the semicolon.</p>
-<p>For many people, semicolons represent the distinction between an old
-and crusty language and a modern one, in which case the semicolon serves
-a function similar to the use of Comic Sans by the OpenBSD project.</p>
+<h3 id="semicolons">Lines and Semicolons</h3>
+<p>The original Austral requires a semicolon after every statement.
+austral-c does not: a statement ends at the end of its line, and
+<code>;</code> is needed only to put two statements on one line, as in a
+shell.</p>
+<p>The original design argued that semicolons are not needed to make the
+grammar unambiguous, but that they provide <em>redundancy</em>, which
+helps both the reader and the parser’s error recovery. For example:</p>
+<pre><code>let x : T := f(a, b, c</code></pre>
+<p>Here the programmer has forgotten the closing parenthesis. The line
+break gives much of the same redundancy that the semicolon did: the list
+of arguments can only continue with a comma or <code>)</code>, so the
+error is reported.</p>
+<p>Removing semicolons without any rule in their place would not be
+safe. If line breaks meant nothing, then a forgotten operator, as in
+<code>let t: Int32 := a b</code>, could be read as two things in a row.
+austral-c therefore has three rules:</p>
+<ol type="1">
+<li>A statement ends at the end of its line, at a <code>;</code>, or
+before a closing word.</li>
+<li>A binary operator, and the <code>(</code> of a call, must be on the
+same line as what comes before it, so a line cannot silently continue
+the line above.</li>
+<li>A value on its own is not a statement. Only calls, borrows and
+<code>@embed</code> can have their results discarded.</li>
+</ol>
+<h3 id="fewer-words">Fewer Words</h3>
+<p>The original Austral writes <code>is</code> between a heading and its
+contents, and a full stop after <code>end module</code> and
+<code>end module body</code>. It also wraps each file in a module,
+indenting all of its contents, though a file holds only one module and
+is already named. In austral-c these are optional: <code>is</code>, the
+full stop, the word <code>body</code>, and the <code>module</code> and
+<code>end module</code> lines. None of them tells the compiler or the
+reader anything it cannot see otherwise. The original syntax is still
+accepted for now, and will be removed later.</p>
 <h3 id="syntax-rationale-type-decl">Syntax of Type Declarations</h3>
 <p>The syntax of type declarations it designed to make explicit the
 analogy between functions and generic types: that is, generic types are
@@ -576,11 +622,11 @@ essentially functions from types to a new type.</p>
 <p>Where function declarations look like this:</p>
 <p><span class="math display">\[
 \text{function} ~ \text{f} ( \text{p}_1: \tau_1, \dots, \text{p}_1:
-\tau_1 ): \tau_r ;
+\tau_1 ): \tau_r
 \]</span></p>
 <p>A type declaration looks like:</p>
 <p><span class="math display">\[
-\text{type} ~ \tau [ \text{p}_1: k, \dots, \text{p}_1: k ]: u ;
+\text{type} ~ \tau [ \text{p}_1: k, \dots, \text{p}_1: k ]: u
 \]</span></p>
 <p>Here, type parameters are analogous to value parameters, kinds are
 analogous to types, and the universe is analogous to the return
@@ -1611,9 +1657,9 @@ the value, deallocate it, close file handles etc. and return
 nothing.</p>
 <p>Type classes are enough to implement destructors. We’d have a
 typeclass:</p>
-<pre><code>typeclass Destructable(T) is
-    method destroy(value: T): Unit;
-end;</code></pre>
+<pre class="austral"><code>typeclass Destructable(T)
+    method destroy(value: T): Unit
+end Destructable</code></pre>
 <p>And implement instances for types that need cleanup. Then the
 compiler inserts destructor calls at the end of scope and in stack
 unwinding code.</p>
@@ -2423,28 +2469,27 @@ the programmer.</p>
 <p>Let’s consider some examples.</p>
 <h3 id="example-file-access">Example: File Access</h3>
 <p>Consider a non-capability-secure filesystem API:</p>
-<pre class="austral"><code>module Files is
-    -- File and directory paths.
-    type Path: Linear;
+<pre class="austral"><code>module Files
+-- File and directory paths.
+type Path: Linear
 
-    -- Creating and disposing of paths.
-    function makePath(value: String): Path;
-    function disposePath(path: Path): Unit;
+-- Creating and disposing of paths.
+function makePath(value: String): Path
+function disposePath(path: Path): Unit
 
-    -- Reading and writing.
-    generic [R: Region]
-    function readFile(path: &amp;[Path, R]): String;
+-- Reading and writing.
+generic [R: Region]
+function readFile(path: &amp;[Path, R]): String
 
-    generic [R: Region]
-    function writeFile(path: &amp;![Path, R], content: String): Unit;
-end module.</code></pre>
+generic [R: Region]
+function writeFile(path: &amp;![Path, R], content: String): Unit</code></pre>
 <p>(Error handling etc. omitted for clarity.)</p>
 <p>Here, any client can construct a path from a string, then read the
 file pointed to by that path or write to it. A compromised transitive
 dependency could then read the contents of <code>/etc/passwd</code>, or
 any file in the filesystem that the process has access to, like so:</p>
-<pre class="austral"><code>let p: Path := makePath(&quot;/etc/passwd&quot;);
-let secrets: String := readFile(&amp;p);
+<pre class="austral"><code>let p: Path := makePath(&quot;/etc/passwd&quot;)
+let secrets: String := readFile(&amp;p)
 -- Send this over the network, using an
 -- equally capability-insecure network
 -- API.</code></pre>
@@ -2454,28 +2499,27 @@ running on an application server, that means confidential business
 information.</p>
 <p>What does a capability-secure filesystem API look like? Like
 this:</p>
-<pre class="austral"><code>module Files is
-    type Path: Linear;
+<pre class="austral"><code>module Files
+type Path: Linear
 
-    -- The filesystem access capability.
-    type Filesystem: Linear;
+-- The filesystem access capability.
+type Filesystem: Linear
 
-    -- Given a filesystem access capability,
-    -- get the root directory.
-    generic [R: Region]
-    function getRoot(fs: &amp;[Filesystem, R]): Path;
+-- Given a filesystem access capability,
+-- get the root directory.
+generic [R: Region]
+function getRoot(fs: &amp;[Filesystem, R]): Path
 
-    -- Given a directory path, append a directory or
-    -- file name at the end.
-    function append(path: Path, name: String): Path;
+-- Given a directory path, append a directory or
+-- file name at the end.
+function append(path: Path, name: String): Path
 
-    -- Reading and writing.
-    generic [R: Region]
-    function readFile(path: &amp;[Path, R]): String;
+-- Reading and writing.
+generic [R: Region]
+function readFile(path: &amp;[Path, R]): String
 
-    generic [R: Region]
-    function writeFile(path: &amp;![Path, R], content: String): Unit;
-end module.</code></pre>
+generic [R: Region]
+function writeFile(path: &amp;![Path, R], content: String): Unit</code></pre>
 <p>This demonstrates the hieararchical nature of capabilities, and how
 granular we can go:</p>
 <ol type="1">
@@ -2507,10 +2551,10 @@ filesystem API, we’d add a couple of functions:</p>
 <pre class="austral"><code>-- Acquire the filesystem capability, when the client can
 -- provide proof that they have the root capability.
 generic [R: Region]
-function getFilesystem(root: &amp;[RootCapability, R]): Filesystem;
+function getFilesystem(root: &amp;[RootCapability, R]): Filesystem
 
 -- Relinquish the filesystem capability.
-function releaseFilesystem(fs: Filesystem): Unit;</code></pre>
+function releaseFilesystem(fs: Filesystem): Unit</code></pre>
 <p>And we can use it like so:</p>
 <pre class="austral"><code>import Files (
     Filesystem,
@@ -2519,33 +2563,33 @@ function releaseFilesystem(fs: Filesystem): Unit;</code></pre>
     Path,
     getRoot,
     append,
-);
+)
 import Dependency (
     doSomething
-);
+)
 
-function main(root: Root_Capability): ExitCode is
+function main(root: Root_Capability): ExitCode
     -- Acquire a filesystem capability.
-    let fs: Filesystem := getFilesystem(&amp;root);
+    let fs: Filesystem := getFilesystem(&amp;root)
     -- Get the root directory.
-    let r: Path := getRoot(&amp;fs);
+    let r: Path := getRoot(&amp;fs)
     -- Get the path to the `/var` directory.
-    let p: Path := Append(p, &quot;var&quot;);
+    let p: Path := Append(p, &quot;var&quot;)
     -- Do something with the path to the `/var`
     -- directory, confident that nothing this
     -- dependency does can go outside `/var`.
-    doSomething(p);
+    doSomething(p)
     -- Afterwards, relinquish the filesystem
     -- capability.
-    releaseFilesystem(fs);
+    releaseFilesystem(fs)
     -- Surrender the root capability. Beyond
     -- this point, the program can&#39;t do anything
     -- effectful.
-    surrenderRoot(root);
+    surrenderRoot(root)
     -- Finally, end the program by returning
     -- the success status code.
-    return ExitSuccess();
-end;</code></pre>
+    return ExitSuccess()
+end main</code></pre>
 <h3 id="capabilities-ffi-boundary">The FFI Boundary</h3>
 <p>Ultimately, all guarantees are lost at the FFI boundary. Because
 foreign functions are permissionless, we can implement both the
@@ -2560,74 +2604,216 @@ only code at the FFI boundary needs to be audited, to ensure that it
 correctly wraps the capability-insecure outside world under a correct,
 linear, capability-secure API.</p>
 <h1 id="syntax">Syntax</h1>
-<p>This section describes Austral’s syntax using EBNF.</p>
-<p><em>(Note: the most up-to-date description of Austral’s syntax is the
-Menhir syntax definition <a
-href="https://github.com/austral/austral/blob/master/lib/Parser.mly">here</a>.
-This section is out of date.)</em></p>
+<p>This section describes the syntax accepted by austral-c, using EBNF.
+It was written from austral-c’s parser, <code>src/parser.c</code>, and
+lexer, <code>src/lexer.c</code>. It differs from the syntax of the
+original compiler; see <a href="#rationale-syntax">the
+rationale</a>.</p>
 <h2 id="syntax-meta">Meta-Language</h2>
-<p>Quick guide: definition is <code>=</code>, definitions are terminated
-with with <code>;</code>. Concatenation is <code>,</code>. Alternation
-is <code>|</code>. Optional is <code>[...]</code>. Repetition (zero or
-more) is <code>{...}</code>.</p>
-<p>The syntax has two start symbols: one for interface files, and one
-for module body files.</p>
+<p>A definition is written with <code>=</code>. A space between items
+means one follows the other. <code>|</code> separates alternatives,
+<code>[...]</code> is optional, <code>{...}</code> is zero or more
+repetitions, <code>(...)</code> groups, and text in double quotes is
+literal. <code>(* ... *)</code> is a comment.</p>
+<h2 id="syntax-lines">Ending Statements and Lines</h2>
+<p>Most declarations and statements must be ended. Below, this is
+written <code>eos</code>:</p>
+<pre><code>eos = &quot;;&quot;
+    | (* the end of the line *)
+    | (* nothing, when the next word is &quot;end&quot;, &quot;else&quot;, &quot;else if&quot; or &quot;when&quot;,
+         or the file ends *) ;</code></pre>
+<p>Line breaks are otherwise ignored, with these exceptions, which stop
+one line from being read as a continuation of the line before:</p>
+<ol type="1">
+<li>A binary operator, or the <code>:</code> of a type conversion, must
+be on the same line as the last word of its left operand. To split an
+expression, break after the operator.</li>
+<li>The <code>(</code> of a call must be on the same line as the name
+being called.</li>
+</ol>
+<p>A semicolon ends one thing only, so <code>;;</code> is an error, as
+is a <code>;</code> before <code>then</code> or <code>do</code>.</p>
 <h2 id="syntax-modules">Modules</h2>
-<pre><code>module interface = [docstring], {import}, &quot;interface&quot;, module name, &quot;is&quot;
-                   {interface declaration}, &quot;end.&quot;;
+<p>The syntax has two start symbols: one for interface files, and one
+for module body files. Without a module line, the file name gives the
+module’s name; see <a href="#module-line">the module line</a>. In a file
+without one, <code>pragma Unsafe_Module</code> may also follow the
+imports, and a single docstring at the top belongs to the first
+declaration.</p>
+<pre><code>module interface = [docstring] {import} [module line]
+                   {declaration} [module end] ;
 
-module body = [docstring], {import}, &quot;module&quot;, module name, &quot;is&quot;,
-              {declaration}, &quot;end.&quot;;
+module body = [docstring] {pragma} {import} [module line]
+              {declaration} [module end] ;
 
-import = &quot;import&quot;, module name, [&quot;as&quot;, identifier], [&quot;(&quot;, imported symbols, &quot;)&quot;], &quot;;&quot;;
+module line = &quot;module&quot; [&quot;body&quot;] module name [&quot;is&quot;] ;
+              (* &quot;body&quot; in a module body file only *)
 
-imported symbols = identifier, &quot;,&quot;, imported symbols
-                 | identifier;
+module end = &quot;end&quot; &quot;module&quot; [&quot;body&quot;] [module name] [&quot;.&quot;] ;
+             (* only after a module line *)
 
-interface declaration = constant declaration
-                      | type declaration
-                      | opaque type declaration
-                      | function declaration
+import = &quot;import&quot; module name &quot;(&quot; [imported symbol {&quot;,&quot; imported symbol}] &quot;)&quot; eos ;
 
-
-declaration = constant declaration
-            | type declaration
-            | function declaration</code></pre>
+imported symbol = identifier [&quot;as&quot; identifier] ;</code></pre>
 <h2 id="syntax-declarations">Declarations</h2>
-<pre><code>constant declaration = &quot;constant&quot;, identifier, &quot;:&quot;, Type, &quot;:=&quot;, expression;
+<p>An identifier after <code>end</code> must be on the same line, and
+must be the name of what is being closed (for an instance, the name of
+the typeclass).</p>
+<pre><code>declaration = [docstring] {pragma}
+              ( constant | opaque type | record | union
+              | function | typeclass | instance ) ;
 
-type declaration = ;
+constant = &quot;constant&quot; identifier &quot;:&quot; type [&quot;:=&quot; expression] eos ;
+           (* the value appears in a module body, not in an interface *)
 
-opaque type declaration = &quot;type&quot;, identifier, &quot;;&quot;;
+opaque type = &quot;type&quot; identifier [type parameters] &quot;:&quot; universe eos ;
+              (* interface only *)
 
-function declaration = ;</code></pre>
+record = &quot;record&quot; identifier [type parameters] &quot;:&quot; universe [&quot;is&quot;]
+         {slot} &quot;end&quot; [identifier] eos ;
+
+slot = [docstring] identifier &quot;:&quot; type eos ;
+
+union = &quot;union&quot; identifier [type parameters] &quot;:&quot; universe [&quot;is&quot;]
+        {variant} &quot;end&quot; [identifier] eos ;
+
+variant = [docstring] &quot;case&quot; identifier (&quot;;&quot; | [&quot;is&quot;] {slot}) ;
+
+function = [&quot;generic&quot; type parameters] &quot;function&quot; identifier
+           parameters &quot;:&quot; type [function body] eos ;
+           (* the body appears in a module body, not in an interface *)
+
+function body = [&quot;is&quot;] {statement} &quot;end&quot; [identifier] ;
+
+parameters = &quot;(&quot; [parameter {&quot;,&quot; parameter}] &quot;)&quot; ;
+
+parameter = identifier &quot;:&quot; type ;
+
+typeclass = &quot;typeclass&quot; identifier &quot;(&quot; type parameter &quot;)&quot; [&quot;is&quot;]
+            {method declaration} &quot;end&quot; [identifier] eos ;
+
+method declaration = [docstring] [&quot;generic&quot; type parameters] &quot;method&quot;
+                     identifier parameters &quot;:&quot; type eos ;
+
+instance = [&quot;generic&quot; type parameters] &quot;instance&quot; identifier &quot;(&quot; type &quot;)&quot;
+           [[&quot;is&quot;] {method definition} &quot;end&quot; [identifier]] eos ;
+           (* the methods appear in a module body, not in an interface *)
+
+method definition = [docstring] [&quot;generic&quot; type parameters] &quot;method&quot;
+                    identifier parameters &quot;:&quot; type
+                    [&quot;is&quot;] block &quot;end&quot; [identifier] eos ;
+
+pragma = &quot;pragma&quot; identifier [&quot;(&quot; arguments &quot;)&quot;] eos ;</code></pre>
+<h2 id="syntax-types">Types</h2>
+<pre><code>type = (&quot;&amp;&quot; | &quot;&amp;!&quot; | &quot;Span&quot; | &quot;Span!&quot;) &quot;[&quot; type &quot;,&quot; type &quot;]&quot;
+     | identifier [&quot;[&quot; [type {&quot;,&quot; type}] &quot;]&quot;] ;
+
+type parameters = &quot;[&quot; [type parameter {&quot;,&quot; type parameter}] &quot;]&quot; ;
+
+type parameter = identifier &quot;:&quot; universe
+                 [&quot;(&quot; [identifier {&quot;,&quot; identifier}] &quot;)&quot;] ;
+
+universe = &quot;Free&quot; | &quot;Linear&quot; | &quot;Type&quot; | &quot;Region&quot; ;</code></pre>
+<h2 id="syntax-statements">Statements</h2>
+<pre><code>block = statement {statement} ;
+
+statement = let | destructure | assignment | if | case | while | for
+          | borrow | call statement | return | skip ;
+
+let = (&quot;let&quot; | &quot;var&quot;) identifier &quot;:&quot; type &quot;:=&quot; expression eos ;
+
+destructure = (&quot;let&quot; | &quot;var&quot;) &quot;{&quot; [binding {&quot;,&quot; binding}] &quot;}&quot;
+              &quot;:=&quot; expression eos ;
+
+binding = identifier [&quot;as&quot; identifier] &quot;:&quot; type ;
+
+assignment = identifier {path element} &quot;:=&quot; expression eos ;
+
+if = &quot;if&quot; expression &quot;then&quot; block
+     {&quot;else if&quot; expression &quot;then&quot; block}
+     [&quot;else&quot; block]
+     &quot;end&quot; &quot;if&quot; eos ;
+     (* &quot;else if&quot;, written on one line, continues the same statement *)
+
+case = &quot;case&quot; expression &quot;of&quot;
+       {&quot;when&quot; identifier [&quot;(&quot; [binding {&quot;,&quot; binding}] &quot;)&quot;] &quot;do&quot; block}
+       &quot;end&quot; &quot;case&quot; eos ;
+
+while = &quot;while&quot; expression &quot;do&quot; block &quot;end&quot; &quot;while&quot; eos ;
+
+for = &quot;for&quot; identifier &quot;from&quot; expression &quot;to&quot; expression &quot;do&quot;
+      block &quot;end&quot; &quot;for&quot; eos ;
+
+borrow = &quot;borrow&quot; identifier &quot;:&quot; (&quot;&amp;&quot; | &quot;&amp;!&quot;) &quot;[&quot; type &quot;,&quot; identifier &quot;]&quot;
+         &quot;:=&quot; (&quot;&amp;&quot; | &quot;&amp;!&quot; | &quot;&amp;~&quot;) identifier &quot;do&quot; block &quot;end&quot; &quot;borrow&quot; eos ;
+
+call statement = expression eos ;
+                 (* only a call, a borrow expression or @embed *)
+
+return = &quot;return&quot; expression eos ;
+
+skip = &quot;skip&quot; eos ;</code></pre>
+<p>The older borrow statement is also accepted:</p>
+<pre><code>older borrow = (&quot;borrow&quot; | &quot;borrow!&quot; | &quot;borrow~&quot;) identifier &quot;as&quot; identifier
+               &quot;in&quot; identifier &quot;do&quot; block &quot;end&quot; [&quot;borrow&quot;] eos ;</code></pre>
+<h2 id="syntax-expressions">Expressions</h2>
+<p>There is no operator precedence: an expression has at most one binary
+operator unless parentheses are used.</p>
+<pre><code>expression = &quot;if&quot; expression &quot;then&quot; expression &quot;else&quot; expression
+           | &quot;not&quot; atom
+           | &quot;-&quot; atom
+           | atom [binary operator atom | &quot;:&quot; type] ;
+
+binary operator = &quot;=&quot; | &quot;/=&quot; | &quot;&lt;&quot; | &quot;&lt;=&quot; | &quot;&gt;&quot; | &quot;&gt;=&quot;
+                | &quot;+&quot; | &quot;-&quot; | &quot;*&quot; | &quot;/&quot; | &quot;and&quot; | &quot;or&quot; ;
+
+atom = &quot;nil&quot; | &quot;true&quot; | &quot;false&quot;
+     | integer constant | float constant | character constant
+     | string constant | docstring
+     | &quot;(&quot; expression &quot;)&quot;
+     | &quot;!&quot; atom
+     | (&quot;&amp;&quot; | &quot;&amp;!&quot; | &quot;&amp;~&quot;) identifier
+     | &quot;&amp;(&quot; identifier path element {path element} &quot;)&quot;
+     | &quot;sizeof&quot; &quot;(&quot; type &quot;)&quot;
+     | &quot;@embed&quot; &quot;(&quot; type &quot;,&quot; string constant {&quot;,&quot; expression} &quot;)&quot;
+     | identifier &quot;(&quot; [arguments] &quot;)&quot;
+     | identifier {path element} ;
+
+arguments = expression {&quot;,&quot; expression}
+          | identifier &quot;=&gt;&quot; expression {&quot;,&quot; identifier &quot;=&gt;&quot; expression} ;
+
+path element = &quot;.&quot; identifier | &quot;-&gt;&quot; identifier | &quot;[&quot; expression &quot;]&quot; ;</code></pre>
 <h2 id="syntax-identifiers">Identifiers</h2>
-<pre><code>module name = module identifier, &quot;.&quot;, module name
-            | module identifier;
+<pre><code>module name = identifier {&quot;.&quot; identifier} ;
 
-module identifier = identifier;
-
-identifier = letter, {identifier character};
-identifier character = letter | digit;</code></pre>
+identifier = letter {letter | digit | &quot;_&quot;} ;</code></pre>
+<p>Keywords cannot be used as identifiers.</p>
 <h2 id="syntax-comments">Comments and Documentation</h2>
-<pre><code>comment = &quot;-- &quot;, {any character}, &quot;\n&quot;;
+<pre><code>comment = &quot;--&quot; {any character} end of line ;
 
-docstring = &quot;\&quot;\&quot;\&quot;\n&quot;, { any character - &quot;\&quot;\&quot;\&quot;&quot; } ,&quot;\n\&quot;\&quot;\&quot;&quot;;</code></pre>
+docstring = &#39;&quot;&quot;&quot;&#39; {any character} &#39;&quot;&quot;&quot;&#39; ;</code></pre>
 <h2 id="syntax-literals">Literals</h2>
-<pre><code>digits = digit, { digit | &quot;_&quot; };
-integer constant = [&quot;+&quot;, &quot;-&quot;], digits;
-float constant = digits, &quot;.&quot;, digits, [&quot;e&quot;, [&quot;+&quot;, &quot;-&quot;], integer constant];
-string constant = &#39;&quot;&#39;, { any character - &#39;&quot;&#39; | &#39;\&quot;&#39; }, &#39;&quot;&#39;;</code></pre>
+<pre><code>digits = digit {digit | &quot;&#39;&quot;} ;
+
+integer constant = [&quot;+&quot; | &quot;-&quot;] digits
+                 | &quot;#x&quot; hexadecimal digits
+                 | &quot;#b&quot; binary digits
+                 | &quot;#o&quot; octal digits ;
+
+float constant = [&quot;+&quot; | &quot;-&quot;] digits &quot;.&quot; [digits]
+                 [&quot;e&quot; [&quot;+&quot; | &quot;-&quot;] digits] ;
+
+character constant = &quot;&#39;&quot; (printable ASCII character
+                          | &quot;\n&quot; | &quot;\r&quot; | &quot;\t&quot; | &quot;\\&quot;) &quot;&#39;&quot; ;
+
+string constant = &#39;&quot;&#39; {any character other than &#39;&quot;&#39; | &#39;\&quot;&#39;} &#39;&quot;&#39; ;</code></pre>
+<p>A sign that touches its digits belongs to the number, so write
+<code>n - 1</code> with spaces: <code>n-1</code> reads as <code>n</code>
+followed by <code>-1</code>, which is an error.</p>
 <h2 id="syntax-aux">Auxiliary Non-Terminals</h2>
-<pre><code>Letter = uppercase | lowercase;
-uppercase = &quot;A&quot; | &quot;B&quot; | &quot;C&quot; | &quot;D&quot; | &quot;E&quot; | &quot;F&quot; | &quot;G&quot; | &quot;H&quot; | &quot;I&quot; | &quot;J&quot;
-          | &quot;K&quot; | &quot;L&quot; | &quot;M&quot; | &quot;N&quot; | &quot;O&quot; | &quot;P&quot; | &quot;Q&quot; | &quot;R&quot; | &quot;S&quot; | &quot;T&quot;
-          | &quot;U&quot; | &quot;V&quot; | &quot;W&quot; | &quot;X&quot; | &quot;Y&quot; | &quot;Z&quot;
-lowercase = &quot;a&quot; | &quot;b&quot; | &quot;c&quot; | &quot;d&quot; | &quot;e&quot; | &quot;f&quot; | &quot;g&quot; | &quot;h&quot; | &quot;i&quot; | &quot;j&quot;
-          | &quot;k&quot; | &quot;l&quot; | &quot;m&quot; | &quot;n&quot; | &quot;o&quot; | &quot;p&quot; | &quot;q&quot; | &quot;r&quot; | &quot;s&quot; | &quot;t&quot;
-          | &quot;u&quot; | &quot;v&quot; | &quot;w&quot; | &quot;x&quot; | &quot;y&quot; | &quot;z&quot;
-digit = &quot;0&quot; | &quot;1&quot; | &quot;2&quot; | &quot;3&quot; | &quot;4&quot; | &quot;5&quot; | &quot;6&quot; | &quot;7&quot; | &quot;8&quot; | &quot;9&quot;;
-symbol = &quot;$&quot; | &quot;?&quot; | &quot;&#39;&quot;</code></pre>
+<pre><code>letter = &quot;A&quot; | ... | &quot;Z&quot; | &quot;a&quot; | ... | &quot;z&quot; ;
+
+digit = &quot;0&quot; | ... | &quot;9&quot; ;</code></pre>
 <h1 id="modules">Module System</h1>
 <p>Modules are the unit of code organization in Austral. Modules have
 two parts: the module interface file and the module body file.</p>
@@ -2672,15 +2858,14 @@ definitions</a></li>
 <p>Imports are the mechanism through which declarations from other
 modules are brought into an Austral module.</p>
 <p>Imports appear at the top of both the module interface and module
-body files, before the <code>module</code> or <code>module body</code>
-keywords.</p>
+body files, before the <code>module</code> line, if there is one.</p>
 <p>An import statement has the general form:</p>
 <p><span class="math display">\[
 \text{import} ~ m ~ (
 \text{p}_1 ~ \text{as} ~ \text{l}_1,
 \dots,
 \text{n}_n ~ \text{as} ~ \text{l}_n
-);
+)
 \]</span></p>
 <p>Where:</p>
 <ol type="1">
@@ -2708,7 +2893,7 @@ statement looks like:</p>
 \text{p}_1,
 \dots,
 \text{p}_n
-);
+)
 \]</span></p>
 <p>If an identifier <span class="math inline">\(p\)</span> is imported
 without a nickname, references to <span class="math inline">\(p\)</span>
@@ -2723,8 +2908,8 @@ class="math inline">\(B\)</span> define a declaration with the same name
 assigning one or both of them a nickname, like:</p>
 <p><span class="math display">\[
 \begin{aligned}
-~\text{import} ~ A ~ (\text{p} ~ \text{as} ~ \text{a});\\
-~\text{import} ~ B ~ (\text{p} ~ \text{as} ~ \text{b});
+~\text{import} ~ A ~ (\text{p} ~ \text{as} ~ \text{a})\\
+~\text{import} ~ B ~ (\text{p} ~ \text{as} ~ \text{b})
 \end{aligned}
 \]</span></p></li>
 <li><p>They allow us to use shorter names for longer identifiers where
@@ -2744,73 +2929,79 @@ module.</li>
 </ul>
 <p>To specify that a module is unsafe, the <code>Unsafe_Module</code>
 pragma must be used in the module body. For example:</p>
-<pre class="austral"><code>module body Example is
-    pragma Unsafe_Module;
+<pre class="austral"><code>pragma Unsafe_Module
+module Example
 
-    -- Can import from `Austral.Memory`, etc.
-end module body.</code></pre>
+-- Can import from `Austral.Memory`, etc.</code></pre>
+<h2 id="module-line">The Module Line</h2>
+<p>A file may name its module with a line <code>module Name</code> (in a
+module body file, <code>module body Name</code> is also accepted). The
+line is optional: without it, the files <code>Name.aui</code> and
+<code>Name.aum</code> are the module <code>Name</code>. It is needed
+when the module name differs from the file name, as with
+<code>Example.HelloWorld</code> in <code>HelloWorld.aum</code>. A module
+with this line may close with <code>end module</code> or
+<code>end module Name</code>, which is optional too.</p>
 <h2 id="module-examples">Examples</h2>
 <p>Given the following interface file:</p>
-<pre class="austral"><code>module Example is
-    -- The constant `c` is importable, but the interface
-    -- doesn&#39;t know its value.
-    constant c : Float32;
+<pre class="austral"><code>module Example
+-- The constant `c` is importable, but the interface
+-- doesn&#39;t know its value.
+constant c : Float32
 
-    -- Modules that import `R` can access the fields
-    -- `x` and `y` directly, because it is a public record.
-    record R: Free is
-        x: Int32,
-        y: Int32
-    end;
+-- Modules that import `R` can access the fields
+-- `x` and `y` directly, because it is a public record.
+record R: Free
+    x: Int32
+    y: Int32
+end R
 
-    -- Modules can refer to the type T, but don&#39;t know
-    -- how it&#39;s implemented, and therefore can&#39;t construct
-    -- instances of it without going through the API.
-    type T;
+-- Modules can refer to the type T, but don&#39;t know
+-- how it&#39;s implemented, and therefore can&#39;t construct
+-- instances of it without going through the API.
+type T: Free
 
-    -- Functions can only be declared, not defined, in
-    -- interface files.
-    function fact(n: Nat32): Nat32;
+-- Functions can only be declared, not defined, in
+-- interface files.
+function fact(n: Nat32): Nat32
 
-    -- Type classes must be defined with the full set of
-    -- methods.
-    typeclass Class(T: Type) is
-        method foo(x: T): T;
-    end;
+-- Type classes must be defined with the full set of
+-- methods.
+typeclass Class(T: Type)
+    method foo(x: T): T
+end Class
 
-    -- Instances are simply declared.
-    instance Class(Int32);
-end.</code></pre>
+-- Instances are simply declared.
+instance Class(Int32)</code></pre>
 <p>The following is a module definition that satisfies the
 interface:</p>
-<pre class="austral"><code>module Example is
-    constant c : Float32 := 3.14;
+<pre class="austral"><code>module Example
+constant c : Float32 := 3.14
 
-    -- Record `R` doesn&#39;t have to be redefined here,
-    -- because it&#39;s already defined in the module interface.
+-- Record `R` doesn&#39;t have to be redefined here,
+-- because it&#39;s already defined in the module interface.
 
-    -- Type `T`, however, has to be defined. In this case
-    -- it&#39;s a record.
-    record T: Free is
-        hidden: Bool;
-    end;
+-- Type `T`, however, has to be defined. In this case
+-- it&#39;s a record.
+record T: Free
+    hidden: Bool
+end T
 
-    -- Function bodies must appear in the module body.
-    function fact(n: Nat32): Nat32 is
-        if n = 0 then
-            return 1;
-        else
-            return n * fact(n-1);
-        end if;
-    end;
+-- Function bodies must appear in the module body.
+function fact(n: Nat32): Nat32
+    if n = 0 then
+        return 1
+    else
+        return n * fact(n - 1)
+    end if
+end fact
 
-    -- Type class instances must be defined here:
-    instance Class(Int32) is
-        method foo(x: Int32): Int32 is
-            return x;
-        end;
-    end;
-end.</code></pre>
+-- Type class instances must be defined here:
+instance Class(Int32)
+    method foo(x: Int32): Int32
+        return x
+    end foo
+end Class</code></pre>
 <h1 id="types">Type System</h1>
 <p>This section describes Austral’s type system.</p>
 <h2 id="type-universes">Type Universes</h2>
@@ -2879,16 +3070,16 @@ type parameter to only accept types that implement a set of
 typeclasses.</p>
 <p>Let <span class="math inline">\(\text{p}\)</span> be a type parameter
 name, <span class="math inline">\(\text{U}\)</span> be one of <span
-class="math inline">\(\{Free,
-Linear, Type\}\)</span>, and <span class="math inline">\(\{C_1, ...,
-C_n\}\)</span> be a set of type class names. Then:</p>
+class="math inline">\(\{Free, Linear, Type\}\)</span>, and <span
+class="math inline">\(\{C_1, ..., C_n\}\)</span> be a set of type class
+names. Then:</p>
 <p><span class="math display">\[
 \text{p}: U(C_1, ..., C_n)
 \]</span></p>
 <p>Denotes a type parameter constrained to only accept types that
 implement every listed class.</p>
 <p>For example:</p>
-<pre><code>generic [T: Free(Printable, TotalEquality)]
+<pre class="austral"><code>generic [T: Free(Printable, TotalEquality)]
 function ...</code></pre>
 <h2 id="declaring-types">Declaring Types</h2>
 <p>When declaring a type, we must state which universe it belongs to.
@@ -2905,9 +3096,9 @@ belonging to the <code>Free</code> universe.</li>
 </ol>
 <p>In the case of generic types, we often want to postpone the decision
 of which universe the type belongs to. For example:</p>
-<pre class="austral"><code>record Singleton[T: Type]: ??? is
+<pre class="austral"><code>record Singleton[T: Type]: ???
     value: T
-end;</code></pre>
+end Singleton</code></pre>
 <p>Here, the type parameter <code>T</code> can accept types in both the
 <code>Free</code> and <code>Linear</code> universes. If we had to
 declare a universe for <code>Singleton</code>, the only way to make this
@@ -2915,9 +3106,9 @@ type-check would be to declare that <code>Singleton</code> is in the
 <code>Linear</code> universe, since that is the lowest common
 denominator.</p>
 <p>However, Austral lets us do this:</p>
-<pre class="austral"><code>record Singleton[T: Type]: Type is
+<pre class="austral"><code>record Singleton[T: Type]: Type
     value: T
-end;</code></pre>
+end Singleton</code></pre>
 <p>When <code>Type</code> appears as the declared universe of a type, it
 is not a universe, but rather, it tells the compiler to choose the
 universe when a concrete type is instantiated, using the algorithm
@@ -2929,12 +3120,12 @@ belongs to the <code>Linear</code> universe.</p>
 <p>The following types are built into austral and available to all
 code.</p>
 <h3 id="unit">Unit</h3>
-<pre class="austral"><code>type Unit: Free;</code></pre>
+<pre class="austral"><code>type Unit: Free</code></pre>
 <p><code>Unit</code> is the type of functions that return no useful
 value. The only value of type <code>Unit</code> is the constant
 <code>nil</code>.</p>
 <h3 id="boolean">Boolean</h3>
-<pre class="austral"><code>type Bool: Free;</code></pre>
+<pre class="austral"><code>type Bool: Free</code></pre>
 <p><code>Bool</code> is the type of logical and comparison
 operators.</p>
 <p>The only <code>Bool</code> values are the constants <code>true</code>
@@ -2943,54 +3134,54 @@ and <code>false</code>.</p>
 <p>The following integer types are available:</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Name</th>
 <th>Width</th>
 <th>Signedness</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>Nat8</code></td>
 <td>8 bits</td>
 <td>Unsigned.</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>Nat16</code></td>
 <td>16 bits.</td>
 <td>Unsigned.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>Nat32</code></td>
 <td>32 bits.</td>
 <td>Unsigned.</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>Nat64</code></td>
 <td>64 bits.</td>
 <td>Unsigned.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>Int8</code></td>
 <td>8 bits.</td>
 <td>Signed.</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>Int16</code></td>
 <td>16 bits.</td>
 <td>Signed.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>Int32</code></td>
 <td>32 bits.</td>
 <td>Signed.</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>Int64</code></td>
 <td>64 bits.</td>
 <td>Signed.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>Index</code></td>
 <td>Platform-dependent.</td>
 <td>Unsigned.</td>
@@ -3000,31 +3191,31 @@ and <code>false</code>.</p>
 <p>All are in the free universe.</p>
 <p>The <code>Index</code> type is the type of array indices.</p>
 <h3 id="floats">Floating Point Types</h3>
-<pre class="austral"><code>type Float32: Free;
-type Float64: Free;</code></pre>
+<pre class="austral"><code>type Float32: Free
+type Float64: Free</code></pre>
 <p>The two floating-point types are <code>Float32</code> and
 <code>Float64</code>.</p>
 <h3 id="read-ref">Read-Only Reference</h3>
-<pre class="austral"><code>type Reference[T: Linear, R: Region]: Free;</code></pre>
+<pre class="austral"><code>type Reference[T: Linear, R: Region]: Free</code></pre>
 <p>The type <code>Reference</code> is the type of read-only references
 to linear values. Values of this type are bound to a region and are
 acquired by borrowing.</p>
 <p>Syntactic sugar is available: <code>&amp;[T, R]</code> expands to
 <code>Reference[T, R]</code>.</p>
 <h3 id="write-ref">Read-Write Reference</h3>
-<pre class="austral"><code>type WriteReference[T: Linear, R: Region]: Free;</code></pre>
+<pre class="austral"><code>type WriteReference[T: Linear, R: Region]: Free</code></pre>
 <p>The type <code>WriteReference</code> is the type of read-write
 references to linear values. Values of this type are bound to a region
 and are acquired by borrowing.</p>
 <p>Syntactic sugar is available: <code>&amp;![T, R]</code> expands to
 <code>WriteReference[T, R]</code>.</p>
 <h3 id="root-capability">Root Capability</h3>
-<pre class="austral"><code>type RootCapability: Linear;</code></pre>
+<pre class="austral"><code>type RootCapability: Linear</code></pre>
 <p>The type <code>RootCapability</code> is the root of the capability
 hierarchy. It is the type of the first parameter to the entrypoint
 function.</p>
 <h3 id="fixed-array">Fixed-Size Arrays</h3>
-<pre class="austral"><code>type FixedArray[T: Free]: Free;</code></pre>
+<pre class="austral"><code>type FixedArray[T: Free]: Free</code></pre>
 <p><code>FixedArray</code> is the type of arrays whose size is fixed,
 but not necessarily known at compile time. The type of string literals
 is <code>FixedArray[Nat8]</code>.</p>
@@ -3039,14 +3230,14 @@ sensible form of ad-hoc polymorphism.</p>
 <p>In Austral, instances have to be globally unique: you can’t have
 multiple instances of the same typeclass for the same type, or for
 overlapping type parameters. So, the following are prohibited:</p>
-<pre class="austral"><code>instance TC(Nat32);
-instance TC(Nat32);</code></pre>
+<pre class="austral"><code>instance TC(Nat32)
+instance TC(Nat32)</code></pre>
 <p>But also these:</p>
 <pre class="austral"><code>generic [T: Type]
-instance TC(Pointer[T]);
+instance TC(Pointer[T])
 
 generic [T: Linear]
-instance TC(Pointer[T]);</code></pre>
+instance TC(Pointer[T])</code></pre>
 <p>Enforcing uniqueness, however, does not require loading the entire
 program in memory. It only requires enforcing these three rules:</p>
 <ol type="1">
@@ -3064,14 +3255,14 @@ typeclass and a foreign type.</p></li>
 <p>This section describes how an instance is resolved from a method
 call.</p>
 <p>Consider a typeclass:</p>
-<pre class="austral"><code>typeclass Printable(T: Free) is
-    method Print(t: T): Unit;
-end;</code></pre>
+<pre class="austral"><code>typeclass Printable(T: Free)
+    method Print(t: T): Unit
+end Printable</code></pre>
 <p>And a set of instances:</p>
-<pre class="austral"><code>instance Printable(Unit);
-instance Printable(Bool);
+<pre class="austral"><code>instance Printable(Unit)
+instance Printable(Bool)
 generic [U: Type]
-instance Printable(Pointer[U]);</code></pre>
+instance Printable(Pointer[U])</code></pre>
 <p>Then, given a call like <code>Print(true)</code>, we know
 <code>Print</code> is a method in the typeclass <code>Printable</code>.
 Then, we match the parameter list <code>(t: T)</code> to the argument
@@ -3098,28 +3289,27 @@ Austral modules.</p>
 <h2 id="opaque-constant">Opaque Constant</h2>
 <p>If <code>c</code> is an identifier, <code>T</code> is a type
 specifier, then:</p>
-<pre class="austral"><code>constant c : T;</code></pre>
+<pre class="austral"><code>constant c : T</code></pre>
 <p>is an opaque constant declaration.</p>
 <p>These can only appear in the module interface file, and must be
 accompanied by a matching constant declaration in the module body
 file.</p>
 <p>Example:</p>
-<pre class="austral"><code>module Example is
+<pre class="austral"><code>module Example
     -- Defines a public constant `Pi`, which can be imported
     -- and used by other modules.
-    constant pi : Float64;
-end module.
+    constant pi : Float64
+end module
 
-module body Example is
+module body Example
     -- An opaque constant declaration needs a matching constant
     -- definition in the module body.
-    constant pi : Float64 := 3.14;
-end module body.</code></pre>
+    constant pi : Float64 := 3.14</code></pre>
 <h2 id="constant-definition">Constant Definition</h2>
 <p>If <code>c</code> is an identifier, <code>T</code> is a type
 specifier, and <code>E</code> is a constant expression of type
 <code>T</code>, then:</p>
-<pre class="austral"><code>constant c : T := V;</code></pre>
+<pre class="austral"><code>constant c : T := V</code></pre>
 <p>Defines a constant named <code>C</code> of type <code>T</code> with a
 value of <code>V</code>.</p>
 <p>Constant definitions can only appear in the module body file.</p>
@@ -3127,12 +3317,11 @@ value of <code>V</code>.</p>
 declaration, then the constant is public and can be imported by other
 modules. Otherwise, it is private.</p>
 <p>Example:</p>
-<pre class="austral"><code>module body Example is
-    -- If there is no corresponding opaque constant declaration
-    -- in the module interface file, then this constant is private
-    -- and can&#39;t be used by other modules.
-    constant Pi : DoubleFloat := 3.14;
-end module body.</code></pre>
+<pre class="austral"><code>module Example
+-- If there is no corresponding opaque constant declaration
+-- in the module interface file, then this constant is private
+-- and can&#39;t be used by other modules.
+constant Pi : DoubleFloat := 3.14</code></pre>
 <h2 id="record-definition">Record Definition</h2>
 <p>A record is an unordered collection of values, called fields, which
 are addressed by name.</p>
@@ -3140,12 +3329,12 @@ are addressed by name.</p>
 class="math inline">\(\{R_0, ..., R_n\}\)</span> is a set of
 identifiers, and <span class="math inline">\(\{T_0, ..., T_n\}\)</span>
 is a set of type specifiers, then:</p>
-<pre class="austral"><code>record R is
-  R_0 : T_0;
-  R_1 : T_1;
+<pre class="austral"><code>record R
+  R_0 : T_0
+  R_1 : T_1
   ...
-  R_n : T_n;
-end</code></pre>
+  R_n : T_n
+end R</code></pre>
 <p>Defines the record <code>R</code>.</p>
 <p>Unlike C, records in Austral are unordered, and the compiler is free
 to choose how the records will be ordered and laid out in memory. The
@@ -3155,18 +3344,18 @@ record type.</p>
 <dt>Examples</dt>
 <dd>
 <p>Given the record:</p>
-<pre class="austral"><code>record Vector3 is
-    x : Float32;
-    y : Float32;
-    z : Float32;
-end</code></pre>
+<pre class="austral"><code>record Vector3
+    x : Float32
+    y : Float32
+    z : Float32
+end Vector3</code></pre>
 <p>We can construct an instance of <code>Vector3</code> in two ways:</p>
-<pre class="austral"><code>let V1 : Vector3 := Vector3(0.0, 0.0, 0.0);
+<pre class="austral"><code>let V1 : Vector3 := Vector3(0.0, 0.0, 0.0)
 let V2 : Vector3 := Vector3(
     x =&gt; 0.0,
     y =&gt; 0.0,
     z =&gt; 0.0
-);</code></pre>
+)</code></pre>
 </dd>
 </dl>
 <h2 id="union-definition">Union Definition</h2>
@@ -3178,24 +3367,24 @@ and, optionally, constructors have values associated to them.</p>
 <li>A set of named values, as in a record.</li>
 </ol>
 <p>For example, the definition of the <code>Optional</code> type is:</p>
-<pre class="austral"><code>union Optional[T : Type] is
-  case Some(T);
-  case None;
-end</code></pre>
-<pre class="austral"><code>union Color is
-  case RGB(red: Nat8, green: Nat8, blue: Nat8);
-  case Greyscale(Nat8);
-end</code></pre>
+<pre class="austral"><code>union Optional[T : Type]
+  case Some(T)
+  case None
+end Optional</code></pre>
+<pre class="austral"><code>union Color
+  case RGB(red: Nat8, green: Nat8, blue: Nat8)
+  case Greyscale(Nat8)
+end Color</code></pre>
 <p>Union creation:</p>
-<pre class="austral"><code>let O2 : Optional[Int32] := None();
-let O2 : Optional[Int32] := Some(10);
-let C1 : Color := RGB(10, 12, 3);
+<pre class="austral"><code>let O2 : Optional[Int32] := None()
+let O2 : Optional[Int32] := Some(10)
+let C1 : Color := RGB(10, 12, 3)
 let C2 : Color := RGB(
     red =&gt; 1,
     green =&gt; 2,
     blue =&gt; 3
-);
-let C3 : Color := Greyscale(50);</code></pre>
+)
+let C3 : Color := Greyscale(50)</code></pre>
 <h2 id="function-declaration">Function Declaration</h2>
 <p>Let <span class="math inline">\(\text{f}\)</span> be an identifier,
 <span class="math inline">\(\{\text{p}_1: \tau_1, \dots, \text{p}_n:
@@ -3207,14 +3396,13 @@ class="math inline">\(\tau_r\)</span> be a type. Then:</p>
 \dots,
 \text{p}_n: \tau_n
 ): \tau_r
-;
 \]</span></p>
 <p>declares a <em>concrete function</em> <span
 class="math inline">\(\text{f}\)</span> with the given value parameter
 set and return type <span class="math inline">\(\tau_r\)</span>.</p>
 <p>More generally, given a set of type parameter <span
-class="math inline">\(\{\text{tp}_1: k_1, \dots,
-\text{tp}_n: k_n\}\)</span>, then:</p>
+class="math inline">\(\{\text{tp}_1: k_1, \dots, \text{tp}_n:
+k_n\}\)</span>, then:</p>
 <p><span class="math display">\[
 \begin{aligned}
 &amp; \text{generic} ~
@@ -3226,7 +3414,6 @@ class="math inline">\(\{\text{tp}_1: k_1, \dots,
 \dots,
 \text{p}_n: \tau_n
 ): \tau_r
-;
 \end{aligned}
 \]</span></p>
 <p>declares a <em>generic function</em> <span
@@ -3242,9 +3429,9 @@ file.</p>
 <li><p>The following declares the identity function, a generic function
 with a single type parameter and a single value parameter:</p>
 <pre class="austral"><code>generic (t : Type)
-function Identity(x: T): T is
-    return x;
-end</code></pre></li>
+function Identity(x: T): T
+    return x
+end Identity</code></pre></li>
 </ol>
 <h2 id="function-definition">Function Definition</h2>
 <p>Let <span class="math inline">\(\text{f}\)</span> be an identifier,
@@ -3258,10 +3445,9 @@ class="math inline">\(s\)</span> be a statement. Then:</p>
 \text{p}_1: \tau_1,
 \dots,
 \text{p}_n: \tau_n
-): \tau_r
-~ \text{is} \\
+): \tau_r \\
 &amp; ~~~~ s \\
-&amp; \text{end} ;
+&amp; \text{end} ~ \text{f}
 \end{aligned}
 \]</span></p>
 <p>defines a <em>concrete function</em> <span
@@ -3269,8 +3455,8 @@ class="math inline">\(\text{f}\)</span> with the given value parameter
 set, return type <span class="math inline">\(\tau_r\)</span>, and body
 <span class="math inline">\(s\)</span>.</p>
 <p>More generally, given a set of type parameter <span
-class="math inline">\(\{\text{tp}_1: k_1, \dots,
-\text{tp}_n: k_n\}\)</span>, then:</p>
+class="math inline">\(\{\text{tp}_1: k_1, \dots, \text{tp}_n:
+k_n\}\)</span>, then:</p>
 <p><span class="math display">\[
 \begin{aligned}
 &amp; \text{generic} ~
@@ -3281,10 +3467,9 @@ class="math inline">\(\{\text{tp}_1: k_1, \dots,
 \text{p}_1: \tau_1,
 \dots,
 \text{p}_n: \tau_n
-): \tau_r
-~ \text{is} \\
+): \tau_r \\
 &amp; ~~~~ s \\
-&amp; \text{end} ;
+&amp; \text{end} ~ \text{f}
 \end{aligned}
 \]</span></p>
 <p>defines a <em>generic function</em> <span
@@ -3298,13 +3483,13 @@ interface file, the function is public, otherwise it is private.</p>
 <ol type="1">
 <li><p>This defines a recursive function to compute the Fibonacci
 sequence:</p>
-<pre class="austral"><code>function fib(n: Nat64): Nat64 is
+<pre class="austral"><code>function fib(n: Nat64): Nat64
     if n &lt;= 2 then
-        return n;
+        return n
     else
-        return fib(n-1) + fib(n-2);
-    end if;
-end</code></pre></li>
+        return fib(n - 1) + fib(n - 2)
+    end if
+end fib</code></pre></li>
 </ol>
 <h2 id="typeclass-definition">Typeclass Definition</h2>
 <p>Given:</p>
@@ -3328,13 +3513,13 @@ end</code></pre></li>
 <p>Then:</p>
 <p><span class="math display">\[
 \begin{aligned}
-&amp; \text{typeclass} ~ \text{t} ( \text{p} : u ) ~ \text{is} \\
+&amp; \text{typeclass} ~ \text{t} ( \text{p} : u )  \\
 &amp; ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11},
-\dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 ; \\
-&amp; ~~~~ \dots; \\
+\dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 \\
+&amp; ~~~~ \dots \\
 &amp; ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1},
-\dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m ; \\
-&amp; \text{end} ;
+\dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m \\
+&amp; \text{end} ~ \text{t}
 \end{aligned}
 \]</span></p>
 <p>Defines a typeclass <span class="math inline">\(\text{t}\)</span>
@@ -3349,16 +3534,16 @@ private).</p>
 <ol type="1">
 <li><p>Defines a typeclass <code>Printable</code> for types in the
 <code>Type</code> universe, with a method <code>Print</code>:</p>
-<pre class="austral"><code>typeclass Printable(T : Type) is
-    method Print(value: T): Unit;
-end</code></pre></li>
+<pre class="austral"><code>typeclass Printable(T : Type)
+    method Print(value: T): Unit
+end Printable</code></pre></li>
 </ol>
 <h2 id="instance-declaration">Instance Declaration</h2>
 <p>Let <span class="math inline">\(\text{t}\)</span> be the name of a
 typeclass and <span class="math inline">\(\tau\)</span> be a type
 specifier. Then:</p>
 <p><span class="math display">\[
-\text{instance} ~ \text{t} ( \\tau ) ;
+\text{instance} ~ \text{t} ( \\tau )
 \]</span></p>
 <p>declares an instance of the typeclass <span
 class="math inline">\(\text{t}\)</span> for the type <span
@@ -3380,10 +3565,10 @@ universe <span class="math inline">\(u\)</span>.</p></li>
 \left\{
 \begin{aligned}
 &amp;\text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}:
-\tau\_{1n} ): \tau\_1 ~ \text{is} ~ s_1,\\
+\tau\_{1n} ): \tau\_1 \quad s_1,\\
 &amp;\dots,\\
 &amp;\text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}:
-\tau\_{mn} ): \tau\_m ~ \text{is} ~ s_m
+\tau\_{mn} ): \tau\_m \quad s_m
 \end{aligned}
 \right\}
 \]</span></p></li>
@@ -3391,66 +3576,66 @@ universe <span class="math inline">\(u\)</span>.</p></li>
 <p>Then:</p>
 <p><span class="math display">\[
 \begin{aligned}
-&amp; \text{instance} ~ \text{t} ( \tau ) ~ \text{is} \\
+&amp; \text{instance} ~ \text{t} ( \tau )  \\
 &amp; ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11},
-\dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 ~ \text{is} ; \\
-&amp; ~~~~~~~~ s_1 ; \\
-&amp; ~~~~ \text{end} ; \\
-&amp; ~~~~ \dots; \\
+\dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 \\
+&amp; ~~~~~~~~ s_1 \\
+&amp; ~~~~ \text{end} ~ \text{m}\_1 \\
+&amp; ~~~~ \dots \\
 &amp; ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1},
-\dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m ~ \text{is} ; \\
-&amp; ~~~~~~~~ s_m ; \\
-&amp; ~~~~ \text{end} ; \\
-&amp; \text{end} ;
+\dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m \\
+&amp; ~~~~~~~~ s_m \\
+&amp; ~~~~ \text{end} ~ \text{m}\_m \\
+&amp; \text{end} ~ \text{t}
 \end{aligned}
 \]</span></p>
 <p>defines a <em>concrete instance</em> of the typeclass <span
 class="math inline">\(\text{t}\)</span>.</p>
 <p>More generally, given a set of type parameters <span
-class="math inline">\(\{\text{tp}_1: k_1, \dots,
-\text{tp}_n: k_n\}\)</span>, then:</p>
+class="math inline">\(\{\text{tp}_1: k_1, \dots, \text{tp}_n:
+k_n\}\)</span>, then:</p>
 <p><span class="math display">\[
 \begin{aligned}
 &amp; \text{generic} ~
 [
 \text{tp}_1: k_1, \dots, \text{tp}_n: k_n
 ] \\
-&amp; \text{instance} ~ \text{t} ( \tau ) ~ \text{is} \\
+&amp; \text{instance} ~ \text{t} ( \tau )  \\
 &amp; ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11},
-\dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 ~ \text{is} ; \\
-&amp; ~~~~~~~~ s_1 ; \\
-&amp; ~~~~ \text{end} ; \\
-&amp; ~~~~ \dots; \\
+\dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 \\
+&amp; ~~~~~~~~ s_1 \\
+&amp; ~~~~ \text{end} ~ \text{m}\_1 \\
+&amp; ~~~~ \dots \\
 &amp; ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1},
-\dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m ~ \text{is} ; \\
-&amp; ~~~~~~~~ s_m ; \\
-&amp; ~~~~ \text{end} ; \\
-&amp; \text{end} ;
+\dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m \\
+&amp; ~~~~~~~~ s_m \\
+&amp; ~~~~ \text{end} ~ \text{m}\_m \\
+&amp; \text{end} ~ \text{t}
 \end{aligned}
 \]</span></p>
 <p>defines a <em>generic instance</em> of the typeclass <span
 class="math inline">\(\text{t}\)</span>.</p>
 <p>Examples:</p>
-<pre class="austral"><code>typeclass Printable(T : Type) is
-    method Print(value: T): Unit;
-end
+<pre class="austral"><code>typeclass Printable(T : Type)
+    method Print(value: T): Unit
+end Printable
 
-instance Printable(Int32) is
-    method Print(value: Int32): Unit is
-        printInt(value);
-    end
-end</code></pre>
+instance Printable(Int32)
+    method Print(value: Int32): Unit
+        printInt(value)
+    end Print
+end Printable</code></pre>
 <h1 id="stmt">Statements</h1>
 <p>This section describes the semantics of Austral statements.</p>
 <h2 id="stmt-skip">Skip Statement</h2>
 <p>The <code>skip</code> statement is a no-op;</p>
 <p>Example:</p>
-<pre class="austral"><code>skip;</code></pre>
+<pre class="austral"><code>skip</code></pre>
 <h2 id="stmt-let">Let Statement</h2>
 <p>If <code>N</code> is an identifier, <code>T</code> is a type
 specifier, and <code>E</code> is an expression of type <code>T</code>,
 then:</p>
-<pre class="austral"><code>let N: T := e;</code></pre>
+<pre class="austral"><code>let N: T := e</code></pre>
 <p>is a <code>let</code> statement which defines a variable with name
 <code>N</code>, type <code>T</code>, and initial value
 <code>E</code>.</p>
@@ -3469,7 +3654,7 @@ then optionally reassembled.</p>
 <p>If <code>R</code> is an expression of type <code>T</code>, and
 <code>T</code> is a record type with field set
 <code>{R_1: T_1, ..., R_n: T_n}</code>, then:</p>
-<pre class="austral"><code>let {R_1: T_1, ..., R_n: T_n} := R;</code></pre>
+<pre class="austral"><code>let {R_1: T_1, ..., R_n: T_n} := R</code></pre>
 <p>is a let-destructure statement.</p>
 <p>Since there are likely to be collisions between record field names
 and existing variable names, let-destructure statements optionally
@@ -3478,18 +3663,18 @@ support binding to a different name.</p>
 <code>T</code> is a record type with field set
 <code>{R_1: T_1, ..., R_n: T_n}</code>, and <code>N_i</code> is an
 identifier, then:</p>
-<pre class="austral"><code>let {..., R_i as N_i: T_i, ...} := R;</code></pre>
+<pre class="austral"><code>let {..., R_i as N_i: T_i, ...} := R</code></pre>
 <p>is a let-destructure statement with renaming. None, some, or all of
 the bindings may be renamed.</p>
 <p>An example of a let-destructure statement with no renaming:</p>
-<pre class="austral"><code>let { symbol: String, Z: Nat8, A: Nat8 } := isotope;</code></pre>
+<pre class="austral"><code>let { symbol: String, Z: Nat8, A: Nat8 } := isotope</code></pre>
 <p>An example of a let-destructure statement with some bindings
 renamed:</p>
-<pre class="austral"><code>let { symbol: String, Z as atomic_number: Nat8, A as mass_number: Nat8 } := isotope;</code></pre>
+<pre class="austral"><code>let { symbol: String, Z as atomic_number: Nat8, A as mass_number: Nat8 } := isotope</code></pre>
 <h2 id="stmt-assign">Assignment Statement</h2>
 <p>If <code>P</code> is an lvalue of type <code>T</code> and
 <code>E</code> is an expression of type <code>T</code>, then:</p>
-<pre class="austral"><code>P := E;</code></pre>
+<pre class="austral"><code>P := E</code></pre>
 <p>is an assignment statement that stores the value of <code>E</code> in
 the location denoted by <code>P</code>.</p>
 <p>[TODO: describe the semantics of lvalues]</p>
@@ -3498,45 +3683,45 @@ the location denoted by <code>P</code>.</p>
 type, and <code>{b_1, ..., b_n, b_else}</code> is a set of statements,
 then:</p>
 <pre class="austral"><code>if e_1 then
-    b_1;
+    b_1
 else if e_2 then
-    b_2;
+    b_2
 ...
 else if e_n then
-    b_n;
+    b_n
 else
-    b_else;
-end if;</code></pre>
+    b_else
+end if</code></pre>
 <p>Is the general form of an <code>if</code> statement.</p>
 <p>An example <code>if</code> statement with a single branch:</p>
 <pre class="austral"><code>if test() then
-    doSomething();
-end if;</code></pre>
+    doSomething()
+end if</code></pre>
 <p>An example <code>if</code> statement with a <code>true</code> branch
 and a <code>false</code> branch:</p>
 <pre class="austral"><code>if test() then
-    doSomething();
+    doSomething()
 else
-    doSomethingElse();
-end if;</code></pre>
+    doSomethingElse()
+end if</code></pre>
 <p>An example <code>if</code> statement with three conditions and an
 else branch:</p>
 <pre class="austral"><code>if a() then
-    doA();
+    doA()
 else if b() then
-    doB();
+    doB()
 else if c() then
     doB()
 else
-    doElse();
-end if;</code></pre>
+    doElse()
+end if</code></pre>
 <p>An example <code>if</code> statement with two conditions and no else
 branch:</p>
 <pre class="austral"><code>if a() then
-    doA();
+    doA()
 else if b() then
-    doB();
-end if;</code></pre>
+    doB()
+end if</code></pre>
 <h2 id="stmt-case">Case Statement</h2>
 <p>If <code>E</code> is an expression of a union type with cases
 <code>{C_1, ..., C_n}</code> and each case has slots
@@ -3544,11 +3729,11 @@ end if;</code></pre>
 <code>{B_1, ..., B_n}</code> is a set of statements, then:</p>
 <pre class="austral"><code>case E of
     when C_1(S_11: T_11, S_12: T_12, ..., S_1m: T_1m) do
-        B_1;
+        B_1
     ...
     when C_n(S_n1: T_n1, S_n2: T_n2, ..., S_nm: T_nm) do
-        B_n;
-end case;</code></pre>
+        B_n
+end case</code></pre>
 <p>is a <code>case</code> statement.</p>
 <p>Case statements are used to break apart unions. For each case in a
 union, there must be a corresponding <code>when</code> clause in the
@@ -3557,37 +3742,37 @@ the corresponding <code>when</code> clause must have a binding for that
 slot.</p>
 <p>An example of using the <code>case</code> statement on a union whose
 cases have no slots:</p>
-<pre class="austral"><code>union Color: Free is
-    case Red;
-    case Green;
-    case Blue;
-end;
+<pre class="austral"><code>union Color: Free
+    case Red
+    case Green
+    case Blue
+end Color
 
-let C : Color := Red();
+let C : Color := Red()
 case C of
     when Red do
-        ...;
+        ...
     when Green do
-        ...;
+        ...
     when Blue do
-        ...;
-end case;</code></pre>
+        ...
+end case</code></pre>
 <p>An example of using the <code>Option</code> type:</p>
-<pre class="austral"><code>let o: Option[Int32] := Some(10);
+<pre class="austral"><code>let o: Option[Int32] := Some(10)
 case o of
     when Some(value: Integer_32) do
         -- Do something with `value`.
     when None do
         -- Handle the empty case.
-end case;</code></pre>
+end case</code></pre>
 <p>An example of using the <code>Either</code> type:</p>
-<pre class="austral"><code>let e: Either[Bool, Int32] := Right(right =&gt; 10);
+<pre class="austral"><code>let e: Either[Bool, Int32] := Right(right =&gt; 10)
 case e of
     when Left(left: Bool) do
         -- Do something with `left`.
     when Right(right: Int32) do
         -- Do something with `right`.
-end case;</code></pre>
+end case</code></pre>
 <p>Since there are likely to be collisions between union case slot names
 and existing variable names, case statements optionally support binding
 to a different name.</p>
@@ -3599,9 +3784,9 @@ to a different name.</p>
 <pre class="austral"><code>case E of
     ...
     when C_i(..., S_ij as N_ij: T_ij, ...) do
-        B_i;
+        B_i
     ...
-end case;</code></pre>
+end case</code></pre>
 <p>is a <code>case</code> statement with renaming. None, some, or all of
 the bindings may be renamed.</p>
 <p>An example of a case statement with a renamed binding:</p>
@@ -3610,41 +3795,41 @@ the bindings may be renamed.</p>
         -- do something with the response payload
     when None do
         -- handle the failure case
-end case;</code></pre>
+end case</code></pre>
 <h2 id="stmt-while">While Loop</h2>
 <p>If <code>e</code> is an expression of type <code>Bool</code> and
 <code>b</code> is a statement, then:</p>
 <pre class="austral"><code>while e do
-    b;
-end while;</code></pre>
+    b
+end while</code></pre>
 <p>is a while loop that iterates as long as <code>e</code> evaluates to
 <code>true</code>.</p>
 <p>Examples:</p>
 <pre class="austral"><code>-- An infinite loop
 while true do
-    doForever();
-end while;</code></pre>
+    doForever()
+end while</code></pre>
 <h2 id="stmt-for">For Loop</h2>
 <p>If <code>i</code> is an identifier, <code>s</code> is an expression
 of type <code>Nat64</code>, <code>f</code> is an expression of type
 <code>Nat64</code>, and <code>b</code> is a statement, and
 <code>s &lt;= f</code>, then:</p>
 <pre class="austral"><code>for i from s to f do
-    b;
-end for;</code></pre>
+    b
+end for</code></pre>
 <p>is a for loop where <code>b</code> is executed once for each value of
 <code>i</code> in the interval <code>[s, f]</code>.</p>
 <p>Examples:</p>
 <pre class="austral"><code>for i from 0 to n do
-    doSomething(i);
-end for;</code></pre>
+    doSomething(i)
+end for</code></pre>
 <h2 id="stmt-borrow">Borrow Statement</h2>
 <p>If <code>X</code> is a variable of a linear type <code>T</code>,
 <code>X'</code> is an identifier, <code>R</code> is an identifier, and
 <code>B</code> is a statement, then:</p>
 <pre class="austral"><code>borrow X as X&#39; in R do
-  B;
-end;</code></pre>
+  B
+end borrow</code></pre>
 <p>Is a borrow statement that borrows the variable <code>X</code> as a
 reference <code>X'</code> with type <code>&amp;[T, R]</code> in a new
 region named <code>R</code>.</p>
@@ -3653,19 +3838,19 @@ dually, the variable <code>X</code> cannot be used in <code>B</code>,
 i.e. while it is borrowed.</p>
 <p>The mutable form of the borrow statement is:</p>
 <pre class="austral"><code>borrow! X as X&#39; in R do
-  B;
-end;</code></pre>
+  B
+end borrow</code></pre>
 <p>The only difference is that the type of <code>X'</code> is
 <code>&amp;![R, T]</code>.</p>
 <h2 id="stmt-discard">Discarding Statement</h2>
 <p>If <code>e</code> is an expression, then:</p>
-<pre class="austral"><code>e;</code></pre>
+<pre class="austral"><code>e</code></pre>
 <p>Evaluates that expression and discards its value.</p>
 <p>Note that discarding statements are illegal where <code>e</code> is
 of a linear type.</p>
 <h2 id="stmt-return">Return Statement</h2>
 <p>If <code>e</code> is an expression, then:</p>
-<pre class="austral"><code>return e;</code></pre>
+<pre class="austral"><code>return e</code></pre>
 <p>Returns from the function with the value <code>e</code>.</p>
 <p>Note that <code>return</code> statements are illegal where there are
 unconsumed linear values.</p>
@@ -3748,8 +3933,8 @@ class="math inline">\(\tau_r\)</span>.</p>
 <p>If <span class="math inline">\(\text{r}\)</span> is the name of a
 record type with slots <span class="math inline">\(\{\text{s}_1: \tau_1,
 \dots, \text{s}_n: \tau_n\}\)</span>, and we have a set of expressions
-<span class="math inline">\(\{e_1: \tau_1,
-\dots, e_n: \tau_n\}\)</span>, then:</p>
+<span class="math inline">\(\{e_1: \tau_1, \dots, e_n:
+\tau_n\}\)</span>, then:</p>
 <p><span class="math display">\[
 \text{r}(\text{s}_1 \Rightarrow e_1, \dots, \text{s}_n \Rightarrow e_n)
 \]</span></p>
@@ -3921,7 +4106,7 @@ and</p>
 region.</p>
 <p>Borrow expressions cannot escape the statement where they appear.
 That is, if we write:</p>
-<pre><code>let r: &amp;[T, R] := &amp;x;</code></pre>
+<pre class="austral"><code>let r: &amp;[T, R] := &amp;x</code></pre>
 <p>This will be rejected by the compiler because the region name
 <code>R</code> is introduced nowhere.</p>
 <h2 id="expr-sizeof">sizeof Expression</h2>
@@ -3975,19 +4160,19 @@ available everywhere.</p>
 for manipulating pointers and memory.</p>
 <h3 id="austral.memory-pointer"><code>Pointer</code> Type</h3>
 <p>Declaration:</p>
-<pre class="austral"><code>type Pointer[T: Type]: Free;</code></pre>
+<pre class="austral"><code>type Pointer[T: Type]: Free</code></pre>
 <p>Description:</p>
 <p>This is the type of nullable pointers.</p>
 <h3 id="austral.memory-nullpointer"><code>nullPointer</code>
 Function</h3>
 <pre class="austral"><code>generic [T: Type]
-function nullPointer(): Pointer[T];</code></pre>
+function nullPointer(): Pointer[T]</code></pre>
 <p>Description:</p>
 <p>Returns the null pointer for a given type.</p>
 <h3 id="austral.memory-allocate"><code>allocate</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function allocate(): Pointer[T];</code></pre>
+function allocate(): Pointer[T]</code></pre>
 <p>Description:</p>
 <p>Allocates enough memory to hold a single value of type
 <code>T</code>. Analogous to <a
@@ -3997,7 +4182,7 @@ href="https://en.cppreference.com/w/c/memory/calloc">calloc</a> with a
 Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function allocateBuffer(count: Index): Pointer[T];</code></pre>
+function allocateBuffer(count: Index): Pointer[T]</code></pre>
 <p>Description:</p>
 <p>Allocates enough memory to hold <code>count</code> items of type
 <code>T</code> in a contiguous chunk of memory. Analogous to <a
@@ -4006,33 +4191,33 @@ href="https://en.cppreference.com/w/c/memory/calloc">calloc</a>.</p>
 <h3 id="austral.memory-load"><code>load</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function load(pointer: Pointer[T]): T;</code></pre>
+function load(pointer: Pointer[T]): T</code></pre>
 <p>Description:</p>
 <p>Dereferences a pointer and returns its value.</p>
 <h3 id="austral.memory-store"><code>store</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function store(pointer: Pointer[T], value: T): Unit;</code></pre>
+function store(pointer: Pointer[T], value: T): Unit</code></pre>
 <p>Description:</p>
 <p>Stores <code>value</code> at the location pointed to by
 <code>pointer</code>.</p>
 <h3 id="austral.memory-deallocate"><code>deallocate</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function deallocate(pointer: Pointer[T]): Unit;</code></pre>
+function deallocate(pointer: Pointer[T]): Unit</code></pre>
 <p>Description:</p>
 <p>Deallocates the given pointer.</p>
 <h3 id="austral.memory-loadread"><code>loadRead</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type, R: Region]
-function loadRead(ref: &amp;[Pointer[T], R]): Reference[T, R];</code></pre>
+function loadRead(ref: &amp;[Pointer[T], R]): Reference[T, R]</code></pre>
 <p>Description:</p>
 <p>Takes a reference to a pointer, and turns it into a reference to the
 pointed-to value.</p>
 <h3 id="austral.memory-loadwrite"><code>loadWrite</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type, R: Region]
-function loadWrite(ref: &amp;![Pointer[T], R]): WriteReference[T, R];</code></pre>
+function loadWrite(ref: &amp;![Pointer[T], R]): WriteReference[T, R]</code></pre>
 <p>Description:</p>
 <p>Takes a write reference to a pointer, and turns it into a write
 reference to the pointed-to value.</p>
@@ -4040,21 +4225,21 @@ reference to the pointed-to value.</p>
 Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function resizeArray(array: Pointer[T], size: Index): Option[Pointer[T]];</code></pre>
+function resizeArray(array: Pointer[T], size: Index): Option[Pointer[T]]</code></pre>
 <p>Description:</p>
 <p>Resizes the given array, returning <code>Some</code> with the new
 location if allocation succeeded, and <code>None</code> otherwise.</p>
 <h3 id="austral.memory-memmove"><code>memmove</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type, U: Type]
-function memmove(source: Pointer[T], destination: Pointer[U], count: Index): Unit;</code></pre>
+function memmove(source: Pointer[T], destination: Pointer[U], count: Index): Unit</code></pre>
 <p>Description:</p>
 <p>Moves the <code>count</code> bytes stored at <code>source</code> to
 <code>destination</code>.</p>
 <h3 id="austral.memory-memcpy"><code>memcpy</code> Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type, U: Type]
-function memcpy(source: Pointer[T], destination: Pointer[U], count: Index): Unit;</code></pre>
+function memcpy(source: Pointer[T], destination: Pointer[U], count: Index): Unit</code></pre>
 <p>Description:</p>
 <p>Copies the <code>count</code> bytes stored at <code>source</code> to
 <code>destination</code>.</p>
@@ -4062,7 +4247,7 @@ function memcpy(source: Pointer[T], destination: Pointer[U], count: Index): Unit
 Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function positiveOffset(pointer: Pointer[T], offset: Index): Pointer[T];</code></pre>
+function positiveOffset(pointer: Pointer[T], offset: Index): Pointer[T]</code></pre>
 <p>Description:</p>
 <p>Applies a positive offset to a pointer. Essentially this is:</p>
 <p><span class="math display">\[
@@ -4072,7 +4257,7 @@ function positiveOffset(pointer: Pointer[T], offset: Index): Pointer[T];</code><
 Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function negativeOffset(pointer: Pointer[T], offset: Index): Pointer[T];</code></pre>
+function negativeOffset(pointer: Pointer[T], offset: Index): Pointer[T]</code></pre>
 <p>Description:</p>
 <p>Applies a negative offset to a pointer. Essentially this is:</p>
 <p><span class="math display">\[
@@ -4083,11 +4268,11 @@ function negativeOffset(pointer: Pointer[T], offset: Index): Pointer[T];</code><
 are imported by every module.</p>
 <h3 id="austral.pervasive-option"><code>Option</code> Type</h3>
 <p>Definition:</p>
-<pre class="austral"><code>union Option[T: Type]: Type is
-    case None;
-    case Some is
-        value: T;
-end;</code></pre>
+<pre class="austral"><code>union Option[T: Type]: Type
+    case None
+    case Some
+        value: T
+end Option</code></pre>
 <p>Description:</p>
 <p>The <code>Option</code> is used to represent values that might be
 empty, for example, the return type of a function that retrieves a value
@@ -4095,12 +4280,12 @@ from a dictionary by key might return <code>None</code> if the key does
 not exist and <code>Some</code> otherwise.</p>
 <h3 id="austral.pervasive-either"><code>Either</code> Type</h3>
 <p>Definition:</p>
-<pre class="austral"><code>union Either[L: Type, R: Type]: Type is
-    case Left is
-        left: L;
-    case Right is
-        right: R;
-end;</code></pre>
+<pre class="austral"><code>union Either[L: Type, R: Type]: Type
+    case Left
+        left: L
+    case Right
+        right: R
+end Either</code></pre>
 <p>Description:</p>
 <p>The <code>Either</code> type is used to represent values which may
 have one of two distinct possibilities. For example, a function might
@@ -4109,20 +4294,20 @@ return a value of type <code>Either[Error, Result]</code>.</p>
 Function</h3>
 <p>Declaration:</p>
 <pre class="austral"><code>generic [T: Type]
-function fixedArraySize(arr: FixedArray[T]): Nat64;</code></pre>
+function fixedArraySize(arr: FixedArray[T]): Nat64</code></pre>
 <p>Description:</p>
 <p>The <code>fixedArraySize</code> function returns the size of a fixed
 array.</p>
 <h3 id="austral.pervasive-abort"><code>abort</code> Function</h3>
 <p>Declaration:</p>
-<pre class="austral"><code>function abort(message: Fixed_Array[Nat8]): Unit;</code></pre>
+<pre class="austral"><code>function abort(message: Fixed_Array[Nat8]): Unit</code></pre>
 <p>Description:</p>
 <p>The <code>abort</code> function prints the given message to standard
 error and aborts the program.</p>
 <h3 id="austral.pervasive-rootcapability"><code>RootCapability</code>
 Type</h3>
 <p>Declaration:</p>
-<pre class="austral"><code>type RootCapability : Linear;</code></pre>
+<pre class="austral"><code>type RootCapability : Linear</code></pre>
 <p>Description:</p>
 <p>The <code>RootCapability</code> type is meant to be the root of the
 capability hierarchy.</p>
@@ -4131,36 +4316,36 @@ type <code>RootCapability</code>. This is the highest permission level,
 available only at the start of the program.</p>
 <h3 id="austral.pervasive-surrenderroot"><code>surrenderRoot</code>
 Function</h3>
-<pre class="austral"><code>function surrenderRoot(cap: RootCapability): Unit;</code></pre>
+<pre class="austral"><code>function surrenderRoot(cap: RootCapability): Unit</code></pre>
 <p>The <code>surrenderRoot</code> function consumes the root capability.
 Beyond this point the program can’t do anything effectful, except
 through unsafe FFI interfaces.</p>
 <h3 id="austral.pervasive-exitcode"><code>ExitCode</code> Type</h3>
-<pre class="austral"><code>union ExitCode: Free is
-    case ExitSuccess;
-    case ExitFailure;
-end;</code></pre>
+<pre class="austral"><code>union ExitCode: Free
+    case ExitSuccess
+    case ExitFailure
+end ExitCode</code></pre>
 <p>The <code>ExitCode</code> type is the return type of entrypoint
 functions.</p>
 <h3 id="austral.pervasive-integer-bound-constants">Integer Bound
 Constants</h3>
 <p>Declarations:</p>
-<pre class="austral"><code>constant maximum_nat8: Nat8;
-constant maximum_nat16: Nat16;
-constant maximum_nat32: Nat32;
-constant maximum_nat64: Nat64;
+<pre class="austral"><code>constant maximum_nat8: Nat8
+constant maximum_nat16: Nat16
+constant maximum_nat32: Nat32
+constant maximum_nat64: Nat64
 
-constant minimum_int8: Int8;
-constant maximum_int8: Int8;
+constant minimum_int8: Int8
+constant maximum_int8: Int8
 
-constant minimum_int16: Int16;
-constant maximum_int16: Int16;
+constant minimum_int16: Int16
+constant maximum_int16: Int16
 
-constant minimum_int32: Int32;
-constant maximum_int32: Int32;
+constant minimum_int32: Int32
+constant maximum_int32: Int32
 
-constant minimum_int64: Int64;
-constant maximum_int64: Int64;</code></pre>
+constant minimum_int64: Int64
+constant maximum_int64: Int64</code></pre>
 <p>Description:</p>
 <p>These constants define the minimum and maximum values that can be
 stored in different integer types.</p>
@@ -4168,12 +4353,12 @@ stored in different integer types.</p>
 id="austral.pervasive-trappingarithmetic"><code>TrappingArithmetic</code>
 Typeclass</h3>
 <p>Definition:</p>
-<pre class="austral"><code>typeclass TrappingArithmetic(T: Type) is
-    method trappingAdd(lhs: T, rhs: T): T;
-    method trappingSubtract(lhs: T, rhs: T): T;
-    method trappingMultiply(lhs: T, rhs: T): T;
-    method trappingDivide(lhs: T, rhs: T): T;
-end;</code></pre>
+<pre class="austral"><code>typeclass TrappingArithmetic(T: Type)
+    method trappingAdd(lhs: T, rhs: T): T
+    method trappingSubtract(lhs: T, rhs: T): T
+    method trappingMultiply(lhs: T, rhs: T): T
+    method trappingDivide(lhs: T, rhs: T): T
+end TrappingArithmetic</code></pre>
 <p>Description:</p>
 <p>The <code>TrappingArithmetic</code> typeclass defines methods for
 performing arithmetic that aborts on overflow errors.</p>
@@ -4181,36 +4366,36 @@ performing arithmetic that aborts on overflow errors.</p>
 id="austral.pervasive-modularithmetic"><code>ModularArithmetic</code>
 Typeclass</h3>
 <p>Definition:</p>
-<pre class="austral"><code>typeclass ModularArithmetic(T: Type) is
-    method modularAdd(lhs: T, rhs: T): T;
-    method modularSubtract(lhs: T, rhs: T): T;
-    method modularMultiply(lhs: T, rhs: T): T;
-    method modularDivide(lhs: T, rhs: T): T;
-end;</code></pre>
+<pre class="austral"><code>typeclass ModularArithmetic(T: Type)
+    method modularAdd(lhs: T, rhs: T): T
+    method modularSubtract(lhs: T, rhs: T): T
+    method modularMultiply(lhs: T, rhs: T): T
+    method modularDivide(lhs: T, rhs: T): T
+end ModularArithmetic</code></pre>
 <p>Description:</p>
 <p>The <code>ModularArithmetic</code> typeclass defines methods for
 performing arithmetic that wraps around without abort on overflow
 errors.</p>
 <h3 id="austral.pervasive-typeclass-instances">Typeclass Instances</h3>
 <p>Declarations:</p>
-<pre class="austral"><code>instance TrappingArithmetic(Nat8);
-instance TrappingArithmetic(Int8);
-instance TrappingArithmetic(Nat16);
-instance TrappingArithmetic(Int16);
-instance TrappingArithmetic(Nat32);
-instance TrappingArithmetic(Int32);
-instance TrappingArithmetic(Nat64);
-instance TrappingArithmetic(Int64);
-instance TrappingArithmetic(Double_Float);
+<pre class="austral"><code>instance TrappingArithmetic(Nat8)
+instance TrappingArithmetic(Int8)
+instance TrappingArithmetic(Nat16)
+instance TrappingArithmetic(Int16)
+instance TrappingArithmetic(Nat32)
+instance TrappingArithmetic(Int32)
+instance TrappingArithmetic(Nat64)
+instance TrappingArithmetic(Int64)
+instance TrappingArithmetic(Double_Float)
 
-instance ModularArithmetic(Nat8);
-instance ModularArithmetic(Int8);
-instance ModularArithmetic(Nat16);
-instance ModularArithmetic(Int16);
-instance ModularArithmetic(Nat32);
-instance ModularArithmetic(Int32);
-instance ModularArithmetic(Nat64);
-instance ModularArithmetic(Int64);</code></pre>
+instance ModularArithmetic(Nat8)
+instance ModularArithmetic(Int8)
+instance ModularArithmetic(Nat16)
+instance ModularArithmetic(Int16)
+instance ModularArithmetic(Nat32)
+instance ModularArithmetic(Int32)
+instance ModularArithmetic(Nat64)
+instance ModularArithmetic(Int64)</code></pre>
 <p>Description:</p>
 <p>These are the built-in instances of the
 <code>TrappingArithmetic</code> and <code>ModularArithmetic</code>
@@ -4228,13 +4413,13 @@ definition.</p>
 <pre><code>double sum(double* array, size_t length);</code></pre>
 <p>The <a href="/spec/declarations#function-declaration">declaration</a>
 of this function would look like:</p>
-<pre><code>function Sum(array: Pointer[Float64], length: Index): Float64;</code></pre>
+<pre class="austral"><code>function Sum(array: Pointer[Float64], length: Index): Float64</code></pre>
 <p>Note that, as in regular functions, the declaration is only needed if
 the function is to be public in the module in which it is defined.</p>
 <p>The definition would look like:</p>
-<pre><code>function Sum(array: Pointer[Float64], length: Index): Float64 is
-    pragma Foreign_Import(External_Name =&gt; &quot;sum&quot;);
-end;</code></pre>
+<pre class="austral"><code>function Sum(array: Pointer[Float64], length: Index): Float64
+    pragma Foreign_Import(External_Name =&gt; &quot;sum&quot;)
+end Sum</code></pre>
 <p>That is, instead of a statement, there is only a
 <code>Foreign_Import</code> pragma, which takes a named argument
 <code>External_Name</code>, which must be a string constant with the
@@ -4249,57 +4434,57 @@ the Austral type on the second column.</p>
 parameter list and return type of a foreign function.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>C Type</th>
 <th>Austral Type</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>unsigned char</code></td>
 <td><code>Bool</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>unsigned char</code></td>
 <td><code>Nat8</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>signed char</code></td>
 <td><code>Int8</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>unsigned short</code></td>
 <td><code>Nat16</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>signed short</code></td>
 <td><code>Int16</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>unsigned int</code></td>
 <td><code>Nat32</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>signed int</code></td>
 <td><code>Int32</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>unsigned long</code></td>
 <td><code>Nat64</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>signed long</code></td>
 <td><code>Int64</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>float</code></td>
 <td><code>Float32</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>double</code></td>
 <td><code>Float64</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>t*</code></td>
 <td><code>Address[t]</code></td>
 </tr>
@@ -4342,6 +4527,39 @@ parameter list and return type of a foreign function.</p>
 <li><code>leading_wavefront_velocity</code></li>
 </ol></li>
 </ol>
+<h1 id="history">History</h1>
+<p><strong>The Austral Language Specification.</strong> By Fernando
+Borretti, 2021–2026. Published by the Austral project, <a
+href="https://austral-lang.org/"
+class="uri">https://austral-lang.org/</a>. The version used here is from
+<a href="https://github.com/austral/austral.github.io"
+class="uri">https://github.com/austral/austral.github.io</a>, commit
+7e7e323.</p>
+<p><strong>The austral-c Language Specification.</strong> 2026–2027. By
+Fernando Borretti, modified by the austral-c project. Published at <a
+href="https://github.com/bkauler/austral-c"
+class="uri">https://github.com/bkauler/austral-c</a>. Changes:</p>
+<ol type="1">
+<li><code>is</code>, the full stop after <code>end module</code>, the
+word <code>body</code>, and the <code>module</code> and
+<code>end module</code> lines are optional. Examples were updated to
+match, without the indentation inside modules.</li>
+<li>Semicolons are no longer required: a statement ends at the end of
+its line. They were removed from the examples and the maths.</li>
+<li>The <a href="#rationale-syntax">syntax rationale</a> was revised to
+match.</li>
+<li>The <a href="#syntax">grammar</a> was rewritten from the austral-c
+parser.</li>
+<li><code>end</code> can name what it closes, and the examples and maths
+now do so.</li>
+<li>A section on <a href="#module-line">the module line</a> was added.
+In the <a href="#module-examples">module examples</a>, stray commas in a
+record were removed, a missing universe and spaces around <code>-</code>
+were added, and <code>pragma Unsafe_Module</code> was moved above the
+<code>module</code> line.</li>
+</ol>
+<p>The pseudo-code in the rationale, which is not Austral, was left as
+it was.</p>
 <h1 id="license">Appendix A: GNU Free Documentation License</h1>
 <p>Version 1.3, 3 November 2008</p>
 <p>Copyright (C) 2000, 2001, 2002, 2007, 2008 Free Software Foundation,
@@ -4722,7 +4940,8 @@ their use in free software.</p>
         </article>
       </div>
       <footer>
-        &copy; 2021&ndash;2022 <a href="https://borretti.me/">Fernando Borretti</a>
+        &copy; 2021&ndash;2026 <a href="https://borretti.me/">Fernando Borretti</a>.
+        Modifications &copy; 2026&ndash;2027 the austral-c contributors.
       </footer>
     </div>
     <script src="https://cdnjs.cloudflare.com/polyfill//v3/polyfill.min.js?features=es6"></script>

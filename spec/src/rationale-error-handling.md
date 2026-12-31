@@ -271,10 +271,10 @@ nothing.
 
 Type classes are enough to implement destructors. We'd have a typeclass:
 
-```
-typeclass Destructable(T) is
-    method destroy(value: T): Unit;
-end;
+```austral
+typeclass Destructable(T)
+    method destroy(value: T): Unit
+end Destructable
 ```
 
 And implement instances for types that need cleanup. Then the compiler inserts

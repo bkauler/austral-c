@@ -9,7 +9,7 @@ The `skip` statement is a no-op;
 Example:
 
 ```austral
-skip;
+skip
 ```
 
 ## Let Statement {#stmt-let}
@@ -18,7 +18,7 @@ If `N` is an identifier, `T` is a type specifier, and `E` is an expression of
 type `T`, then:
 
 ```austral
-let N: T := e;
+let N: T := e
 ```
 
 is a `let` statement which defines a variable with name `N`, type `T`, and
@@ -42,7 +42,7 @@ If `R` is an expression of type `T`, and `T` is a record type with field set
 `{R_1: T_1, ..., R_n: T_n}`, then:
 
 ```austral
-let {R_1: T_1, ..., R_n: T_n} := R;
+let {R_1: T_1, ..., R_n: T_n} := R
 ```
 
 is a let-destructure statement.
@@ -55,7 +55,7 @@ If `R` is an expression of type `T`, and `T` is a record type with field set
 `{R_1: T_1, ..., R_n: T_n}`, and `N_i` is an identifier, then:
 
 ```austral
-let {..., R_i as N_i: T_i, ...} := R;
+let {..., R_i as N_i: T_i, ...} := R
 ```
 
 is a let-destructure statement with renaming. None, some, or all of the
@@ -64,13 +64,13 @@ bindings may be renamed.
 An example of a let-destructure statement with no renaming:
 
 ```austral
-let { symbol: String, Z: Nat8, A: Nat8 } := isotope;
+let { symbol: String, Z: Nat8, A: Nat8 } := isotope
 ```
 
 An example of a let-destructure statement with some bindings renamed:
 
 ```austral
-let { symbol: String, Z as atomic_number: Nat8, A as mass_number: Nat8 } := isotope;
+let { symbol: String, Z as atomic_number: Nat8, A as mass_number: Nat8 } := isotope
 ```
 
 ## Assignment Statement {#stmt-assign}
@@ -78,7 +78,7 @@ let { symbol: String, Z as atomic_number: Nat8, A as mass_number: Nat8 } := isot
 If `P` is an lvalue of type `T` and `E` is an expression of type `T`, then:
 
 ```austral
-P := E;
+P := E
 ```
 
 is an assignment statement that stores the value of `E` in the location denoted by `P`.
@@ -92,15 +92,15 @@ b_n, b_else}` is a set of statements, then:
 
 ```austral
 if e_1 then
-    b_1;
+    b_1
 else if e_2 then
-    b_2;
+    b_2
 ...
 else if e_n then
-    b_n;
+    b_n
 else
-    b_else;
-end if;
+    b_else
+end if
 ```
 
 Is the general form of an `if` statement.
@@ -109,42 +109,42 @@ An example `if` statement with a single branch:
 
 ```austral
 if test() then
-    doSomething();
-end if;
+    doSomething()
+end if
 ```
 
 An example `if` statement with a `true` branch and a `false` branch:
 
 ```austral
 if test() then
-    doSomething();
+    doSomething()
 else
-    doSomethingElse();
-end if;
+    doSomethingElse()
+end if
 ```
 
 An example `if` statement with three conditions and an else branch:
 
 ```austral
 if a() then
-    doA();
+    doA()
 else if b() then
-    doB();
+    doB()
 else if c() then
     doB()
 else
-    doElse();
-end if;
+    doElse()
+end if
 ```
 
 An example `if` statement with two conditions and no else branch:
 
 ```austral
 if a() then
-    doA();
+    doA()
 else if b() then
-    doB();
-end if;
+    doB()
+end if
 ```
 
 ## Case Statement {#stmt-case}
@@ -156,11 +156,11 @@ set of statements, then:
 ```austral
 case E of
     when C_1(S_11: T_11, S_12: T_12, ..., S_1m: T_1m) do
-        B_1;
+        B_1
     ...
     when C_n(S_n1: T_n1, S_n2: T_n2, ..., S_nm: T_nm) do
-        B_n;
-end case;
+        B_n
+end case
 ```
 
 is a `case` statement.
@@ -173,45 +173,45 @@ for that slot.
 An example of using the `case` statement on a union whose cases have no slots:
 
 ```austral
-union Color: Free is
-    case Red;
-    case Green;
-    case Blue;
-end;
+union Color: Free
+    case Red
+    case Green
+    case Blue
+end Color
 
-let C : Color := Red();
+let C : Color := Red()
 case C of
     when Red do
-        ...;
+        ...
     when Green do
-        ...;
+        ...
     when Blue do
-        ...;
-end case;
+        ...
+end case
 ```
 
 An example of using the `Option` type:
 
 ```austral
-let o: Option[Int32] := Some(10);
+let o: Option[Int32] := Some(10)
 case o of
     when Some(value: Integer_32) do
         -- Do something with `value`.
     when None do
         -- Handle the empty case.
-end case;
+end case
 ```
 
 An example of using the `Either` type:
 
 ```austral
-let e: Either[Bool, Int32] := Right(right => 10);
+let e: Either[Bool, Int32] := Right(right => 10)
 case e of
     when Left(left: Bool) do
         -- Do something with `left`.
     when Right(right: Int32) do
         -- Do something with `right`.
-end case;
+end case
 ```
 
 Since there are likely to be collisions between union case slot names and existing
@@ -226,9 +226,9 @@ set of statements, and `N_ij` is an identifier, then:
 case E of
     ...
     when C_i(..., S_ij as N_ij: T_ij, ...) do
-        B_i;
+        B_i
     ...
-end case;
+end case
 ```
 
 is a `case` statement with renaming. None, some, or all of the bindings may be
@@ -242,7 +242,7 @@ case response of
         -- do something with the response payload
     when None do
         -- handle the failure case
-end case;
+end case
 ```
 
 ## While Loop {#stmt-while}
@@ -251,8 +251,8 @@ If `e` is an expression of type `Bool` and `b` is a statement, then:
 
 ```austral
 while e do
-    b;
-end while;
+    b
+end while
 ```
 
 is a while loop that iterates as long as `e` evaluates to `true`.
@@ -262,8 +262,8 @@ Examples:
 ```austral
 -- An infinite loop
 while true do
-    doForever();
-end while;
+    doForever()
+end while
 ```
 
 ## For Loop {#stmt-for}
@@ -273,8 +273,8 @@ expression of type `Nat64`, and `b` is a statement, and `s <= f`, then:
 
 ```austral
 for i from s to f do
-    b;
-end for;
+    b
+end for
 ```
 
 is a for loop where `b` is executed once for each value of `i` in the interval
@@ -284,8 +284,8 @@ Examples:
 
 ```austral
 for i from 0 to n do
-    doSomething(i);
-end for;
+    doSomething(i)
+end for
 ```
 
 ## Borrow Statement {#stmt-borrow}
@@ -295,8 +295,8 @@ identifier, and `B` is a statement, then:
 
 ```austral
 borrow X as X' in R do
-  B;
-end;
+  B
+end borrow
 ```
 
 Is a borrow statement that borrows the variable `X` as a reference `X'` with
@@ -309,8 +309,8 @@ The mutable form of the borrow statement is:
 
 ```austral
 borrow! X as X' in R do
-  B;
-end;
+  B
+end borrow
 ```
 
 The only difference is that the type of `X'` is `&![R, T]`.
@@ -320,7 +320,7 @@ The only difference is that the type of `X'` is `&![R, T]`.
 If `e` is an expression, then:
 
 ```austral
-e;
+e
 ```
 
 Evaluates that expression and discards its value.
@@ -332,7 +332,7 @@ Note that discarding statements are illegal where `e` is of a linear type.
 If `e` is an expression, then:
 
 ```austral
-return e;
+return e
 ```
 
 Returns from the function with the value `e`.

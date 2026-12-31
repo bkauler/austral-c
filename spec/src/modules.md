@@ -37,7 +37,7 @@ Imports are the mechanism through which declarations from other modules are
 brought into an Austral module.
 
 Imports appear at the top of both the module interface and module body files,
-before the `module` or `module body` keywords.
+before the `module` line, if there is one.
 
 An import statement has the general form:
 
@@ -46,7 +46,7 @@ $$
 \text{p}_1 ~ \text{as} ~ \text{l}_1,
 \dots,
 \text{n}_n ~ \text{as} ~ \text{l}_n
-);
+)
 $$
 
 Where:
@@ -68,7 +68,7 @@ $$
 \text{p}_1,
 \dots,
 \text{p}_n
-);
+)
 $$
 
 If an identifier $p$ is imported without a nickname, references to $p$ in the
@@ -84,8 +84,8 @@ Import nicknames serve a dual purpose:
 
    $$
    \begin{aligned}
-   ~\text{import} ~ A ~ (\text{p} ~ \text{as} ~ \text{a});\\
-   ~\text{import} ~ B ~ (\text{p} ~ \text{as} ~ \text{b});
+   ~\text{import} ~ A ~ (\text{p} ~ \text{as} ~ \text{a})\\
+   ~\text{import} ~ B ~ (\text{p} ~ \text{as} ~ \text{b})
    \end{aligned}
    $$
 
@@ -108,79 +108,85 @@ To specify that a module is unsafe, the `Unsafe_Module` pragma must be used in
 the module body. For example:
 
 ```austral
-module body Example is
-    pragma Unsafe_Module;
+pragma Unsafe_Module
+module Example
 
-    -- Can import from `Austral.Memory`, etc.
-end module body.
+-- Can import from `Austral.Memory`, etc.
 ```
+
+## The Module Line {#module-line}
+
+A file may name its module with a line `module Name` (in a module body file,
+`module body Name` is also accepted). The line is optional: without it, the
+files `Name.aui` and `Name.aum` are the module `Name`. It is needed when the
+module name differs from the file name, as with `Example.HelloWorld` in
+`HelloWorld.aum`. A module with this line may close with `end module` or
+`end module Name`, which is optional too.
 
 ## Examples {#module-examples}
 
 Given the following interface file:
 
 ```austral
-module Example is
-    -- The constant `c` is importable, but the interface
-    -- doesn't know its value.
-    constant c : Float32;
+module Example
+-- The constant `c` is importable, but the interface
+-- doesn't know its value.
+constant c : Float32
 
-    -- Modules that import `R` can access the fields
-    -- `x` and `y` directly, because it is a public record.
-    record R: Free is
-        x: Int32,
-        y: Int32
-    end;
+-- Modules that import `R` can access the fields
+-- `x` and `y` directly, because it is a public record.
+record R: Free
+    x: Int32
+    y: Int32
+end R
 
-    -- Modules can refer to the type T, but don't know
-    -- how it's implemented, and therefore can't construct
-    -- instances of it without going through the API.
-    type T;
+-- Modules can refer to the type T, but don't know
+-- how it's implemented, and therefore can't construct
+-- instances of it without going through the API.
+type T: Free
 
-    -- Functions can only be declared, not defined, in
-    -- interface files.
-    function fact(n: Nat32): Nat32;
+-- Functions can only be declared, not defined, in
+-- interface files.
+function fact(n: Nat32): Nat32
 
-    -- Type classes must be defined with the full set of
-    -- methods.
-    typeclass Class(T: Type) is
-        method foo(x: T): T;
-    end;
+-- Type classes must be defined with the full set of
+-- methods.
+typeclass Class(T: Type)
+    method foo(x: T): T
+end Class
 
-    -- Instances are simply declared.
-    instance Class(Int32);
-end.
+-- Instances are simply declared.
+instance Class(Int32)
 ```
 
 The following is a module definition that satisfies the interface:
 
 ```austral
-module Example is
-    constant c : Float32 := 3.14;
+module Example
+constant c : Float32 := 3.14
 
-    -- Record `R` doesn't have to be redefined here,
-    -- because it's already defined in the module interface.
+-- Record `R` doesn't have to be redefined here,
+-- because it's already defined in the module interface.
 
-    -- Type `T`, however, has to be defined. In this case
-    -- it's a record.
-    record T: Free is
-        hidden: Bool;
-    end;
+-- Type `T`, however, has to be defined. In this case
+-- it's a record.
+record T: Free
+    hidden: Bool
+end T
 
-    -- Function bodies must appear in the module body.
-    function fact(n: Nat32): Nat32 is
-        if n = 0 then
-            return 1;
-        else
-            return n * fact(n-1);
-        end if;
-    end;
+-- Function bodies must appear in the module body.
+function fact(n: Nat32): Nat32
+    if n = 0 then
+        return 1
+    else
+        return n * fact(n - 1)
+    end if
+end fact
 
-    -- Type class instances must be defined here:
-    instance Class(Int32) is
-        method foo(x: Int32): Int32 is
-            return x;
-        end;
-    end;
-end.
+-- Type class instances must be defined here:
+instance Class(Int32)
+    method foo(x: Int32): Int32
+        return x
+    end foo
+end Class
 ```

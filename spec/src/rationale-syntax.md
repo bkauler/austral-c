@@ -25,7 +25,7 @@ Austral's syntax is characterized by:
 
 4. Verbose names are preferred over inscrutable abbreviations.
 
-5. Statements are terminated by semicolons.
+5. Statements end at the end of the line.
 
 These decisions will be justified individually.
 
@@ -182,27 +182,27 @@ insert the code there. This is manual and error-prone.
 Consider the equivalent in an Ada-like syntax:
 
 ```
-function f() is
-    for (int i = 0; i < N; i++) do
-        if (test()) then
-            for( int j = 0; j < N; j++) do
-                if (test()) then
-                    g();
-                end if;
-            end for;
-        end if;
-    end for;
-end f;
+function f(): Unit
+    for i from 0 to n do
+        if test() then
+            for j from 0 to n do
+                if test() then
+                    g()
+                end if
+            end for
+        end if
+    end for
+end f
 ```
 
 Then, even if the code spans multiple pages, finding the second `for` loop is easy:
 
 ```
-                end if;
-            end for;
-        end if;
-    end for;
-end f;
+                end if
+            end for
+        end if
+    end for
+end f
 ```
 
 We have, from top to bottom:
@@ -211,7 +211,7 @@ We have, from top to bottom:
 2. The end of the second `for` loop.
 3. The end of the first `if` statement.
 4. The end of the first `for` loop.
-5. The end of the function `f`.
+5. The end of the function.
 
 Thus, delimiters which include the name of the construct they terminate involve
 more typing, but make code more readable.
@@ -228,9 +228,11 @@ or,
 </table> // user data table
 ```
 
-However, declarations end with a simple `end`, not including the name of the
-declaration construct. This is because declarations are rarely nested, and
-including the name of the declaration would be unnecessarily verbose.
+The original Austral ends declarations with a plain `end`, arguing that they are
+rarely nested, so naming them would be unnecessarily verbose. austral-c lets
+`end` name what it closes, as in `end f` above. The name is optional, but
+recommended: it shows where a long declaration ends, and a name that does not
+match is reported as an error.
 
 ### Terseness versus Verbosity {#terseness}
 
@@ -238,28 +240,43 @@ The rule is: verbose enough to be readable without context, terse enough that
 people will not be discouraged from factoring code into many small functions and
 types.
 
-### Semicolons {#semicolons}
+### Lines and Semicolons {#semicolons}
 
-It is a common misconception that semicolons are needed for the compiler to know
-where a statement or expression ends. That is: that without semicolons,
-languages would be ambiguous. This obviously depends on the language grammar,
-but in the case of Austral it is not true, and the grammar would remain
-unambiguous even without semicolons.
+The original Austral requires a semicolon after every statement. austral-c does
+not: a statement ends at the end of its line, and `;` is needed only to put two
+statements on one line, as in a shell.
 
-The purpose of the semicolon is to provide _redundancy_, which aids both reading
-and parser error recovery. For example, in the following code:
+The original design argued that semicolons are not needed to make the grammar
+unambiguous, but that they provide _redundancy_, which helps both the reader and
+the parser's error recovery. For example:
 
 ```
-let x : T := f(a, b, c;
+let x : T := f(a, b, c
 ```
 
-The programmer has forgotten the closing parenthesis in a function
-call. However, the parser can report the error as soon as it encounters the
-semicolon.
+Here the programmer has forgotten the closing parenthesis. The line break gives
+much of the same redundancy that the semicolon did: the list of arguments can
+only continue with a comma or `)`, so the error is reported.
 
-For many people, semicolons represent the distinction between an old and crusty
-language and a modern one, in which case the semicolon serves a function similar
-to the use of Comic Sans by the OpenBSD project.
+Removing semicolons without any rule in their place would not be safe. If line
+breaks meant nothing, then a forgotten operator, as in `let t: Int32 := a b`,
+could be read as two things in a row. austral-c therefore has three rules:
+
+1. A statement ends at the end of its line, at a `;`, or before a closing word.
+2. A binary operator, and the `(` of a call, must be on the same line as what
+   comes before it, so a line cannot silently continue the line above.
+3. A value on its own is not a statement. Only calls, borrows and `@embed` can
+   have their results discarded.
+
+### Fewer Words {#fewer-words}
+
+The original Austral writes `is` between a heading and its contents, and a full
+stop after `end module` and `end module body`. It also wraps each file in a
+module, indenting all of its contents, though a file holds only one module and
+is already named. In austral-c these are optional: `is`, the full stop, the word
+`body`, and the `module` and `end module` lines. None of them tells the compiler
+or the reader anything it cannot see otherwise. The original syntax is still
+accepted for now, and will be removed later.
 
 ### Syntax of Type Declarations {#syntax-rationale-type-decl}
 
@@ -270,13 +287,13 @@ from types to a new type.
 Where function declarations look like this:
 
 $$
-\text{function} ~ \text{f} ( \text{p}_1: \tau_1, \dots, \text{p}_1: \tau_1 ): \tau_r ;
+\text{function} ~ \text{f} ( \text{p}_1: \tau_1, \dots, \text{p}_1: \tau_1 ): \tau_r
 $$
 
 A type declaration looks like:
 
 $$
-\text{type} ~ \tau [ \text{p}_1: k, \dots, \text{p}_1: k ]: u ;
+\text{type} ~ \tau [ \text{p}_1: k, \dots, \text{p}_1: k ]: u
 $$
 
 Here, type parameters are analogous to value parameters, kinds are analogous to

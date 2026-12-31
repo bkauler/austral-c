@@ -47,7 +47,7 @@ with it, you must meet the GPL's terms.
     examples/  example programs (`make examples`)
     test/      test programs (`make test`)
     docs/      problems found in the original compiler and library
-    spec/      the Austral language specification, by Fernando Borretti
+    spec/      the austral-c language specification, adapted from Fernando Borretti's
 
 ## Syntax
 austral-c uses a lighter syntax than the original:

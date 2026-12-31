@@ -294,8 +294,8 @@ where `R` is a nameless region.
 Borrow expressions cannot escape the statement where they appear. That is, if we
 write:
 
-```
-let r: &[T, R] := &x;
+```austral
+let r: &[T, R] := &x
 ```
 
 This will be rejected by the compiler because the region name `R` is introduced

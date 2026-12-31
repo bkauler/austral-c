@@ -10,18 +10,18 @@ instances of the same typeclass for the same type, or for overlapping type
 parameters. So, the following are prohibited:
 
 ```austral
-instance TC(Nat32);
-instance TC(Nat32);
+instance TC(Nat32)
+instance TC(Nat32)
 ```
 
 But also these:
 
 ```austral
 generic [T: Type]
-instance TC(Pointer[T]);
+instance TC(Pointer[T])
 
 generic [T: Linear]
-instance TC(Pointer[T]);
+instance TC(Pointer[T])
 ```
 
 Enforcing uniqueness, however, does not require loading the entire program in
@@ -47,18 +47,18 @@ This section describes how an instance is resolved from a method call.
 Consider a typeclass:
 
 ```austral
-typeclass Printable(T: Free) is
-    method Print(t: T): Unit;
-end;
+typeclass Printable(T: Free)
+    method Print(t: T): Unit
+end Printable
 ```
 
 And a set of instances:
 
 ```austral
-instance Printable(Unit);
-instance Printable(Bool);
+instance Printable(Unit)
+instance Printable(Bool)
 generic [U: Type]
-instance Printable(Pointer[U]);
+instance Printable(Pointer[U])
 ```
 
 Then, given a call like `Print(true)`, we know `Print` is a method in the

@@ -78,7 +78,7 @@ listed class.
 
 For example:
 
-```
+```austral
 generic [T: Free(Printable, TotalEquality)]
 function ...
 ```
@@ -100,9 +100,9 @@ In the case of generic types, we often want to postpone the decision of which
 universe the type belongs to. For example:
 
 ```austral
-record Singleton[T: Type]: ??? is
+record Singleton[T: Type]: ???
     value: T
-end;
+end Singleton
 ```
 
 Here, the type parameter `T` can accept types in both the `Free` and `Linear`
@@ -113,9 +113,9 @@ universe, since that is the lowest common denominator.
 However, Austral lets us do this:
 
 ```austral
-record Singleton[T: Type]: Type is
+record Singleton[T: Type]: Type
     value: T
-end;
+end Singleton
 ```
 
 When `Type` appears as the declared universe of a type, it is not a universe,
@@ -131,7 +131,7 @@ The following types are built into austral and available to all code.
 ### Unit {#unit}
 
 ```austral
-type Unit: Free;
+type Unit: Free
 ```
 
 `Unit` is the type of functions that return no useful value. The only value of
@@ -140,7 +140,7 @@ type `Unit` is the constant `nil`.
 ### Boolean {#boolean}
 
 ```austral
-type Bool: Free;
+type Bool: Free
 ```
 
 `Bool` is the type of logical and comparison operators.
@@ -170,8 +170,8 @@ The `Index` type is the type of array indices.
 ### Floating Point Types {#floats}
 
 ```austral
-type Float32: Free;
-type Float64: Free;
+type Float32: Free
+type Float64: Free
 ```
 
 The two floating-point types are `Float32` and `Float64`.
@@ -179,7 +179,7 @@ The two floating-point types are `Float32` and `Float64`.
 ### Read-Only Reference {#read-ref}
 
 ```austral
-type Reference[T: Linear, R: Region]: Free;
+type Reference[T: Linear, R: Region]: Free
 ```
 
 The type `Reference` is the type of read-only references to linear
@@ -190,7 +190,7 @@ Syntactic sugar is available: `&[T, R]` expands to `Reference[T, R]`.
 ### Read-Write Reference {#write-ref}
 
 ```austral
-type WriteReference[T: Linear, R: Region]: Free;
+type WriteReference[T: Linear, R: Region]: Free
 ```
 
 The type `WriteReference` is the type of read-write references to linear
@@ -201,7 +201,7 @@ Syntactic sugar is available: `&![T, R]` expands to `WriteReference[T, R]`.
 ### Root Capability {#root-capability}
 
 ```austral
-type RootCapability: Linear;
+type RootCapability: Linear
 ```
 
 The type `RootCapability` is the root of the capability hierarchy. It is the
@@ -210,7 +210,7 @@ type of the first parameter to the entrypoint function.
 ### Fixed-Size Arrays {#fixed-array}
 
 ```austral
-type FixedArray[T: Free]: Free;
+type FixedArray[T: Free]: Free
 ```
 
 `FixedArray` is the type of arrays whose size is fixed, but not necessarily

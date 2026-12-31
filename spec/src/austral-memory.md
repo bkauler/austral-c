@@ -7,7 +7,7 @@ The `Austral.Memory` module contains types and functions for manipulating pointe
 Declaration:
 
 ```austral
-type Pointer[T: Type]: Free;
+type Pointer[T: Type]: Free
 ```
 
 Description:
@@ -18,7 +18,7 @@ This is the type of nullable pointers.
 
 ```austral
 generic [T: Type]
-function nullPointer(): Pointer[T];
+function nullPointer(): Pointer[T]
 ```
 
 Description:
@@ -31,7 +31,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function allocate(): Pointer[T];
+function allocate(): Pointer[T]
 ```
 
 Description:
@@ -46,7 +46,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function allocateBuffer(count: Index): Pointer[T];
+function allocateBuffer(count: Index): Pointer[T]
 ```
 
 Description:
@@ -62,7 +62,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function load(pointer: Pointer[T]): T;
+function load(pointer: Pointer[T]): T
 ```
 
 Description:
@@ -75,7 +75,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function store(pointer: Pointer[T], value: T): Unit;
+function store(pointer: Pointer[T], value: T): Unit
 ```
 
 Description:
@@ -88,7 +88,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function deallocate(pointer: Pointer[T]): Unit;
+function deallocate(pointer: Pointer[T]): Unit
 ```
 
 Description:
@@ -101,7 +101,7 @@ Declaration:
 
 ```austral
 generic [T: Type, R: Region]
-function loadRead(ref: &[Pointer[T], R]): Reference[T, R];
+function loadRead(ref: &[Pointer[T], R]): Reference[T, R]
 ```
 
 Description:
@@ -115,7 +115,7 @@ Declaration:
 
 ```austral
 generic [T: Type, R: Region]
-function loadWrite(ref: &![Pointer[T], R]): WriteReference[T, R];
+function loadWrite(ref: &![Pointer[T], R]): WriteReference[T, R]
 ```
 
 Description:
@@ -129,7 +129,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function resizeArray(array: Pointer[T], size: Index): Option[Pointer[T]];
+function resizeArray(array: Pointer[T], size: Index): Option[Pointer[T]]
 ```
 
 Description:
@@ -143,7 +143,7 @@ Declaration:
 
 ```austral
 generic [T: Type, U: Type]
-function memmove(source: Pointer[T], destination: Pointer[U], count: Index): Unit;
+function memmove(source: Pointer[T], destination: Pointer[U], count: Index): Unit
 ```
 
 Description:
@@ -156,7 +156,7 @@ Declaration:
 
 ```austral
 generic [T: Type, U: Type]
-function memcpy(source: Pointer[T], destination: Pointer[U], count: Index): Unit;
+function memcpy(source: Pointer[T], destination: Pointer[U], count: Index): Unit
 ```
 
 Description:
@@ -169,7 +169,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function positiveOffset(pointer: Pointer[T], offset: Index): Pointer[T];
+function positiveOffset(pointer: Pointer[T], offset: Index): Pointer[T]
 ```
 
 Description:
@@ -186,7 +186,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function negativeOffset(pointer: Pointer[T], offset: Index): Pointer[T];
+function negativeOffset(pointer: Pointer[T], offset: Index): Pointer[T]
 ```
 
 Description:

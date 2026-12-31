@@ -7,11 +7,11 @@ The `Austral.Pervasive` module exports declarations which are imported by every 
 Definition:
 
 ```austral
-union Option[T: Type]: Type is
-    case None;
-    case Some is
-        value: T;
-end;
+union Option[T: Type]: Type
+    case None
+    case Some
+        value: T
+end Option
 ```
 
 Description:
@@ -25,12 +25,12 @@ return `None` if the key does not exist and `Some` otherwise.
 Definition:
 
 ```austral
-union Either[L: Type, R: Type]: Type is
-    case Left is
-        left: L;
-    case Right is
-        right: R;
-end;
+union Either[L: Type, R: Type]: Type
+    case Left
+        left: L
+    case Right
+        right: R
+end Either
 ```
 
 Description:
@@ -45,7 +45,7 @@ Declaration:
 
 ```austral
 generic [T: Type]
-function fixedArraySize(arr: FixedArray[T]): Nat64;
+function fixedArraySize(arr: FixedArray[T]): Nat64
 ```
 
 Description:
@@ -57,7 +57,7 @@ The `fixedArraySize` function returns the size of a fixed array.
 Declaration:
 
 ```austral
-function abort(message: Fixed_Array[Nat8]): Unit;
+function abort(message: Fixed_Array[Nat8]): Unit
 ```
 
 Description:
@@ -70,7 +70,7 @@ program.
 Declaration:
 
 ```austral
-type RootCapability : Linear;
+type RootCapability : Linear
 ```
 
 Description:
@@ -84,7 +84,7 @@ start of the program.
 ### `surrenderRoot` Function {#austral.pervasive-surrenderroot}
 
 ```austral
-function surrenderRoot(cap: RootCapability): Unit;
+function surrenderRoot(cap: RootCapability): Unit
 ```
 
 The `surrenderRoot` function consumes the root capability. Beyond this point the
@@ -93,10 +93,10 @@ program can't do anything effectful, except through unsafe FFI interfaces.
 ### `ExitCode` Type {#austral.pervasive-exitcode}
 
 ```austral
-union ExitCode: Free is
-    case ExitSuccess;
-    case ExitFailure;
-end;
+union ExitCode: Free
+    case ExitSuccess
+    case ExitFailure
+end ExitCode
 ```
 
 The `ExitCode` type is the return type of entrypoint functions.
@@ -106,22 +106,22 @@ The `ExitCode` type is the return type of entrypoint functions.
 Declarations:
 
 ```austral
-constant maximum_nat8: Nat8;
-constant maximum_nat16: Nat16;
-constant maximum_nat32: Nat32;
-constant maximum_nat64: Nat64;
+constant maximum_nat8: Nat8
+constant maximum_nat16: Nat16
+constant maximum_nat32: Nat32
+constant maximum_nat64: Nat64
 
-constant minimum_int8: Int8;
-constant maximum_int8: Int8;
+constant minimum_int8: Int8
+constant maximum_int8: Int8
 
-constant minimum_int16: Int16;
-constant maximum_int16: Int16;
+constant minimum_int16: Int16
+constant maximum_int16: Int16
 
-constant minimum_int32: Int32;
-constant maximum_int32: Int32;
+constant minimum_int32: Int32
+constant maximum_int32: Int32
 
-constant minimum_int64: Int64;
-constant maximum_int64: Int64;
+constant minimum_int64: Int64
+constant maximum_int64: Int64
 ```
 
 Description:
@@ -134,12 +134,12 @@ different integer types.
 Definition:
 
 ```austral
-typeclass TrappingArithmetic(T: Type) is
-    method trappingAdd(lhs: T, rhs: T): T;
-    method trappingSubtract(lhs: T, rhs: T): T;
-    method trappingMultiply(lhs: T, rhs: T): T;
-    method trappingDivide(lhs: T, rhs: T): T;
-end;
+typeclass TrappingArithmetic(T: Type)
+    method trappingAdd(lhs: T, rhs: T): T
+    method trappingSubtract(lhs: T, rhs: T): T
+    method trappingMultiply(lhs: T, rhs: T): T
+    method trappingDivide(lhs: T, rhs: T): T
+end TrappingArithmetic
 ```
 
 Description:
@@ -152,12 +152,12 @@ that aborts on overflow errors.
 Definition:
 
 ```austral
-typeclass ModularArithmetic(T: Type) is
-    method modularAdd(lhs: T, rhs: T): T;
-    method modularSubtract(lhs: T, rhs: T): T;
-    method modularMultiply(lhs: T, rhs: T): T;
-    method modularDivide(lhs: T, rhs: T): T;
-end;
+typeclass ModularArithmetic(T: Type)
+    method modularAdd(lhs: T, rhs: T): T
+    method modularSubtract(lhs: T, rhs: T): T
+    method modularMultiply(lhs: T, rhs: T): T
+    method modularDivide(lhs: T, rhs: T): T
+end ModularArithmetic
 ```
 
 Description:
@@ -170,24 +170,24 @@ wraps around without abort on overflow errors.
 Declarations:
 
 ```austral
-instance TrappingArithmetic(Nat8);
-instance TrappingArithmetic(Int8);
-instance TrappingArithmetic(Nat16);
-instance TrappingArithmetic(Int16);
-instance TrappingArithmetic(Nat32);
-instance TrappingArithmetic(Int32);
-instance TrappingArithmetic(Nat64);
-instance TrappingArithmetic(Int64);
-instance TrappingArithmetic(Double_Float);
+instance TrappingArithmetic(Nat8)
+instance TrappingArithmetic(Int8)
+instance TrappingArithmetic(Nat16)
+instance TrappingArithmetic(Int16)
+instance TrappingArithmetic(Nat32)
+instance TrappingArithmetic(Int32)
+instance TrappingArithmetic(Nat64)
+instance TrappingArithmetic(Int64)
+instance TrappingArithmetic(Double_Float)
 
-instance ModularArithmetic(Nat8);
-instance ModularArithmetic(Int8);
-instance ModularArithmetic(Nat16);
-instance ModularArithmetic(Int16);
-instance ModularArithmetic(Nat32);
-instance ModularArithmetic(Int32);
-instance ModularArithmetic(Nat64);
-instance ModularArithmetic(Int64);
+instance ModularArithmetic(Nat8)
+instance ModularArithmetic(Int8)
+instance ModularArithmetic(Nat16)
+instance ModularArithmetic(Int16)
+instance ModularArithmetic(Nat32)
+instance ModularArithmetic(Int32)
+instance ModularArithmetic(Nat64)
+instance ModularArithmetic(Int64)
 ```
 
 Description:

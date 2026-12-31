@@ -61,21 +61,20 @@ Let's consider some examples.
 Consider a non-capability-secure filesystem API:
 
 ```austral
-module Files is
-    -- File and directory paths.
-    type Path: Linear;
+module Files
+-- File and directory paths.
+type Path: Linear
 
-    -- Creating and disposing of paths.
-    function makePath(value: String): Path;
-    function disposePath(path: Path): Unit;
+-- Creating and disposing of paths.
+function makePath(value: String): Path
+function disposePath(path: Path): Unit
 
-    -- Reading and writing.
-    generic [R: Region]
-    function readFile(path: &[Path, R]): String;
+-- Reading and writing.
+generic [R: Region]
+function readFile(path: &[Path, R]): String
 
-    generic [R: Region]
-    function writeFile(path: &![Path, R], content: String): Unit;
-end module.
+generic [R: Region]
+function writeFile(path: &![Path, R], content: String): Unit
 ```
 
 (Error handling etc. omitted for clarity.)
@@ -86,8 +85,8 @@ read the contents of `/etc/passwd`, or any file in the filesystem that the
 process has access to, like so:
 
 ```austral
-let p: Path := makePath("/etc/passwd");
-let secrets: String := readFile(&p);
+let p: Path := makePath("/etc/passwd")
+let secrets: String := readFile(&p)
 -- Send this over the network, using an
 -- equally capability-insecure network
 -- API.
@@ -101,28 +100,27 @@ server, that means confidential business information.
 What does a capability-secure filesystem API look like? Like this:
 
 ```austral
-module Files is
-    type Path: Linear;
+module Files
+type Path: Linear
 
-    -- The filesystem access capability.
-    type Filesystem: Linear;
+-- The filesystem access capability.
+type Filesystem: Linear
 
-    -- Given a filesystem access capability,
-    -- get the root directory.
-    generic [R: Region]
-    function getRoot(fs: &[Filesystem, R]): Path;
+-- Given a filesystem access capability,
+-- get the root directory.
+generic [R: Region]
+function getRoot(fs: &[Filesystem, R]): Path
 
-    -- Given a directory path, append a directory or
-    -- file name at the end.
-    function append(path: Path, name: String): Path;
+-- Given a directory path, append a directory or
+-- file name at the end.
+function append(path: Path, name: String): Path
 
-    -- Reading and writing.
-    generic [R: Region]
-    function readFile(path: &[Path, R]): String;
+-- Reading and writing.
+generic [R: Region]
+function readFile(path: &[Path, R]): String
 
-    generic [R: Region]
-    function writeFile(path: &![Path, R], content: String): Unit;
-end module.
+generic [R: Region]
+function writeFile(path: &![Path, R], content: String): Unit
 ```
 
 This demonstrates the hieararchical nature of capabilities, and how granular we
@@ -160,10 +158,10 @@ capability-secure filesystem API, we'd add a couple of functions:
 -- Acquire the filesystem capability, when the client can
 -- provide proof that they have the root capability.
 generic [R: Region]
-function getFilesystem(root: &[RootCapability, R]): Filesystem;
+function getFilesystem(root: &[RootCapability, R]): Filesystem
 
 -- Relinquish the filesystem capability.
-function releaseFilesystem(fs: Filesystem): Unit;
+function releaseFilesystem(fs: Filesystem): Unit
 ```
 
 And we can use it like so:
@@ -176,33 +174,33 @@ import Files (
     Path,
     getRoot,
     append,
-);
+)
 import Dependency (
     doSomething
-);
+)
 
-function main(root: Root_Capability): ExitCode is
+function main(root: Root_Capability): ExitCode
     -- Acquire a filesystem capability.
-    let fs: Filesystem := getFilesystem(&root);
+    let fs: Filesystem := getFilesystem(&root)
     -- Get the root directory.
-    let r: Path := getRoot(&fs);
+    let r: Path := getRoot(&fs)
     -- Get the path to the `/var` directory.
-    let p: Path := Append(p, "var");
+    let p: Path := Append(p, "var")
     -- Do something with the path to the `/var`
     -- directory, confident that nothing this
     -- dependency does can go outside `/var`.
-    doSomething(p);
+    doSomething(p)
     -- Afterwards, relinquish the filesystem
     -- capability.
-    releaseFilesystem(fs);
+    releaseFilesystem(fs)
     -- Surrender the root capability. Beyond
     -- this point, the program can't do anything
     -- effectful.
-    surrenderRoot(root);
+    surrenderRoot(root)
     -- Finally, end the program by returning
     -- the success status code.
-    return ExitSuccess();
-end;
+    return ExitSuccess()
+end main
 ```
 
 ### The FFI Boundary {#capabilities-ffi-boundary}

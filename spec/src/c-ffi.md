@@ -16,8 +16,8 @@ double sum(double* array, size_t length);
 The [declaration](/spec/declarations#function-declaration) of this function
 would look like:
 
-```
-function Sum(array: Pointer[Float64], length: Index): Float64;
+```austral
+function Sum(array: Pointer[Float64], length: Index): Float64
 ```
 
 Note that, as in regular functions, the declaration is only needed if the
@@ -25,10 +25,10 @@ function is to be public in the module in which it is defined.
 
 The definition would look like:
 
-```
-function Sum(array: Pointer[Float64], length: Index): Float64 is
-    pragma Foreign_Import(External_Name => "sum");
-end;
+```austral
+function Sum(array: Pointer[Float64], length: Index): Float64
+    pragma Foreign_Import(External_Name => "sum")
+end Sum
 ```
 
 That is, instead of a statement, there is only a `Foreign_Import` pragma, which

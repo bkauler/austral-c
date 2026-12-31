@@ -1,16 +1,14 @@
-# The Austral Language Specification
+# The austral-c Language Specification
 
-By Fernando Borretti, copyright 2021-2026. It is part of the Austral project,
-https://austral-lang.org/, and is not the work of the austral-c project.
+A modified version of _The Austral Language Specification_ by Fernando
+Borretti, adapted to describe austral-c. It is not the specification of the
+original Austral language. What was changed is listed in `src/history.md`.
 
-Copied from https://github.com/austral/austral.github.io, commit 7e7e323. It is
-licensed under the GNU Free Documentation License; see the appendix in
-`spec.html` or `src/appendix-a.md`. The text is unchanged. So that it opens from disk, the stylesheet and image
-links in `spec.html` now point to files in this directory, and `spec.css` is
-compiled from the website's `spec.scss`.
+The original was copied from https://github.com/austral/austral.github.io,
+commit 7e7e323. It is licensed under the GNU Free Documentation License; see the
+appendix in `spec.html` or `src/appendix-a.md`.
 
-Open `spec.html` in a browser.
+Open `spec.html` in a browser. To rebuild it after editing `src/*.md` (needs
+pandoc):
 
-Where austral-c differs: the specification shows the older borrow syntax, which
-austral-c accepts alongside the current one. For other differences see the main
-README.
+    sh spec/build.sh

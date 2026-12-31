@@ -8,7 +8,7 @@ modules.
 If `c` is an identifier, `T` is a type specifier, then:
 
 ```austral
-constant c : T;
+constant c : T
 ```
 
 is an opaque constant declaration.
@@ -19,17 +19,16 @@ matching constant declaration in the module body file.
 Example:
 
 ```austral
-module Example is
+module Example
     -- Defines a public constant `Pi`, which can be imported
     -- and used by other modules.
-    constant pi : Float64;
-end module.
+    constant pi : Float64
+end module
 
-module body Example is
+module body Example
     -- An opaque constant declaration needs a matching constant
     -- definition in the module body.
-    constant pi : Float64 := 3.14;
-end module body.
+    constant pi : Float64 := 3.14
 ```
 
 ## Constant Definition {#constant-definition}
@@ -38,7 +37,7 @@ If `c` is an identifier, `T` is a type specifier, and `E` is a constant
 expression of type `T`, then:
 
 ```austral
-constant c : T := V;
+constant c : T := V
 ```
 
 Defines a constant named `C` of type `T` with a value of `V`.
@@ -52,12 +51,11 @@ is private.
 Example:
 
 ```austral
-module body Example is
-    -- If there is no corresponding opaque constant declaration
-    -- in the module interface file, then this constant is private
-    -- and can't be used by other modules.
-    constant Pi : DoubleFloat := 3.14;
-end module body.
+module Example
+-- If there is no corresponding opaque constant declaration
+-- in the module interface file, then this constant is private
+-- and can't be used by other modules.
+constant Pi : DoubleFloat := 3.14
 ```
 
 ## Record Definition {#record-definition}
@@ -69,12 +67,12 @@ If $R$ is an identifier, $\{R_0, ..., R_n\}$ is a set of identifiers, and
 $\{T_0, ..., T_n\}$ is a set of type specifiers, then:
 
 ```austral
-record R is
-  R_0 : T_0;
-  R_1 : T_1;
+record R
+  R_0 : T_0
+  R_1 : T_1
   ...
-  R_n : T_n;
-end
+  R_n : T_n
+end R
 ```
 
 Defines the record `R`.
@@ -87,22 +85,22 @@ Examples
 :   Given the record:
 
     ```austral
-    record Vector3 is
-        x : Float32;
-        y : Float32;
-        z : Float32;
-    end
+    record Vector3
+        x : Float32
+        y : Float32
+        z : Float32
+    end Vector3
     ```
 
     We can construct an instance of `Vector3` in two ways:
 
     ```austral
-    let V1 : Vector3 := Vector3(0.0, 0.0, 0.0);
+    let V1 : Vector3 := Vector3(0.0, 0.0, 0.0)
     let V2 : Vector3 := Vector3(
         x => 0.0,
         y => 0.0,
         z => 0.0
-    );
+    )
     ```
 
 ## Union Definition {#union-definition}
@@ -118,31 +116,31 @@ When a constructor has associated values, it's either:
 For example, the definition of the `Optional` type is:
 
 ```austral
-union Optional[T : Type] is
-  case Some(T);
-  case None;
-end
+union Optional[T : Type]
+  case Some(T)
+  case None
+end Optional
 ```
 
 ```austral
-union Color is
-  case RGB(red: Nat8, green: Nat8, blue: Nat8);
-  case Greyscale(Nat8);
-end
+union Color
+  case RGB(red: Nat8, green: Nat8, blue: Nat8)
+  case Greyscale(Nat8)
+end Color
 ```
 
 Union creation:
 
 ```austral
-let O2 : Optional[Int32] := None();
-let O2 : Optional[Int32] := Some(10);
-let C1 : Color := RGB(10, 12, 3);
+let O2 : Optional[Int32] := None()
+let O2 : Optional[Int32] := Some(10)
+let C1 : Color := RGB(10, 12, 3)
 let C2 : Color := RGB(
     red => 1,
     green => 2,
     blue => 3
-);
-let C3 : Color := Greyscale(50);
+)
+let C3 : Color := Greyscale(50)
 ```
 
 ## Function Declaration {#function-declaration}
@@ -156,7 +154,6 @@ $$
 \dots,
 \text{p}_n: \tau_n
 ): \tau_r
-;
 $$
 
 declares a _concrete function_ $\text{f}$ with the given value parameter set
@@ -176,7 +173,6 @@ $$
 \dots,
 \text{p}_n: \tau_n
 ): \tau_r
-;
 \end{aligned}
 $$
 
@@ -195,9 +191,9 @@ Examples:
 
    ```austral
    generic (t : Type)
-   function Identity(x: T): T is
-       return x;
-   end
+   function Identity(x: T): T
+       return x
+   end Identity
    ```
 
 ## Function Definition {#function-definition}
@@ -212,10 +208,9 @@ $$
 \text{p}_1: \tau_1,
 \dots,
 \text{p}_n: \tau_n
-): \tau_r
-~ \text{is} \\
+): \tau_r \\
 & ~~~~ s \\
-& \text{end} ;
+& \text{end} ~ \text{f}
 \end{aligned}
 $$
 
@@ -235,10 +230,9 @@ $$
 \text{p}_1: \tau_1,
 \dots,
 \text{p}_n: \tau_n
-): \tau_r
-~ \text{is} \\
+): \tau_r \\
 & ~~~~ s \\
-& \text{end} ;
+& \text{end} ~ \text{f}
 \end{aligned}
 $$
 
@@ -253,13 +247,13 @@ Examples:
 1. This defines a recursive function to compute the Fibonacci sequence:
 
    ```austral
-   function fib(n: Nat64): Nat64 is
+   function fib(n: Nat64): Nat64
        if n <= 2 then
-           return n;
+           return n
        else
-           return fib(n-1) + fib(n-2);
-       end if;
-   end
+           return fib(n - 1) + fib(n - 2)
+       end if
+   end fib
    ```
 
 ## Typeclass Definition {#typeclass-definition}
@@ -286,11 +280,11 @@ Then:
 
 $$
 \begin{aligned}
-& \text{typeclass} ~ \text{t} ( \text{p} : u ) ~ \text{is} \\
-& ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 ; \\
-& ~~~~ \dots; \\
-& ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m ; \\
-& \text{end} ;
+& \text{typeclass} ~ \text{t} ( \text{p} : u )  \\
+& ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 \\
+& ~~~~ \dots \\
+& ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m \\
+& \text{end} ~ \text{t}
 \end{aligned}
 $$
 
@@ -306,9 +300,9 @@ Examples:
 1. Defines a typeclass `Printable` for types in the `Type` universe, with a method `Print`:
 
    ```austral
-   typeclass Printable(T : Type) is
-       method Print(value: T): Unit;
-   end
+   typeclass Printable(T : Type)
+       method Print(value: T): Unit
+   end Printable
    ```
 
 ## Instance Declaration {#instance-declaration}
@@ -317,7 +311,7 @@ Let $\text{t}$ be the name of a typeclass and $\tau$ be a type
 specifier. Then:
 
 $$
-\text{instance} ~ \text{t} ( \\tau ) ;
+\text{instance} ~ \text{t} ( \\tau )
 $$
 
 declares an instance of the typeclass $\text{t}$ for the type $\tau$.
@@ -338,9 +332,9 @@ Given:
    $$
    \left\{
    \begin{aligned}
-   &\text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 ~ \text{is} ~ s_1,\\
+   &\text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 \quad s_1,\\
    &\dots,\\
-   &\text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m ~ \text{is} ~ s_m
+   &\text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m \quad s_m
    \end{aligned}
    \right\}
    $$
@@ -349,15 +343,15 @@ Then:
 
 $$
 \begin{aligned}
-& \text{instance} ~ \text{t} ( \tau ) ~ \text{is} \\
-& ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 ~ \text{is} ; \\
-& ~~~~~~~~ s_1 ; \\
-& ~~~~ \text{end} ; \\
-& ~~~~ \dots; \\
-& ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m ~ \text{is} ; \\
-& ~~~~~~~~ s_m ; \\
-& ~~~~ \text{end} ; \\
-& \text{end} ;
+& \text{instance} ~ \text{t} ( \tau )  \\
+& ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 \\
+& ~~~~~~~~ s_1 \\
+& ~~~~ \text{end} ~ \text{m}\_1 \\
+& ~~~~ \dots \\
+& ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m \\
+& ~~~~~~~~ s_m \\
+& ~~~~ \text{end} ~ \text{m}\_m \\
+& \text{end} ~ \text{t}
 \end{aligned}
 $$
 
@@ -372,15 +366,15 @@ $$
 [
 \text{tp}_1: k_1, \dots, \text{tp}_n: k_n
 ] \\
-& \text{instance} ~ \text{t} ( \tau ) ~ \text{is} \\
-& ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 ~ \text{is} ; \\
-& ~~~~~~~~ s_1 ; \\
-& ~~~~ \text{end} ; \\
-& ~~~~ \dots; \\
-& ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m ~ \text{is} ; \\
-& ~~~~~~~~ s_m ; \\
-& ~~~~ \text{end} ; \\
-& \text{end} ;
+& \text{instance} ~ \text{t} ( \tau )  \\
+& ~~~~ \text{method} ~ \text{m}\_1 ( \text{p}\_{11}: \tau\_{11}, \dots, \text{p}\_{1n}: \tau\_{1n} ): \tau\_1 \\
+& ~~~~~~~~ s_1 \\
+& ~~~~ \text{end} ~ \text{m}\_1 \\
+& ~~~~ \dots \\
+& ~~~~ \text{method} ~ \text{m}\_m ( \text{p}\_{m1}: \tau\_{m1}, \dots, \text{p}\_{mn}: \tau\_{mn} ): \tau\_m \\
+& ~~~~~~~~ s_m \\
+& ~~~~ \text{end} ~ \text{m}\_m \\
+& \text{end} ~ \text{t}
 \end{aligned}
 $$
 
@@ -389,13 +383,13 @@ defines a _generic instance_ of the typeclass $\text{t}$.
 Examples:
 
 ```austral
-typeclass Printable(T : Type) is
-    method Print(value: T): Unit;
-end
+typeclass Printable(T : Type)
+    method Print(value: T): Unit
+end Printable
 
-instance Printable(Int32) is
-    method Print(value: Int32): Unit is
-        printInt(value);
-    end
-end
+instance Printable(Int32)
+    method Print(value: Int32): Unit
+        printInt(value)
+    end Print
+end Printable
 ```
