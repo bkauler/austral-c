@@ -1,0 +1,145 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+pragma Unsafe_Module
+
+import Austral.Memory (
+    Address,
+    Pointer,
+    nullCheck
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+
+module Standard.IO.Serial
+record SerialCapability: Linear
+end SerialCapability
+
+record SerialPort: Linear
+    handle: Address[Nat8]
+end SerialPort
+
+generic [R: Region]
+function acquireSerial(root: &![RootCapability, R]): SerialCapability
+    return SerialCapability()
+end acquireSerial
+
+function releaseSerial(serial: SerialCapability): Unit
+    let {} := serial
+    return nil
+end releaseSerial
+
+generic [R: Region, P: Region]
+function openSerial(serial: &![SerialCapability, R], path: Span[Nat8, P], speed: Int32): Option[SerialPort]
+    let handle: Address[Nat8] := c_open(path, spanLength(path), speed)
+    case nullCheck(handle) of
+        when Some(value as ok: Pointer[Nat8]) do
+            let port: SerialPort := SerialPort(handle => handle)
+            return Some(value => port)
+        when None do
+            return None()
+    end case
+end openSerial
+
+function closeSerial(port: SerialPort): Bool
+    let { handle: Address[Nat8] } := port
+    return c_close(handle) = 0
+end closeSerial
+
+generic [R: Region, S: Region]
+function sendText(port: &![SerialPort, R], text: Span[Nat8, S]): Bool
+    return c_write(port->handle, text, spanLength(text)) = 0
+end sendText
+
+generic [R: Region]
+function receiveByte(port: &![SerialPort, R], milliseconds: Int32): Option[Nat8]
+    -- A negative result is not a byte, so it becomes None.
+    return toNat8(c_read(port->handle, milliseconds))
+end receiveByte
+
+generic [R: Region]
+function receiveLine(port: &![SerialPort, R], milliseconds: Int32): Reply
+    let handle: Address[Nat8] := port->handle
+    var builder: StringBuilder := makeStringBuilder()
+    var count: Index := 0
+    var status: Int32 := 0
+    var complete: Bool := false
+    var reading: Bool := true
+    while reading do
+        status := c_read(handle, milliseconds)
+        case toNat8(status) of
+            when Some(value as byte: Nat8) do
+                if byte = '\n' then
+                    complete := true
+                    reading := false
+                else
+                    if byte /= '\r' then
+                        writeByte(&!builder, byte)
+                        count := count + 1
+                        if count = 4096 then
+                            reading := false
+                        end if
+                    end if
+                end if
+            when None do
+                reading := false
+        end case
+    end while
+    let text: ByteString := finalize(builder)
+    if complete then
+        return Line(text => text)
+    else
+        if count > 0 then
+            return Partial(text => text)
+        else
+            destroyByteString(text)
+            if status = -2 then
+                return Failed()
+            else
+                return TimedOut()
+            end if
+        end if
+    end if
+end receiveLine
+
+generic [R: Region]
+function discardInput(port: &![SerialPort, R]): Bool
+    return c_discard(port->handle) = 0
+end discardInput
+
+---
+--- The C helpers, which the compiler puts into the program
+---
+
+pragma Foreign_Import(External_Name => "au_os_serial_open")
+generic [P: Region]
+function c_open(path: Span[Nat8, P], length: Index, speed: Int32): Address[Nat8]
+end c_open
+
+pragma Foreign_Import(External_Name => "au_os_serial_write")
+generic [S: Region]
+function c_write(handle: Address[Nat8], data: Span[Nat8, S], length: Index): Int32
+end c_write
+
+pragma Foreign_Import(External_Name => "au_os_serial_read")
+function c_read(handle: Address[Nat8], milliseconds: Int32): Int32
+end c_read
+
+pragma Foreign_Import(External_Name => "au_os_serial_discard")
+function c_discard(handle: Address[Nat8]): Int32
+end c_discard
+
+pragma Foreign_Import(External_Name => "au_os_serial_close")
+function c_close(handle: Address[Nat8]): Int32
+end c_close

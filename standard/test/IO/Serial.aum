@@ -1,0 +1,44 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    suiteHeading,
+    testHeading
+)
+import Standard.IO.Serial (
+    SerialCapability,
+    SerialPort,
+    acquireSerial,
+    releaseSerial,
+    openSerial,
+    closeSerial
+)
+
+module Standard.Test.IO.Serial
+-- The tests cannot count on having a serial port, so they check refusals.
+generic [R: Region]
+function serialTestSuite(root: &![RootCapability, R]): Unit
+    suiteHeading("Standard.IO.Serial")
+    testHeading("opening")
+    var serial: SerialCapability := acquireSerial(root)
+    assertRefused(openSerial(&!serial, "/no/such/port", 9600), "no such port")
+    assertRefused(openSerial(&!serial, "/dev/null", 9600), "not a serial port")
+    assertRefused(openSerial(&!serial, "/dev/null", 1234), "unknown speed")
+    releaseSerial(serial)
+    return nil
+end serialTestSuite
+
+function assertRefused(actual: Option[SerialPort], message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: SerialPort) do
+            let closed: Bool := closeSerial(value)
+            assertTrue(false, message)
+        when None do
+            assertTrue(true, message)
+    end case
+    return nil
+end assertRefused

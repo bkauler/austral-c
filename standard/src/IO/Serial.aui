@@ -1,0 +1,95 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+Serial ports, such as /dev/ttyS0 or /dev/ttyUSB0, for talking to modems,
+microcontrollers and other devices.
+
+The port is used with 8 data bits, no parity, 1 stop bit and no flow control.
+Bytes pass through unchanged in both directions. Opening a port normally needs
+your user to be in the `dialout` group, or root.
+
+When a function here fails, lastError in Standard.IO.Filesystem says why.
+
+Unix-like systems only.
+"""
+import Standard.ByteString (
+    ByteString
+)
+
+module Standard.IO.Serial
+
+"""
+Permission to use serial ports. It is linear.
+"""
+type SerialCapability: Linear
+
+generic [R: Region]
+function acquireSerial(root: &![RootCapability, R]): SerialCapability
+
+function releaseSerial(serial: SerialCapability): Unit
+
+"""
+An open port. It is linear: close it with closeSerial.
+"""
+type SerialPort: Linear
+
+"""
+Open a port at a speed of 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200
+or 230400 bits per second. None if it cannot be opened, is not a serial port,
+or the speed is not one of these.
+"""
+generic [R: Region, P: Region]
+function openSerial(serial: &![SerialCapability, R], path: Span[Nat8, P], speed: Int32): Option[SerialPort]
+
+"""
+Put the port's settings back as they were, and close it.
+"""
+function closeSerial(port: SerialPort): Bool
+
+"""
+Send the bytes straight away. No line ending is added: a modem expects a
+command to end with "\r". False if they could not all be sent.
+"""
+generic [R: Region, S: Region]
+function sendText(port: &![SerialPort, R], text: Span[Nat8, S]): Bool
+
+"""
+The next byte, or None if none arrives within `milliseconds`, or the port has
+failed.
+"""
+generic [R: Region]
+function receiveByte(port: &![SerialPort, R], milliseconds: Int32): Option[Nat8]
+
+"""
+What receiveLine got. The text does not include the "\r" or "\n".
+
+    Line      a whole line, which may be empty
+    Partial   some bytes, but no end of line arrived: a prompt such as "> "
+    TimedOut  nothing at all
+    Failed    the port failed, or the other end has gone
+"""
+union Reply: Linear
+    case Line
+        text: ByteString
+    case Partial
+        text: ByteString
+    case TimedOut
+    case Failed
+end Reply
+
+"""
+Read up to the next end of line. Gives up when nothing has arrived for
+`milliseconds`. A line longer than 4096 bytes comes back in Partial pieces.
+"""
+generic [R: Region]
+function receiveLine(port: &![SerialPort, R], milliseconds: Int32): Reply
+
+"""
+Throw away bytes which have arrived but not been read.
+"""
+generic [R: Region]
+function discardInput(port: &![SerialPort, R]): Bool
