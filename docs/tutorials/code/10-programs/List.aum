@@ -1,0 +1,41 @@
+import Standard.Process (
+    ProcessCapability,
+    Command,
+    acquireProcesses,
+    releaseProcesses,
+    makeCommand,
+    addArgument,
+    destroyCommand,
+    run
+)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var processes: ProcessCapability := acquireProcesses(&!myRoot)
+
+    var command: Command := makeCommand("echo")
+    addArgument(&!command, "two  spaces")
+    addArgument(&!command, "*")
+    addArgument(&!command, "$HOME; ls")
+
+    printLn("before")
+    case run(&!processes, &command) of
+        when Exited(code: Int32) do
+            print("exit code ")
+            print(code)
+            printLn("")
+        when Killed(signal: Int32) do
+            print("killed by signal ")
+            print(signal)
+            printLn("")
+        when NotStarted do
+            printLn("could not start it")
+        when Unknown do
+            printLn("the result is not known")
+    end case
+
+    destroyCommand(command)
+    releaseProcesses(processes)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

@@ -1,0 +1,57 @@
+import Standard.Process (
+    ProcessCapability,
+    Command,
+    acquireProcesses,
+    releaseProcesses,
+    makeCommand,
+    addArgument,
+    destroyCommand,
+    run
+)
+
+-- Run the command and say whether it succeeded.
+generic [R: Region, C: Region]
+function succeeded(processes: &![ProcessCapability, R], command: &[Command, C]): Bool
+    case run(processes, command) of
+        when Exited(code: Int32) do
+            return code = 0
+        when Killed(signal: Int32) do
+            return false
+        when NotStarted do
+            return false
+        when Unknown do
+            return false
+    end case
+end succeeded
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var processes: ProcessCapability := acquireProcesses(&!myRoot)
+    var ok: Bool := false
+
+    if argumentCount() > 1 then
+        var command: Command := makeCommand(nthArgument(1))
+        var i: Index := 2
+        while i < argumentCount() do
+            addArgument(&!command, nthArgument(i))
+            i := i + 1
+        end while
+        ok := succeeded(&!processes, &command)
+        destroyCommand(command)
+        if ok then
+            printLn("it worked")
+        else
+            printLn("it failed")
+        end if
+    else
+        printLn("usage: try PROGRAM [ARGUMENT...]")
+    end if
+
+    releaseProcesses(processes)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

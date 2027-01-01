@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Running other programs</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Running other programs</h1>
+<p>This tutorial follows <a href="09-utf8.html">UTF-8 text</a>. It uses the standard library
+module <code>Standard.Process</code>, which works on Unix-like systems such as Linux.</p>
+<h2>1. The ideas</h2>
+<p>A program is run with a <strong>list of arguments</strong>, and there is no shell in
+between. Each argument arrives exactly as you wrote it: spaces, <code>*</code>, <code>$</code>, <code>;</code>
+and quotes have no special meaning. So a file name typed by someone else cannot
+turn into a second command.</p>
+<table>
+<thead>
+<tr>
+<th>In bash</th>
+<th>In <code>Standard.Process</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ls -l /tmp</code></td>
+<td><code>makeCommand("ls")</code>, then <code>addArgument</code> twice, then <code>run</code></td>
+</tr>
+<tr>
+<td><code>$?</code></td>
+<td>the <code>RunResult</code> that <code>run</code> returns</td>
+</tr>
+</tbody>
+</table>
+<p>Running programs needs permission, just as files do. You get it from the
+<code>RootCapability</code> with <code>acquireProcesses</code>, and give it back with
+<code>releaseProcesses</code>. The permission and each <code>Command</code> are linear.</p>
+<h2>2. How to build the examples</h2>
+<p>In the <code>austral-c</code> directory:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/Process.aui,$S/Process.aum"
+</code></pre>
+<p>Then, for a program saved as <code>List.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS List.aum --entrypoint=List:main --output=list
+./list
+</code></pre>
+<h2>3. Run a program</h2>
+<p>Save as <code>List.aum</code>.</p>
+<!-- file: List.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Process</span> <span class="p">(</span>
+    <span class="n">ProcessCapability</span><span class="p">,</span>
+    <span class="n">Command</span><span class="p">,</span>
+    <span class="n">acquireProcesses</span><span class="p">,</span>
+    <span class="n">releaseProcesses</span><span class="p">,</span>
+    <span class="n">makeCommand</span><span class="p">,</span>
+    <span class="n">addArgument</span><span class="p">,</span>
+    <span class="n">destroyCommand</span><span class="p">,</span>
+    <span class="n">run</span>
+<span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">processes</span><span class="p">:</span> <span class="n">ProcessCapability</span> <span class="o">:=</span> <span class="nf">acquireProcesses</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">var</span> <span class="n">command</span><span class="p">:</span> <span class="n">Command</span> <span class="o">:=</span> <span class="nf">makeCommand</span><span class="p">(</span><span class="s">"echo"</span><span class="p">)</span>
+    <span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="s">"two  spaces"</span><span class="p">)</span>
+    <span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="s">"*"</span><span class="p">)</span>
+    <span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="s">"$HOME; ls"</span><span class="p">)</span>
+
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"before"</span><span class="p">)</span>
+    <span class="k">case</span> <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">command</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Exited</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"exit code "</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+        <span class="k">when</span> <span class="nf">Killed</span><span class="p">(</span><span class="n">signal</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"killed by signal "</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">signal</span><span class="p">)</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">NotStarted</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"could not start it"</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">Unknown</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"the result is not known"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">destroyCommand</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+    <span class="nf">releaseProcesses</span><span class="p">(</span><span class="n">processes</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>before
+two  spaces * $HOME; ls
+exit code 0
+</code></pre>
+<p><code>echo</code> received three arguments and printed them. Nothing was expanded.</p>
+<p><code>case</code> must list all four results:</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exited</code></td>
+<td>it finished; <code>code</code> 0 usually means success</td>
+</tr>
+<tr>
+<td><code>Killed</code></td>
+<td>a signal stopped it</td>
+</tr>
+<tr>
+<td><code>NotStarted</code></td>
+<td>for example, there is no such program</td>
+</tr>
+<tr>
+<td><code>Unknown</code></td>
+<td>it started, but how it ended could not be found out</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Pass on your own arguments</h2>
+<p>This program runs whatever you give it, and reports whether it worked. Save as
+<code>Try.aum</code>.</p>
+<!-- file: Try.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Process</span> <span class="p">(</span>
+    <span class="n">ProcessCapability</span><span class="p">,</span>
+    <span class="n">Command</span><span class="p">,</span>
+    <span class="n">acquireProcesses</span><span class="p">,</span>
+    <span class="n">releaseProcesses</span><span class="p">,</span>
+    <span class="n">makeCommand</span><span class="p">,</span>
+    <span class="n">addArgument</span><span class="p">,</span>
+    <span class="n">destroyCommand</span><span class="p">,</span>
+    <span class="n">run</span>
+<span class="p">)</span>
+
+<span class="c1">-- Run the command and say whether it succeeded.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">C</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">succeeded</span><span class="p">(</span><span class="n">processes</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ProcessCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">command</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Command</span><span class="p">,</span> <span class="n">C</span><span class="p">]):</span> <span class="kt">Bool</span>
+    <span class="k">case</span> <span class="nf">run</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">command</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Exited</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="n">code</span> <span class="o">=</span> <span class="m">0</span>
+        <span class="k">when</span> <span class="nf">Killed</span><span class="p">(</span><span class="n">signal</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="k">false</span>
+        <span class="k">when</span> <span class="n">NotStarted</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="k">false</span>
+        <span class="k">when</span> <span class="n">Unknown</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="k">false</span>
+    <span class="k">end</span> <span class="k">case</span>
+<span class="k">end</span> <span class="n">succeeded</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">processes</span><span class="p">:</span> <span class="n">ProcessCapability</span> <span class="o">:=</span> <span class="nf">acquireProcesses</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
+
+    <span class="k">if</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="o">&gt;</span> <span class="m">1</span> <span class="k">then</span>
+        <span class="k">var</span> <span class="n">command</span><span class="p">:</span> <span class="n">Command</span> <span class="o">:=</span> <span class="nf">makeCommand</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
+        <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">2</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
+            <span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
+            <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+        <span class="k">end</span> <span class="k">while</span>
+        <span class="n">ok</span> <span class="o">:=</span> <span class="nf">succeeded</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">command</span><span class="p">)</span>
+        <span class="nf">destroyCommand</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"it worked"</span><span class="p">)</span>
+        <span class="k">else</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"it failed"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">else</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"usage: try PROGRAM [ARGUMENT...]"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="nf">releaseProcesses</span><span class="p">(</span><span class="n">processes</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+    <span class="k">else</span>
+        <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+    <span class="k">end</span> <span class="k">if</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p><code>./try mkdir /no/such/dir</code> prints:</p>
+<pre><code>mkdir: cannot create directory ‘/no/such/dir’: No such file or directory
+it failed
+</code></pre>
+<p>The first line comes from <code>mkdir</code> itself. The program you run shares your
+program's screen, keyboard and current directory.</p>
+<h2>5. If you really want a shell</h2>
+<p>You can run <code>sh</code> with <code>-c</code> and a command line, which gives you pipes and
+wildcards:</p>
+<div class="code"><pre><span></span><span class="k">var</span> <span class="n">command</span><span class="p">:</span> <span class="n">Command</span> <span class="o">:=</span> <span class="nf">makeCommand</span><span class="p">(</span><span class="s">"sh"</span><span class="p">)</span>
+<span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="s">"-c"</span><span class="p">)</span>
+<span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="s">"ls | wc -l"</span><span class="p">)</span>
+</pre></div>
+
+<p>Never build that command line out of text from someone else, such as a file
+name. The shell would treat parts of it as commands.</p>
+<h2>6. Try breaking it</h2>
+<ul>
+<li>In <code>List.aum</code>, delete <code>destroyCommand(command)</code>. The program will not
+  compile.</li>
+<li>Change <code>"echo"</code> to <code>"ecko"</code>. It compiles, and reports that it could not
+  start it.</li>
+</ul>
+<h2>7. What the module cannot do yet</h2>
+<p>It cannot collect a program's output into a string, send it input, set its
+directory or environment, or carry on without waiting for it to finish.</p>
+</body></html>
