@@ -1,0 +1,128 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    suiteHeading,
+    testHeading
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    asSpan
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+import Standard.Process (
+    ProcessCapability,
+    Command,
+    RunResult,
+    acquireProcesses,
+    releaseProcesses,
+    makeCommand,
+    addArgument,
+    destroyCommand,
+    run
+)
+
+module Standard.Test.Process
+generic [R: Region]
+function processTestSuite(root: &![RootCapability, R]): Unit
+    suiteHeading("Standard.Process")
+    var processes: ProcessCapability := acquireProcesses(root)
+    statusTest(&!processes)
+    argumentTest(&!processes)
+    releaseProcesses(processes)
+    return nil
+end processTestSuite
+
+generic [R: Region]
+function statusTest(processes: &![ProcessCapability, R]): Unit
+    testHeading("how it ended")
+    assertExit(&~processes, makeCommand("true"), 0, "success")
+    assertExit(&~processes, makeCommand("false"), 1, "failure")
+    assertExit(&~processes, makeCommand("/no/such/program"), -1, "no such program")
+    assertExit(&~processes, makeCommand(""), -1, "empty name")
+    var shell: Command := makeCommand("sh")
+    addArgument(&!shell, "-c")
+    addArgument(&!shell, "exit 42")
+    case run(&~processes, &shell) of
+        when Exited(code: Int32) do
+            assertTrue(code = 42, "exit code")
+        when Killed(signal: Int32) do
+            assertTrue(false, "exit code")
+        when NotStarted do
+            assertTrue(false, "exit code")
+        when Unknown do
+            assertTrue(false, "exit code")
+    end case
+    destroyCommand(shell)
+    var killed: Command := makeCommand("sh")
+    addArgument(&!killed, "-c")
+    addArgument(&!killed, "kill -9 $$")
+    case run(&~processes, &killed) of
+        when Exited(code: Int32) do
+            assertTrue(false, "killed by signal 9")
+        when Killed(signal: Int32) do
+            assertTrue(signal = 9, "killed by signal 9")
+        when NotStarted do
+            assertTrue(false, "killed by signal 9")
+        when Unknown do
+            assertTrue(false, "killed by signal 9")
+    end case
+    destroyCommand(killed)
+    return nil
+end statusTest
+
+-- `test` compares its arguments, so it shows what the program received.
+generic [R: Region]
+function argumentTest(processes: &![ProcessCapability, R]): Unit
+    testHeading("arguments")
+    assertExit(&~processes, equals("a b", "a b"), 0, "spaces stay in one argument")
+    assertExit(&~processes, equals("*", "*"), 0, "no wildcard expansion")
+    assertExit(&~processes, equals("$HOME; exit", "$HOME; exit"), 0, "no shell")
+    assertExit(&~processes, equals("", ""), 0, "empty argument")
+    assertExit(&~processes, equals("one", "two"), 1, "different")
+    var zero: Command := makeCommand("true")
+    var builder: StringBuilder := makeStringBuilder()
+    writeByte(&!builder, 'a')
+    writeByte(&!builder, 0)
+    let bytes: ByteString := finalize(builder)
+    addArgument(&!zero, asSpan(&bytes))
+    destroyByteString(bytes)
+    assertExit(&~processes, zero, -1, "zero byte refused")
+    return nil
+end argumentTest
+
+generic [A: Region, B: Region]
+function equals(left: Span[Nat8, A], right: Span[Nat8, B]): Command
+    var command: Command := makeCommand("test")
+    addArgument(&!command, left)
+    addArgument(&!command, "=")
+    addArgument(&!command, right)
+    return command
+end equals
+
+-- `expected` is -1 for NotStarted. The command is destroyed.
+generic [R: Region]
+function assertExit(processes: &![ProcessCapability, R], command: Command, expected: Int32, message: Span[Nat8, Static]): Unit
+    case run(processes, &command) of
+        when Exited(code: Int32) do
+            assertTrue(code = expected, message)
+        when Killed(signal: Int32) do
+            assertTrue(false, message)
+        when NotStarted do
+            assertTrue(expected = -1, message)
+        when Unknown do
+            assertTrue(false, message)
+    end case
+    destroyCommand(command)
+    return nil
+end assertExit

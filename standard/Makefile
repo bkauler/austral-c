@@ -11,6 +11,7 @@ MODULES := \
 		src/Table.aui,src/Table.aum \
 		src/Regex.aui,src/Regex.aum \
 		src/Utf8.aui,src/Utf8.aum \
+		src/Process.aui,src/Process.aum \
 		src/IO/IO.aui,src/IO/IO.aum \
 		src/IO/Terminal.aui,src/IO/Terminal.aum \
 		src/IO/File.aui,src/IO/File.aum \
@@ -27,6 +28,7 @@ MODULES := \
 		test/Table.aui,test/Table.aum \
 		test/Regex.aui,test/Regex.aum \
 		test/Utf8.aui,test/Utf8.aum \
+		test/Process.aui,test/Process.aum \
 		test/IO/Terminal.aui,test/IO/Terminal.aum \
 		test/IO/File.aui,test/IO/File.aum \
 		test/Main.aui,test/Main.aum

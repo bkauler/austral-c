@@ -1,0 +1,268 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+pragma Unsafe_Module
+
+import Austral.Memory (
+    Address,
+    Pointer,
+    nullCheck,
+    allocateBuffer,
+    deallocate,
+    positiveOffset,
+    load,
+    store
+)
+import Standard.Buffer (
+    Buffer,
+    allocateEmpty,
+    destroyFree,
+    length,
+    nth,
+    insertBack
+)
+
+module Standard.Process
+
+record ProcessCapability: Linear
+end ProcessCapability
+
+-- The program name and then each argument, every one ending with a zero byte,
+-- as C wants them. `starts` says where each begins.
+record Command: Linear
+    bytes: Buffer[Nat8]
+    starts: Buffer[Index]
+    -- False once something containing a zero byte has been added.
+    valid: Bool
+end Command
+
+generic [R: Region]
+function acquireProcesses(root: &![RootCapability, R]): ProcessCapability
+    return ProcessCapability()
+end acquireProcesses
+
+function releaseProcesses(processes: ProcessCapability): Unit
+    let {} := processes
+    return nil
+end releaseProcesses
+
+generic [P: Region]
+function makeCommand(program: Span[Nat8, P]): Command
+    let bytes: Buffer[Nat8] := allocateEmpty()
+    let starts: Buffer[Index] := allocateEmpty()
+    var command: Command := Command(bytes => bytes, starts => starts, valid => true)
+    addArgument(&!command, program)
+    return command
+end makeCommand
+
+generic [R: Region, A: Region]
+function addArgument(command: &![Command, R], argument: Span[Nat8, A]): Unit
+    var bytes: Buffer[Nat8] := allocateEmpty()
+    var zeroed: Bool := false
+    var i: Index := 0
+    while i < spanLength(argument) do
+        if argument[i] = 0 then
+            zeroed := true
+        end if
+        insertBack(&!bytes, argument[i])
+        i := i + 1
+    end while
+    insertBack(&!bytes, 0)
+    append(command, &bytes, zeroed)
+    destroyFree(bytes)
+    return nil
+end addArgument
+
+generic [R: Region, S: Region]
+function append(command: &![Command, R], text: &[Buffer[Nat8], S], zeroed: Bool): Unit
+    noteStart(&~command)
+    var i: Index := 0
+    while i < length(text) do
+        insertBack(bytesOf(&~command), nth(text, i))
+        i := i + 1
+    end while
+    if zeroed then
+        markInvalid(&~command)
+    end if
+    return nil
+end append
+
+generic [R: Region]
+function bytesOf(command: &![Command, R]): &![Buffer[Nat8], R]
+    return &(command->bytes)
+end bytesOf
+
+generic [R: Region]
+function startsOf(command: &![Command, R]): &![Buffer[Index], R]
+    return &(command->starts)
+end startsOf
+
+generic [R: Region]
+function noteStart(command: &![Command, R]): Unit
+    let start: Index := sizeOf(bytesOf(&~command))
+    insertBack(startsOf(&~command), start)
+    return nil
+end noteStart
+
+generic [R: Region]
+function sizeOf(bytes: &![Buffer[Nat8], R]): Index
+    return length((bytes : &[Buffer[Nat8], R]))
+end sizeOf
+
+generic [R: Region]
+function markInvalid(command: &![Command, R]): Unit
+    command->valid := false
+    return nil
+end markInvalid
+
+function destroyCommand(command: Command): Unit
+    let { bytes: Buffer[Nat8], starts: Buffer[Index], valid: Bool } := command
+    destroyFree(bytes)
+    destroyFree(starts)
+    return nil
+end destroyCommand
+
+generic [R: Region, C: Region]
+function run(processes: &![ProcessCapability, R], command: &[Command, C]): RunResult
+    if not (command->valid) then
+        return NotStarted()
+    end if
+    let size: Index := length(&(command->bytes))
+    let count: Index := length(&(command->starts))
+    -- Make the memory before forking, so that the child only has to start
+    -- the program. The list of arguments ends with a null pointer.
+    let text: Address[Nat8] := allocateBuffer(size)
+    let list: Address[Address[Nat8]] := allocateBuffer(count + 1)
+    let ends: Address[Int32] := allocateBuffer(2)
+    let flag: Address[Nat8] := allocateBuffer(1)
+    var result: RunResult := NotStarted()
+    case nullCheck(text) of
+        when Some(value as textStart: Pointer[Nat8]) do
+            case nullCheck(list) of
+                when Some(value as listStart: Pointer[Address[Nat8]]) do
+                    case nullCheck(ends) of
+                        when Some(value as endsStart: Pointer[Int32]) do
+                            case nullCheck(flag) of
+                                when Some(value as flagStart: Pointer[Nat8]) do
+                                    var i: Index := 0
+                                    while i < size do
+                                        store(positiveOffset(textStart, i), nth(&(command->bytes), i))
+                                        i := i + 1
+                                    end while
+                                    var j: Index := 0
+                                    while j < count do
+                                        let start: Index := nth(&(command->starts), j)
+                                        let word: Address[Nat8] := @embed(Address[Nat8], "($1 + $2)", text, start)
+                                        store(positiveOffset(listStart, j), word)
+                                        j := j + 1
+                                    end while
+                                    let none: Address[Nat8] := @embed(Address[Nat8], "0")
+                                    store(positiveOffset(listStart, count), none)
+                                    result := spawn(text, list, ends, endsStart, flag)
+                                    deallocate(flagStart)
+                                when None do
+                                    skip
+                            end case
+                            deallocate(endsStart)
+                        when None do
+                            skip
+                    end case
+                    deallocate(listStart)
+                when None do
+                    skip
+            end case
+            deallocate(textStart)
+        when None do
+            skip
+    end case
+    return result
+end run
+
+-- Start the program and wait. The pipe tells us whether it started: starting
+-- it closes the child's end, so reading gets nothing, while a child that
+-- could not start it writes a byte first.
+function spawn(program: Address[Nat8], list: Address[Address[Nat8]], ends: Address[Int32], pipeEnds: Pointer[Int32], flag: Address[Nat8]): RunResult
+    if pipe(ends) /= 0 then
+        return NotStarted()
+    end if
+    let reading: Int32 := load(pipeEnds)
+    let writing: Int32 := load(positiveOffset(pipeEnds, 1))
+    -- F_SETFD and FD_CLOEXEC: close this end when a program starts.
+    fcntl(writing, 2, 1)
+    -- Write out anything buffered, so that it comes before the program's
+    -- output and the child does not have a second copy.
+    let flushed: Int32 := @embed(Int32, "({ extern int fflush(void *); fflush((void *) 0); })")
+    let child: Int32 := fork()
+    if child = 0 then
+        execvp(program, list)
+        write(writing, flag, 1)
+        quit(127)
+    end if
+    close(writing)
+    if child < 0 then
+        close(reading)
+        return NotStarted()
+    end if
+    let failed: Bool := read(reading, flag, 1) > 0
+    close(reading)
+    let status: Address[Int32] := allocateBuffer(1)
+    var result: RunResult := Unknown()
+    case nullCheck(status) of
+        when Some(value as statusStart: Pointer[Int32]) do
+            let waited: Int32 := waitpid(child, status, 0)
+            if failed then
+                result := NotStarted()
+            else if waited = child then
+                let word: Int32 := load(statusStart)
+                let signal: Int32 := rem(word, 128)
+                if signal = 0 then
+                    result := Exited(code => rem(word / 256, 256))
+                else
+                    result := Killed(signal => signal)
+                end if
+            end if
+            deallocate(statusStart)
+        when None do
+            skip
+    end case
+    return result
+end spawn
+
+pragma Foreign_Import(External_Name => "pipe")
+function pipe(ends: Address[Int32]): Int32
+end pipe
+
+pragma Foreign_Import(External_Name => "fcntl")
+function fcntl(descriptor: Int32, command: Int32, argument: Int32): Int32
+end fcntl
+
+pragma Foreign_Import(External_Name => "fork")
+function fork(): Int32
+end fork
+
+pragma Foreign_Import(External_Name => "execvp")
+function execvp(program: Address[Nat8], list: Address[Address[Nat8]]): Int32
+end execvp
+
+pragma Foreign_Import(External_Name => "_exit")
+function quit(code: Int32): Unit
+end quit
+
+pragma Foreign_Import(External_Name => "read")
+function read(descriptor: Int32, buffer: Address[Nat8], count: Index): Index
+end read
+
+pragma Foreign_Import(External_Name => "write")
+function write(descriptor: Int32, buffer: Address[Nat8], count: Index): Index
+end write
+
+pragma Foreign_Import(External_Name => "close")
+function close(descriptor: Int32): Int32
+end close
+
+pragma Foreign_Import(External_Name => "waitpid")
+function waitpid(child: Int32, status: Address[Int32], options: Int32): Int32
+end waitpid

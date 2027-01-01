@@ -1,0 +1,61 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+Run another program with a list of arguments. There is no shell in between:
+each argument reaches the program exactly as written, so spaces, `*`, `;` and
+quotes have no special meaning.
+
+The program shares this program's input, output and current directory. A name
+without a `/` is looked for in the directories of PATH.
+
+Unix-like systems only.
+"""
+module Standard.Process
+
+"""
+Permission to run programs. It is linear.
+"""
+type ProcessCapability: Linear
+
+generic [R: Region]
+function acquireProcesses(root: &![RootCapability, R]): ProcessCapability
+
+function releaseProcesses(processes: ProcessCapability): Unit
+
+"""
+A program and its arguments. It is linear: destroy it with destroyCommand.
+"""
+type Command: Linear
+
+generic [P: Region]
+function makeCommand(program: Span[Nat8, P]): Command
+
+generic [R: Region, A: Region]
+function addArgument(command: &![Command, R], argument: Span[Nat8, A]): Unit
+
+function destroyCommand(command: Command): Unit
+
+"""
+How a run ended.
+
+A program or argument containing a zero byte cannot be passed on, so such a
+command is NotStarted.
+"""
+union RunResult: Free
+    case Exited
+        code: Int32
+    case Killed
+        signal: Int32
+    case NotStarted
+    case Unknown
+end RunResult
+
+"""
+Run the command and wait for it to finish. A command can be run again.
+"""
+generic [R: Region, C: Region]
+function run(processes: &![ProcessCapability, R], command: &[Command, C]): RunResult
