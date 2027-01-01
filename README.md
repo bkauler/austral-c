@@ -17,6 +17,7 @@ Needs make and a C compiler (GCC or Clang).
     make
     ./austral-c compile [A.aui,]A.aum ... --entrypoint=Module:name --output=prog
     ./austral-c compile ... --target-type=c --output=prog.c    # C only
+    ./austral-c compile ... --output=prog --keep-c             # program, and prog.c
     ./austral-c check [--list] [A.aui,]A.aum ...               # check only
     ./austral-c parse [--dump] file.aui file.aum ...
 

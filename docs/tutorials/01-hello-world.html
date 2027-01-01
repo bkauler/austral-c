@@ -146,9 +146,12 @@ You do not "run the source file". You compile it, then run the result.</p>
 </tr>
 </tbody>
 </table>
-<p>You will also find <code>hello.c</code>, the C that was generated. You can ignore it, or
-look through it out of curiosity. Your few lines are near the end, among a few
-hundred lines of supporting code.</p>
+<p>The compiler works by turning your program into C, then running a C compiler
+on that. The C file is removed afterwards. To keep it, add <code>--keep-c</code>:</p>
+<pre><code>./austral-c compile Hello.aum --entrypoint=Hello:main --output=hello --keep-c
+</code></pre>
+<p>You will then find <code>hello.c</code> next to <code>hello</code>. You can ignore it, or look inside
+if you are curious.</p>
 <h2>3. The program, line by line</h2>
 <h3>The overall shape</h3>
 <p>The program is one box, a function:</p>

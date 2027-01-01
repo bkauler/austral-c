@@ -55,9 +55,13 @@ The parts of the compile command are:
 | `--entrypoint=Hello:main` | Start at function `main` in module `Hello` |
 | `--output=hello` | Name of the executable to create |
 
-You will also find `hello.c`, the C that was generated. You can ignore it, or
-look through it out of curiosity. Your few lines are near the end, among a few
-hundred lines of supporting code.
+The compiler works by turning your program into C, then running a C compiler
+on that. The C file is removed afterwards. To keep it, add `--keep-c`:
+
+    ./austral-c compile Hello.aum --entrypoint=Hello:main --output=hello --keep-c
+
+You will then find `hello.c` next to `hello`. You can ignore it, or look inside
+if you are curious.
 
 ## 3. The program, line by line
 

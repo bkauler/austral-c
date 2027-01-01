@@ -88,10 +88,10 @@ static void check_one(char *spec, int list) {
     }
 }
 
-/* compile [X.aui,]X.aum... --entrypoint=Module:name [--output=prog] */
+/* compile [X.aui,]X.aum... --entrypoint=Module:name [--output=prog] [--keep-c] */
 static int compile(int argc, char **argv) {
     const char *entry = NULL, *output = NULL;
-    int c_only = 0, none = 0;
+    int c_only = 0, none = 0, keep_c = 0;
     load_builtins();
     int builtins = 0;
     for (Module *m = all_modules(); m; m = m->next) builtins++;
@@ -101,6 +101,7 @@ static int compile(int argc, char **argv) {
         else if (!strcmp(argv[i], "--target-type=c")) c_only = 1;
         else if (!strcmp(argv[i], "--target-type=bin")) c_only = 0;
         else if (!strcmp(argv[i], "--no-entrypoint")) none = 1;
+        else if (!strcmp(argv[i], "--keep-c")) keep_c = 1;
         else if (argv[i][0] == '-') die("austral-c", 0, "unknown option %s", argv[i]);
         else check_one(argv[i], 0);
     }
@@ -130,7 +131,10 @@ static int compile(int argc, char **argv) {
     if (!cc || !*cc) cc = "cc";
     char *cmd = xrealloc(NULL, strlen(cc) + 2 * strlen(output) + 32);
     sprintf(cmd, "%s -w -o '%s' '%s'", cc, output, cfile);
-    return system(cmd) ? 1 : 0;
+    /* If the C compiler fails, leave the C file so it can be looked at. */
+    if (system(cmd)) return 1;
+    if (!keep_c) remove(cfile);
+    return 0;
 }
 
 int main(int argc, char **argv) {
@@ -142,7 +146,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "usage: %s parse [--dump] file...\n"
                         "       %s check [--list] [X.aui,]X.aum...  (dependencies first)\n"
                         "       %s compile [X.aui,]X.aum... --entrypoint=Module:name "
-                        "--output=prog [--target-type=c]\n",
+                        "--output=prog [--keep-c] [--target-type=c]\n",
                 argv[0], argv[0], argv[0]);
         return 2;
     }
