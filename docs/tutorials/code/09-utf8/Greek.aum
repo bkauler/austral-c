@@ -1,0 +1,19 @@
+import Standard.Utf8 (encode)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function main(): ExitCode
+    -- The small Greek letters alpha to epsilon.
+    var code: Nat32 := 945
+    while code <= 949 do
+        case encode(code) of
+            when Some(value as letter: ByteString) do
+                print(asSpan(&letter))
+                destroyByteString(letter)
+            when None do
+                skip
+        end case
+        code := code + 1
+    end while
+    printLn("")
+    return ExitSuccess()
+end main

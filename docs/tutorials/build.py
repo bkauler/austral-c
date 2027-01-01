@@ -21,7 +21,7 @@ from pygments.token import Comment, Keyword, Name, Number, Operator, String, Tex
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 # Standard library modules the tutorials use, each after those it imports.
-LIBRARY = "Buffer ByteString StringBuilder Text Table Regex IO/IO IO/Terminal IO/File".split()
+LIBRARY = "Buffer ByteString StringBuilder Text Table Regex Utf8 IO/IO IO/Terminal IO/File".split()
 
 KEYWORDS = """and as body borrow case constant do else end false for foreign from
 function generic if import in instance method module nil not of or pragma

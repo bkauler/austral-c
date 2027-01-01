@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UTF-8 text</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>UTF-8 text</h1>
+<p>This tutorial follows <a href="08-regex.html">Regular expressions</a>. It uses the standard
+library module <code>Standard.Utf8</code>.</p>
+<h2>1. The ideas</h2>
+<p>Text in Austral is bytes. In UTF-8 a character takes one to four of them: <code>a</code>
+is one, <code>é</code> two, <code>€</code> three and <code>😀</code> four. So <code>spanLength</code> counts bytes, not
+characters.</p>
+<p>Most of <a href="06-text.html">Standard.Text</a> already works on UTF-8: comparing, finding,
+splitting and replacing. <code>Standard.Utf8</code> adds what needs to know where
+characters begin.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isValid</code></td>
+<td>is this valid UTF-8?</td>
+</tr>
+<tr>
+<td><code>characterCount</code></td>
+<td>how many characters, or <code>None</code> if not valid</td>
+</tr>
+<tr>
+<td><code>decodeAt</code></td>
+<td>read the character that starts at a position</td>
+</tr>
+<tr>
+<td><code>encode</code></td>
+<td>make the bytes for a code point</td>
+</tr>
+<tr>
+<td><code>matchesUtf8</code></td>
+<td>a glob where <code>?</code> and <code>[...]</code> are whole characters</td>
+</tr>
+</tbody>
+</table>
+<p>A <em>code point</em> is the number Unicode gives a character: <code>a</code> is 97, <code>€</code> is 8364.</p>
+<h2>2. How to build the examples</h2>
+<p>In the <code>austral-c</code> directory:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/Text.aui,$S/Text.aum
+      $S/Utf8.aui,$S/Utf8.aum"
+</code></pre>
+<p>Then, for a program saved as <code>Length.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS Length.aum --entrypoint=Length:main --output=length
+./length
+</code></pre>
+<h2>3. Count characters</h2>
+<p>Save as <code>Length.aum</code>.</p>
+<!-- file: Length.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Utf8</span> <span class="p">(</span><span class="n">characterCount</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">word</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+        <span class="k">case</span> <span class="nf">characterCount</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">": "</span><span class="p">)</span>
+                <span class="nf">print</span><span class="p">(</span><span class="nf">spanLength</span><span class="p">(</span><span class="n">word</span><span class="p">))</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">" bytes, "</span><span class="p">)</span>
+                <span class="nf">print</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">" characters"</span><span class="p">)</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">": not valid UTF-8"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">case</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p><code>./length cat café 日本語</code> prints:</p>
+<pre><code>cat: 3 bytes, 3 characters
+café: 5 bytes, 4 characters
+日本語: 9 bytes, 3 characters
+</code></pre>
+<h2>4. One character at a time</h2>
+<p><code>decodeAt</code> returns a <code>Utf8Char</code> with two parts: <code>code</code>, the code point, and
+<code>next</code>, the position of the following character. Save as <code>Codes.aum</code>.</p>
+<!-- file: Codes.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Utf8</span> <span class="p">(</span><span class="n">Utf8Char</span><span class="p">,</span> <span class="n">decodeAt</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">slice</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">text</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"aé€😀"</span>
+
+    <span class="k">var</span> <span class="n">pos</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+    <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
+        <span class="k">case</span> <span class="nf">decodeAt</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">character</span><span class="p">:</span> <span class="n">Utf8Char</span><span class="p">)</span> <span class="k">do</span>
+                <span class="k">let</span> <span class="n">piece</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">slice</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">character</span><span class="p">.</span><span class="n">next</span><span class="p">)</span>
+                <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">piece</span><span class="p">))</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">" is "</span><span class="p">)</span>
+                <span class="nf">print</span><span class="p">(</span><span class="n">character</span><span class="p">.</span><span class="n">code</span><span class="p">)</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+                <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">piece</span><span class="p">)</span>
+                <span class="n">pos</span> <span class="o">:=</span> <span class="n">character</span><span class="p">.</span><span class="n">next</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
+        <span class="k">end</span> <span class="k">case</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>a is 97
+é is 233
+€ is 8364
+😀 is 128512
+</code></pre>
+<p><code>None</code> means the end of the text, or bytes that are not valid UTF-8. If that
+matters, check with <code>isValid</code> first.</p>
+<h2>5. Make a character from its number</h2>
+<p><code>encode</code> returns a new <code>ByteString</code>, which you destroy. It returns <code>None</code> for a
+number that is not a character. Save as <code>Greek.aum</code>.</p>
+<!-- file: Greek.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Utf8</span> <span class="p">(</span><span class="n">encode</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="c1">-- The small Greek letters alpha to epsilon.</span>
+    <span class="k">var</span> <span class="n">code</span><span class="p">:</span> <span class="kt">Nat32</span> <span class="o">:=</span> <span class="m">945</span>
+    <span class="k">while</span> <span class="n">code</span> <span class="o">&lt;=</span> <span class="m">949</span> <span class="k">do</span>
+        <span class="k">case</span> <span class="nf">encode</span><span class="p">(</span><span class="n">code</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">letter</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+                <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">letter</span><span class="p">))</span>
+                <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">letter</span><span class="p">)</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="k">skip</span>
+        <span class="k">end</span> <span class="k">case</span>
+        <span class="n">code</span> <span class="o">:=</span> <span class="n">code</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>αβγδε
+</code></pre>
+<h2>6. Patterns</h2>
+<p><code>matches</code> in <code>Standard.Text</code> counts bytes, so one <code>?</code> cannot match <code>é</code>.
+<code>matchesUtf8</code> counts characters. Save as <code>Match.aum</code>.</p>
+<!-- file: Match.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">matches</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Utf8</span> <span class="p">(</span><span class="n">matchesUtf8</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">if</span> <span class="k">not</span> <span class="nf">matches</span><span class="p">(</span><span class="s">"café"</span><span class="p">,</span> <span class="s">"caf?"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"matches: no"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="nf">matchesUtf8</span><span class="p">(</span><span class="s">"café"</span><span class="p">,</span> <span class="s">"caf?"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"matchesUtf8: yes"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>matches: no
+matchesUtf8: yes
+</code></pre>
+<h2>7. What the module cannot do yet</h2>
+<p>A character here is one code point. An accented letter can also be written as a
+plain letter followed by a separate accent, which counts as two. There is no
+changing between capital and small letters, and <code>Standard.Regex</code> still works
+byte by byte.</p>
+</body></html>

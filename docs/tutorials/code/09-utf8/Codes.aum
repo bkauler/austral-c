@@ -1,0 +1,25 @@
+import Standard.Utf8 (Utf8Char, decodeAt)
+import Standard.Text (slice)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function main(): ExitCode
+    let text: Span[Nat8, Static] := "aé€😀"
+
+    var pos: Index := 0
+    var reading: Bool := true
+    while reading do
+        case decodeAt(text, pos) of
+            when Some(value as character: Utf8Char) do
+                let piece: ByteString := slice(text, pos, character.next)
+                print(asSpan(&piece))
+                print(" is ")
+                print(character.code)
+                printLn("")
+                destroyByteString(piece)
+                pos := character.next
+            when None do
+                reading := false
+        end case
+    end while
+    return ExitSuccess()
+end main

@@ -1,0 +1,12 @@
+import Standard.Text (matches)
+import Standard.Utf8 (matchesUtf8)
+
+function main(): ExitCode
+    if not matches("café", "caf?") then
+        printLn("matches: no")
+    end if
+    if matchesUtf8("café", "caf?") then
+        printLn("matchesUtf8: yes")
+    end if
+    return ExitSuccess()
+end main

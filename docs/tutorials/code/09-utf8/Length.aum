@@ -1,0 +1,21 @@
+import Standard.Utf8 (characterCount)
+
+function main(): ExitCode
+    var i: Index := 1
+    while i < argumentCount() do
+        let word: Span[Nat8, Static] := nthArgument(i)
+        print(word)
+        case characterCount(word) of
+            when Some(value as count: Index) do
+                print(": ")
+                print(spanLength(word))
+                print(" bytes, ")
+                print(count)
+                printLn(" characters")
+            when None do
+                printLn(": not valid UTF-8")
+        end case
+        i := i + 1
+    end while
+    return ExitSuccess()
+end main
