@@ -1,0 +1,300 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.ByteString (
+    ByteString
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+
+module Standard.Utf8
+
+---
+--- Reading characters
+---
+
+function wide(byte: Nat8): Nat32
+    case toNat32(byte) of
+        when Some(value: Nat32) do
+            return value
+        when None do
+            return 0
+    end case
+end wide
+
+generic [A: Region]
+function decodeAt(text: Span[Nat8, A], pos: Index): Option[Utf8Char]
+    let length: Index := spanLength(text)
+    if pos >= length then
+        return None()
+    end if
+    -- The first byte says how many bytes there are.
+    let first: Nat32 := wide(text[pos])
+    var size: Index := 1
+    var code: Nat32 := first
+    -- The smallest code point that needs this many bytes.
+    var lowest: Nat32 := 0
+    if first >= 128 then
+        if (first >= 194) and (first <= 223) then
+            size := 2
+            code := first - 192
+            lowest := 128
+        else if (first >= 224) and (first <= 239) then
+            size := 3
+            code := first - 224
+            lowest := 2048
+        else if (first >= 240) and (first <= 244) then
+            size := 4
+            code := first - 240
+            lowest := 65536
+        else
+            return None()
+        end if
+    end if
+    if size > (length - pos) then
+        return None()
+    end if
+    var i: Index := 1
+    while i < size do
+        let byte: Nat32 := wide(text[pos + i])
+        if (byte < 128) or (byte > 191) then
+            return None()
+        end if
+        code := (code * 64) + (byte - 128)
+        i := i + 1
+    end while
+    if (code < lowest) or (not isCharacter(code)) then
+        return None()
+    end if
+    let found: Utf8Char := Utf8Char(code => code, next => pos + size)
+    return Some(value => found)
+end decodeAt
+
+function isCharacter(code: Nat32): Bool
+    if code > 1114111 then
+        return false
+    end if
+    return (code < 55296) or (code > 57343)
+end isCharacter
+
+generic [A: Region]
+function characterCount(text: Span[Nat8, A]): Option[Index]
+    let length: Index := spanLength(text)
+    var pos: Index := 0
+    var count: Index := 0
+    while pos < length do
+        case decodeAt(text, pos) of
+            when Some(value as character: Utf8Char) do
+                pos := character.next
+                count := count + 1
+            when None do
+                return None()
+        end case
+    end while
+    return Some(value => count)
+end characterCount
+
+generic [A: Region]
+function isValid(text: Span[Nat8, A]): Bool
+    case characterCount(text) of
+        when Some(value: Index) do
+            return true
+        when None do
+            return false
+    end case
+end isValid
+
+---
+--- Writing characters
+---
+
+function narrow(number: Nat32): Nat8
+    case toNat8(number) of
+        when Some(value: Nat8) do
+            return value
+        when None do
+            abort("Utf8: not a byte")
+    end case
+end narrow
+
+generic [R: Region]
+function writeNumber(builder: &![StringBuilder, R], number: Nat32): Unit
+    writeByte(builder, narrow(number))
+    return nil
+end writeNumber
+
+function encode(code: Nat32): Option[ByteString]
+    if not isCharacter(code) then
+        return None()
+    end if
+    var builder: StringBuilder := makeStringBuilder()
+    if code < 128 then
+        writeNumber(&!builder, code)
+    else if code < 2048 then
+        writeNumber(&!builder, 192 + (code / 64))
+        writeNumber(&!builder, 128 + rem(code, 64))
+    else if code < 65536 then
+        writeNumber(&!builder, 224 + (code / 4096))
+        writeNumber(&!builder, 128 + rem(code / 64, 64))
+        writeNumber(&!builder, 128 + rem(code, 64))
+    else
+        writeNumber(&!builder, 240 + (code / 262144))
+        writeNumber(&!builder, 128 + rem(code / 4096, 64))
+        writeNumber(&!builder, 128 + rem(code / 64, 64))
+        writeNumber(&!builder, 128 + rem(code, 64))
+    end if
+    let result: ByteString := finalize(builder)
+    return Some(value => result)
+end encode
+
+---
+--- Patterns
+---
+
+-- The character at `pos` in text that is already known to be valid.
+generic [A: Region]
+function charAt(text: Span[Nat8, A], pos: Index): Utf8Char
+    case decodeAt(text, pos) of
+        when Some(value as character: Utf8Char) do
+            return character
+        when None do
+            abort("Utf8: invalid text")
+    end case
+end charAt
+
+-- The `[...]` set starting at `open`. If it has no closing `]`, None.
+-- Otherwise the position after the `]`, or 0 if the character is not in it.
+generic [A: Region]
+function matchSet(pattern: Span[Nat8, A], open: Index, code: Nat32): Option[Index]
+    let size: Index := spanLength(pattern)
+    var pos: Index := open + 1
+    var negated: Bool := false
+    if pos < size then
+        if (pattern[pos] = '!') or (pattern[pos] = '^') then
+            negated := true
+            pos := pos + 1
+        end if
+    end if
+    let first: Index := pos
+    var found: Bool := false
+    while pos < size do
+        if (pattern[pos] = ']') and (pos > first) then
+            if found /= negated then
+                return Some(value => pos + 1)
+            end if
+            let no: Index := 0
+            return Some(value => no)
+        end if
+        if (pattern[pos] = '\\') and ((pos + 1) < size) then
+            pos := pos + 1
+        end if
+        let low: Utf8Char := charAt(pattern, pos)
+        var high: Nat32 := low.code
+        pos := low.next
+        -- A range, unless the `-` is the last thing in the set.
+        if (pos + 1) < size then
+            if (pattern[pos] = '-') and (pattern[pos + 1] /= ']') then
+                pos := pos + 1
+                if (pattern[pos] = '\\') and ((pos + 1) < size) then
+                    pos := pos + 1
+                end if
+                let last: Utf8Char := charAt(pattern, pos)
+                high := last.code
+                pos := last.next
+            end if
+        end if
+        if (code >= low.code) and (code <= high) then
+            found := true
+        end if
+    end while
+    return None()
+end matchSet
+
+-- Match one character against the part of the pattern at `pos`, which is not
+-- a `*`. Returns the position of the next part, or 0 if it does not match.
+generic [A: Region]
+function matchOne(pattern: Span[Nat8, A], pos: Index, code: Nat32): Index
+    var at: Index := pos
+    if pattern[pos] = '?' then
+        return pos + 1
+    end if
+    if pattern[pos] = '[' then
+        case matchSet(pattern, pos, code) of
+            when Some(value as next: Index) do
+                return next
+            when None do
+                skip
+        end case
+    end if
+    if (pattern[pos] = '\\') and ((pos + 1) < spanLength(pattern)) then
+        at := pos + 1
+    end if
+    let wanted: Utf8Char := charAt(pattern, at)
+    if wanted.code = code then
+        return wanted.next
+    end if
+    return 0
+end matchOne
+
+generic [A: Region, B: Region]
+function matchesUtf8(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool
+    if (not isValid(text)) or (not isValid(pattern)) then
+        return false
+    end if
+    let length: Index := spanLength(text)
+    let size: Index := spanLength(pattern)
+    var t: Index := 0
+    var p: Index := 0
+    -- Where to go back to: just after the last `*`, and the text it was
+    -- tried against.
+    var starred: Bool := false
+    var starP: Index := 0
+    var starT: Index := 0
+    while t < length do
+        let character: Utf8Char := charAt(text, t)
+        var star: Bool := false
+        var next: Index := 0
+        if p < size then
+            if pattern[p] = '*' then
+                star := true
+            else
+                next := matchOne(pattern, p, character.code)
+            end if
+        end if
+        if star then
+            starred := true
+            p := p + 1
+            starP := p
+            starT := t
+        else if next > 0 then
+            p := next
+            t := character.next
+        else if starred then
+            -- Let the last `*` take one more character, and try again.
+            let taken: Utf8Char := charAt(text, starT)
+            starT := taken.next
+            t := starT
+            p := starP
+        else
+            return false
+        end if
+    end while
+    var going: Bool := true
+    while going do
+        going := false
+        if p < size then
+            if pattern[p] = '*' then
+                p := p + 1
+                going := true
+            end if
+        end if
+    end while
+    return p = size
+end matchesUtf8

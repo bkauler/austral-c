@@ -1,0 +1,59 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+UTF-8 text. As in Standard.Text, a piece of text is any span of bytes, and
+positions count bytes. A character here is one Unicode code point.
+
+Most of Standard.Text already works on UTF-8. This module adds what needs to
+know where characters begin.
+"""
+import Standard.ByteString (
+    ByteString
+)
+
+module Standard.Utf8
+
+"""
+One character: its code point, and the position where the next one starts.
+"""
+record Utf8Char: Free
+    code: Nat32
+    next: Index
+end Utf8Char
+
+"""
+Is the whole text valid UTF-8?
+"""
+generic [A: Region]
+function isValid(text: Span[Nat8, A]): Bool
+
+"""
+The number of characters. None if the text is not valid UTF-8.
+"""
+generic [A: Region]
+function characterCount(text: Span[Nat8, A]): Option[Index]
+
+"""
+Read the character that starts at `pos`. None if `pos` is at or past the end,
+or no valid character starts there.
+"""
+generic [A: Region]
+function decodeAt(text: Span[Nat8, A], pos: Index): Option[Utf8Char]
+
+"""
+The bytes for a code point, as a new string. None if the number is not a
+character: above 0x10FFFF, or from 0xD800 to 0xDFFF.
+"""
+function encode(code: Nat32): Option[ByteString]
+
+"""
+Like `matches` in Standard.Text, but `?` and `[...]` stand for one whole
+character, and a range compares code points. False if the text or the pattern
+is not valid UTF-8.
+"""
+generic [A: Region, B: Region]
+function matchesUtf8(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool

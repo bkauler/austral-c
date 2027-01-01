@@ -1,0 +1,114 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    suiteHeading,
+    testHeading
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    asSpan
+)
+import Standard.Text (
+    equal
+)
+import Standard.Utf8 (
+    Utf8Char,
+    isValid,
+    characterCount,
+    decodeAt,
+    encode,
+    matchesUtf8
+)
+
+module Standard.Test.Utf8
+function utf8TestSuite(): Unit
+    suiteHeading("Standard.Utf8")
+    countTest()
+    roundTripTest()
+    matchTest()
+    return nil
+end utf8TestSuite
+
+function countTest(): Unit
+    testHeading("valid text and counting")
+    assertCount("", 0, "empty")
+    assertCount("abc", 3, "ascii")
+    assertCount("café", 4, "two bytes")
+    assertCount("€", 1, "three bytes")
+    assertCount("😀!", 2, "four bytes")
+    assertTrue(isValid("naïve"), "valid")
+    return nil
+end countTest
+
+-- Every code point encodes and reads back, and the bytes are valid.
+function roundTripTest(): Unit
+    testHeading("encode and decode")
+    var code: Nat32 := 0
+    var good: Bool := true
+    var characters: Nat32 := 0
+    while code <= 1114111 do
+        case encode(code) of
+            when Some(value as bytes: ByteString) do
+                characters := characters + 1
+                case decodeAt(asSpan(&bytes), 0) of
+                    when Some(value as found: Utf8Char) do
+                        if (found.code /= code) or (found.next /= spanLength(asSpan(&bytes))) then
+                            good := false
+                        end if
+                    when None do
+                        good := false
+                end case
+                destroyByteString(bytes)
+            when None do
+                skip
+        end case
+        code := code + 1
+    end while
+    assertTrue(good, "every character reads back")
+    assertTrue(characters = 1112064, "number of characters")
+    case encode(8364) of
+        when Some(value as euro: ByteString) do
+            assertTrue(equal(asSpan(&euro), "€"), "euro sign")
+            destroyByteString(euro)
+        when None do
+            assertTrue(false, "euro sign")
+    end case
+    case decodeAt("aé", 2) of
+        when Some(value: Utf8Char) do
+            assertTrue(false, "middle of a character")
+        when None do
+            assertTrue(true, "middle of a character")
+    end case
+    return nil
+end roundTripTest
+
+function matchTest(): Unit
+    testHeading("matchesUtf8")
+    assertTrue(matchesUtf8("café", "caf?"), "caf? matches café")
+    assertTrue(not matchesUtf8("café", "caf??"), "caf?? does not match café")
+    assertTrue(matchesUtf8("über", "[à-ü]ber"), "[à-ü]ber matches über")
+    assertTrue(not matchesUtf8("uber", "[!u]ber"), "[!u]ber does not match uber")
+    assertTrue(matchesUtf8("日本語", "*本*"), "*本* matches 日本語")
+    assertTrue(matchesUtf8("日本語", "???"), "??? matches 日本語")
+    assertTrue(matchesUtf8("naïve", "na[ïi]ve"), "na[ïi]ve matches naïve")
+    assertTrue(matchesUtf8("a*b", "a\\*b"), "a\\*b matches a*b")
+    assertTrue(matchesUtf8("abc", "a*c"), "a*c matches abc")
+    return nil
+end matchTest
+
+generic [A: Region]
+function assertCount(text: Span[Nat8, A], expected: Index, message: Span[Nat8, Static]): Unit
+    case characterCount(text) of
+        when Some(value as count: Index) do
+            assertTrue(count = expected, message)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertCount
