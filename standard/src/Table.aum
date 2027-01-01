@@ -1,0 +1,548 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Buffer (
+    Buffer,
+    allocateEmpty,
+    initialize,
+    destroyFree,
+    destroyEmpty,
+    length,
+    nth,
+    storeNth,
+    swapNth,
+    swapIndex,
+    fill,
+    insertBack,
+    removeLast
+)
+import Standard.ByteString (
+    ByteString,
+    fromByteBuffer
+)
+
+module Standard.Table
+
+-- The entries are numbered 0 upwards, and each Buffer below (apart from
+-- `heads` and `bytes`) has one item per entry. Entries whose keys hash to the
+-- same bucket are chained together. In `heads` and `links`, 0 means the end
+-- of a chain, and any other number n means entry n - 1.
+record Table[V: Type]: Linear
+    heads: Buffer[Index]
+    links: Buffer[Index]
+    hashes: Buffer[Index]
+    -- All the keys, one after another in `bytes`.
+    starts: Buffer[Index]
+    sizes: Buffer[Index]
+    bytes: Buffer[Nat8]
+    -- How many bytes belong to keys that have been removed.
+    unused: Index
+    values: Buffer[V]
+end Table
+
+constant first_buckets: Index := 16
+constant none: Index := 0
+
+---
+--- Lifecycle
+---
+
+generic [V: Type]
+function makeTable(): Table[V]
+    let heads: Buffer[Index] := initialize(first_buckets, none)
+    let links: Buffer[Index] := allocateEmpty()
+    let hashes: Buffer[Index] := allocateEmpty()
+    let starts: Buffer[Index] := allocateEmpty()
+    let sizes: Buffer[Index] := allocateEmpty()
+    let bytes: Buffer[Nat8] := allocateEmpty()
+    let values: Buffer[V] := allocateEmpty()
+    return Table(
+        heads => heads,
+        links => links,
+        hashes => hashes,
+        starts => starts,
+        sizes => sizes,
+        bytes => bytes,
+        unused => none,
+        values => values
+    )
+end makeTable
+
+generic [V: Free]
+function destroyTable(table: Table[V]): Unit
+    let {
+        heads: Buffer[Index],
+        links: Buffer[Index],
+        hashes: Buffer[Index],
+        starts: Buffer[Index],
+        sizes: Buffer[Index],
+        bytes: Buffer[Nat8],
+        unused: Index,
+        values: Buffer[V]
+    } := table
+    destroyFree(heads)
+    destroyFree(links)
+    destroyFree(hashes)
+    destroyFree(starts)
+    destroyFree(sizes)
+    destroyFree(bytes)
+    destroyFree(values)
+    return nil
+end destroyTable
+
+generic [V: Type]
+function destroyEmptyTable(table: Table[V]): Unit
+    let {
+        heads: Buffer[Index],
+        links: Buffer[Index],
+        hashes: Buffer[Index],
+        starts: Buffer[Index],
+        sizes: Buffer[Index],
+        bytes: Buffer[Nat8],
+        unused: Index,
+        values: Buffer[V]
+    } := table
+    destroyFree(heads)
+    destroyFree(links)
+    destroyFree(hashes)
+    destroyFree(starts)
+    destroyFree(sizes)
+    destroyFree(bytes)
+    destroyEmpty(values)
+    return nil
+end destroyEmptyTable
+
+---
+--- Finding keys
+---
+
+function byteValue(byte: Nat8): Index
+    case toIndex(byte) of
+        when Some(value: Index) do
+            return value
+        when None do
+            return 0
+    end case
+end byteValue
+
+generic [K: Region]
+function hashKey(key: Span[Nat8, K]): Index
+    let size: Index := spanLength(key)
+    var hash: Index := 2166136261
+    var i: Index := 0
+    while i < size do
+        hash := modularMultiply(modularAdd(hash, byteValue(key[i])), 16777619)
+        i := i + 1
+    end while
+    return hash
+end hashKey
+
+-- The high bits of the hash are better mixed than the low ones.
+function bucketFor(hash: Index, buckets: Index): Index
+    return rem(hash / 65536, buckets)
+end bucketFor
+
+generic [V: Type, R: Region, K: Region]
+function sameKey(table: &[Table[V], R], entry: Index, key: Span[Nat8, K]): Bool
+    let size: Index := nth(&(table->sizes), entry)
+    if size /= spanLength(key) then
+        return false
+    end if
+    let start: Index := nth(&(table->starts), entry)
+    var i: Index := 0
+    while i < size do
+        if nth(&(table->bytes), start + i) /= key[i] then
+            return false
+        end if
+        i := i + 1
+    end while
+    return true
+end sameKey
+
+-- The number of the entry with this key, plus one, or 0 if there is none.
+generic [V: Type, R: Region, K: Region]
+function search(table: &[Table[V], R], key: Span[Nat8, K]): Index
+    let hash: Index := hashKey(key)
+    let bucket: Index := bucketFor(hash, length(&(table->heads)))
+    var link: Index := nth(&(table->heads), bucket)
+    while link > 0 do
+        let entry: Index := link - 1
+        if nth(&(table->hashes), entry) = hash then
+            if sameKey(table, entry, key) then
+                return link
+            end if
+        end if
+        link := nth(&(table->links), entry)
+    end while
+    return 0
+end search
+
+---
+--- Look up
+---
+
+generic [V: Type, R: Region]
+function entryCount(table: &[Table[V], R]): Index
+    return length(&(table->hashes))
+end entryCount
+
+generic [V: Type, R: Region, K: Region]
+function hasKey(table: &[Table[V], R], key: Span[Nat8, K]): Bool
+    return search(table, key) > 0
+end hasKey
+
+generic [V: Free, R: Region, K: Region]
+function get(table: &[Table[V], R], key: Span[Nat8, K]): Option[V]
+    let link: Index := search(table, key)
+    if link = 0 then
+        return None()
+    end if
+    let value: V := nth(&(table->values), link - 1)
+    return Some(value => value)
+end get
+
+generic [V: Free, R: Region, K: Region]
+function getOr(table: &[Table[V], R], key: Span[Nat8, K], other: V): V
+    let link: Index := search(table, key)
+    if link = 0 then
+        return other
+    end if
+    return nth(&(table->values), link - 1)
+end getOr
+
+---
+--- Reading through a writable reference
+---
+
+generic [T: Free, R: Region]
+function peek(buf: &![Buffer[T], R], pos: Index): T
+    return nth((buf : &[Buffer[T], R]), pos)
+end peek
+
+generic [T: Type, R: Region]
+function used(buf: &![Buffer[T], R]): Index
+    return length((buf : &[Buffer[T], R]))
+end used
+
+---
+--- Change
+---
+
+-- A function can use a writable reference only once, except by reborrowing it
+-- (`&~table`), so each field has a function that takes a reborrow.
+
+generic [V: Type, R: Region]
+function headsOf(table: &![Table[V], R]): &![Buffer[Index], R]
+    return &(table->heads)
+end headsOf
+
+generic [V: Type, R: Region]
+function linksOf(table: &![Table[V], R]): &![Buffer[Index], R]
+    return &(table->links)
+end linksOf
+
+generic [V: Type, R: Region]
+function hashesOf(table: &![Table[V], R]): &![Buffer[Index], R]
+    return &(table->hashes)
+end hashesOf
+
+generic [V: Type, R: Region]
+function startsOf(table: &![Table[V], R]): &![Buffer[Index], R]
+    return &(table->starts)
+end startsOf
+
+generic [V: Type, R: Region]
+function sizesOf(table: &![Table[V], R]): &![Buffer[Index], R]
+    return &(table->sizes)
+end sizesOf
+
+generic [V: Type, R: Region]
+function bytesOf(table: &![Table[V], R]): &![Buffer[Nat8], R]
+    return &(table->bytes)
+end bytesOf
+
+generic [V: Type, R: Region]
+function valuesOf(table: &![Table[V], R]): &![Buffer[V], R]
+    return &(table->values)
+end valuesOf
+
+
+-- Put an entry at the front of the chain for its bucket.
+generic [V: Type, R: Region]
+function chain(table: &![Table[V], R], entry: Index): Unit
+    let hash: Index := peek(hashesOf(&~table), entry)
+    let buckets: Index := used(headsOf(&~table))
+    let bucket: Index := bucketFor(hash, buckets)
+    let next: Index := peek(headsOf(&~table), bucket)
+    storeNth(linksOf(&~table), entry, next)
+    storeNth(headsOf(&~table), bucket, entry + 1)
+    return nil
+end chain
+
+-- Make whatever points at the link `old` point at `new` instead.
+generic [V: Type, R: Region]
+function relink(table: &![Table[V], R], old: Index, new: Index): Unit
+    let hash: Index := peek(hashesOf(&~table), old - 1)
+    let buckets: Index := used(headsOf(&~table))
+    let bucket: Index := bucketFor(hash, buckets)
+    var link: Index := peek(headsOf(&~table), bucket)
+    if link = old then
+        storeNth(headsOf(&~table), bucket, new)
+        return nil
+    end if
+    while link > 0 do
+        let next: Index := peek(linksOf(&~table), link - 1)
+        if next = old then
+            storeNth(linksOf(&~table), link - 1, new)
+            return nil
+        end if
+        link := next
+    end while
+    abort("Table: broken chain")
+    return nil
+end relink
+
+generic [V: Type, R: Region]
+function bucketCount(table: &![Table[V], R]): Index
+    return used(headsOf(&~table))
+end bucketCount
+
+generic [V: Type, R: Region]
+function countEntries(table: &![Table[V], R]): Index
+    return used(hashesOf(&~table))
+end countEntries
+
+-- Have `wanted` buckets, all empty.
+generic [V: Type, R: Region]
+function emptyBuckets(table: &![Table[V], R], wanted: Index): Unit
+    var have: Index := used(headsOf(&~table))
+    while have < wanted do
+        insertBack(headsOf(&~table), none)
+        have := have + 1
+    end while
+    fill(headsOf(&~table), none)
+    return nil
+end emptyBuckets
+
+-- Add an entry at the end, without putting it in a chain.
+generic [V: Type, R: Region, K: Region]
+function append(table: &![Table[V], R], key: Span[Nat8, K], value: V): Unit
+    let size: Index := spanLength(key)
+    insertBack(hashesOf(&~table), hashKey(key))
+    insertBack(linksOf(&~table), none)
+    let start: Index := used(bytesOf(&~table))
+    insertBack(startsOf(&~table), start)
+    insertBack(sizesOf(&~table), size)
+    var i: Index := 0
+    while i < size do
+        insertBack(bytesOf(&~table), key[i])
+        i := i + 1
+    end while
+    insertBack(valuesOf(&~table), value)
+    return nil
+end append
+
+-- Double the number of buckets and chain every entry again.
+generic [V: Type, R: Region]
+function grow(table: &![Table[V], R]): Unit
+    let old: Index := bucketCount(&~table)
+    emptyBuckets(&~table, old * 2)
+    let count: Index := countEntries(&~table)
+    var entry: Index := 0
+    while entry < count do
+        chain(&~table, entry)
+        entry := entry + 1
+    end while
+    return nil
+end grow
+
+-- Add a key that is not in the table.
+generic [V: Type, R: Region, K: Region]
+function add(table: &![Table[V], R], key: Span[Nat8, K], value: V): Unit
+    let entry: Index := countEntries(&~table)
+    let buckets: Index := bucketCount(&~table)
+    append(&~table, key, value)
+    if (entry + 1) > buckets then
+        -- grow chains every entry, including this one.
+        grow(&~table)
+    else
+        chain(&~table, entry)
+    end if
+    return nil
+end add
+
+generic [V: Type, R: Region, K: Region]
+function find(table: &![Table[V], R], key: Span[Nat8, K]): Index
+    return search((table : &[Table[V], R]), key)
+end find
+
+generic [V: Type, R: Region]
+function replaceValue(table: &![Table[V], R], entry: Index, value: V): V
+    return swapNth(valuesOf(&~table), entry, value)
+end replaceValue
+
+generic [V: Type, R: Region, K: Region]
+function insert(table: &![Table[V], R], key: Span[Nat8, K], value: V): Option[V]
+    let link: Index := find(&~table, key)
+    if link = 0 then
+        add(&~table, key, value)
+        return None()
+    else
+        let previous: V := replaceValue(&~table, link - 1, value)
+        return Some(value => previous)
+    end if
+end insert
+
+generic [V: Free, R: Region, K: Region]
+function put(table: &![Table[V], R], key: Span[Nat8, K], value: V): Unit
+    let link: Index := find(&~table, key)
+    if link = 0 then
+        add(&~table, key, value)
+    else
+        let previous: V := replaceValue(&~table, link - 1, value)
+    end if
+    return nil
+end put
+
+-- Drop the bytes of removed keys.
+generic [V: Type, R: Region]
+function compact(table: &![Table[V], R]): Unit
+    var kept: Buffer[Nat8] := allocateEmpty()
+    let count: Index := used(hashesOf(&~table))
+    var entry: Index := 0
+    while entry < count do
+        let start: Index := peek(startsOf(&~table), entry)
+        let size: Index := peek(sizesOf(&~table), entry)
+        storeNth(startsOf(&~table), entry, length(&kept))
+        var i: Index := 0
+        while i < size do
+            insertBack(&!kept, peek(bytesOf(&~table), start + i))
+            i := i + 1
+        end while
+        entry := entry + 1
+    end while
+    var left: Index := used(bytesOf(&~table))
+    while left > 0 do
+        let byte: Nat8 := removeLast(bytesOf(&~table))
+        left := left - 1
+    end while
+    let total: Index := length(&kept)
+    var j: Index := 0
+    while j < total do
+        insertBack(bytesOf(&~table), nth(&kept, j))
+        j := j + 1
+    end while
+    destroyFree(kept)
+    return nil
+end compact
+
+generic [V: Type, R: Region]
+function linkAfter(table: &![Table[V], R], entry: Index): Index
+    return peek(linksOf(&~table), entry)
+end linkAfter
+
+-- Count the bytes of an entry's key as no longer used.
+generic [V: Type, R: Region]
+function sizeAt(table: &![Table[V], R], entry: Index): Index
+    return peek(sizesOf(&~table), entry)
+end sizeAt
+
+generic [V: Type, R: Region]
+function dropKeyBytes(table: &![Table[V], R], entry: Index): Unit
+    let size: Index := sizeAt(&~table, entry)
+    let before: Index := unusedBytes(&~table)
+    setUnused(&~table, before + size)
+    return nil
+end dropKeyBytes
+
+generic [V: Type, R: Region]
+function unusedBytes(table: &![Table[V], R]): Index
+    return table->unused
+end unusedBytes
+
+generic [V: Type, R: Region]
+function setUnused(table: &![Table[V], R], count: Index): Unit
+    table->unused := count
+    return nil
+end setUnused
+
+generic [V: Type, R: Region]
+function byteCount(table: &![Table[V], R]): Index
+    return used(bytesOf(&~table))
+end byteCount
+
+-- Compact the keys if more than half of the bytes are unused.
+generic [V: Type, R: Region]
+function tidy(table: &![Table[V], R]): Unit
+    let waste: Index := unusedBytes(&~table)
+    let total: Index := byteCount(&~table)
+    if waste > (total / 2) then
+        setUnused(&~table, none)
+        compact(&~table)
+    end if
+    return nil
+end tidy
+
+-- Take entry `entry` out, moving the last entry into its place.
+generic [V: Type, R: Region]
+function takeOut(table: &![Table[V], R], entry: Index): V
+    let last: Index := used(hashesOf(&~table)) - 1
+    if entry /= last then
+        swapIndex(linksOf(&~table), entry, last)
+        swapIndex(hashesOf(&~table), entry, last)
+        swapIndex(startsOf(&~table), entry, last)
+        swapIndex(sizesOf(&~table), entry, last)
+        swapIndex(valuesOf(&~table), entry, last)
+    end if
+    let oldLink: Index := removeLast(linksOf(&~table))
+    let oldHash: Index := removeLast(hashesOf(&~table))
+    let oldStart: Index := removeLast(startsOf(&~table))
+    let size: Index := removeLast(sizesOf(&~table))
+    let value: V := removeLast(valuesOf(&~table))
+    return value
+end takeOut
+
+generic [V: Type, R: Region, K: Region]
+function remove(table: &![Table[V], R], key: Span[Nat8, K]): Option[V]
+    let link: Index := find(&~table, key)
+    if link = 0 then
+        return None()
+    end if
+    let entry: Index := link - 1
+    let last: Index := countEntries(&~table) - 1
+    let next: Index := linkAfter(&~table, entry)
+    relink(&~table, link, next)
+    if entry /= last then
+        -- Whatever pointed at the last entry must point at its new place.
+        relink(&~table, last + 1, link)
+    end if
+    dropKeyBytes(&~table, entry)
+    let value: V := takeOut(&~table, entry)
+    tidy(&~table)
+    return Some(value => value)
+end remove
+
+---
+--- Go through the entries
+---
+
+generic [V: Type, R: Region]
+function keyAt(table: &[Table[V], R], n: Index): ByteString
+    let start: Index := nth(&(table->starts), n)
+    let size: Index := nth(&(table->sizes), n)
+    var copy: Buffer[Nat8] := allocateEmpty()
+    var i: Index := 0
+    while i < size do
+        insertBack(&!copy, nth(&(table->bytes), start + i))
+        i := i + 1
+    end while
+    return fromByteBuffer(copy)
+end keyAt
+
+generic [V: Free, R: Region]
+function valueAt(table: &[Table[V], R], n: Index): V
+    return nth(&(table->values), n)
+end valueAt

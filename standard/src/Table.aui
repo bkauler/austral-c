@@ -1,0 +1,107 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+A hashtable: values of any one type, looked up by a text key. A key is any
+span of bytes: a string literal, or asSpan(&s) where s is a ByteString. The
+table keeps its own copy of each key.
+
+A table is linear, so it must be destroyed, with destroyTable or
+destroyEmptyTable.
+
+Entries are numbered from 0 to entryCount - 1, in the order their keys were
+added. Removing a key moves the last entry into the gap.
+"""
+import Standard.ByteString (
+    ByteString
+)
+
+module Standard.Table
+
+type Table[V: Type]: Linear
+
+---
+--- Lifecycle
+---
+
+"""
+Make an empty table.
+"""
+generic [V: Type]
+function makeTable(): Table[V]
+
+"""
+Destroy a table whose values are simple ones, such as numbers.
+"""
+generic [V: Free]
+function destroyTable(table: Table[V]): Unit
+
+"""
+Destroy a table that has no entries, whatever its value type. Aborts if it
+has any. Use `remove` to empty a table of linear values first.
+"""
+generic [V: Type]
+function destroyEmptyTable(table: Table[V]): Unit
+
+---
+--- Look up
+---
+
+generic [V: Type, R: Region]
+function entryCount(table: &[Table[V], R]): Index
+
+generic [V: Type, R: Region, K: Region]
+function hasKey(table: &[Table[V], R], key: Span[Nat8, K]): Bool
+
+"""
+A copy of the value for a key, or None.
+"""
+generic [V: Free, R: Region, K: Region]
+function get(table: &[Table[V], R], key: Span[Nat8, K]): Option[V]
+
+"""
+A copy of the value for a key, or `other` if the key is not there.
+"""
+generic [V: Free, R: Region, K: Region]
+function getOr(table: &[Table[V], R], key: Span[Nat8, K], other: V): V
+
+---
+--- Change
+---
+
+"""
+Set the value for a key, adding the key if needed.
+"""
+generic [V: Free, R: Region, K: Region]
+function put(table: &![Table[V], R], key: Span[Nat8, K], value: V): Unit
+
+"""
+Like `put`, for any value type: the old value, if there was one, is returned.
+"""
+generic [V: Type, R: Region, K: Region]
+function insert(table: &![Table[V], R], key: Span[Nat8, K], value: V): Option[V]
+
+"""
+Take a key out of the table, and return its value.
+"""
+generic [V: Type, R: Region, K: Region]
+function remove(table: &![Table[V], R], key: Span[Nat8, K]): Option[V]
+
+---
+--- Go through the entries
+---
+
+"""
+A copy of the key of entry `n`. Aborts if there is no such entry.
+"""
+generic [V: Type, R: Region]
+function keyAt(table: &[Table[V], R], n: Index): ByteString
+
+"""
+A copy of the value of entry `n`. Aborts if there is no such entry.
+"""
+generic [V: Free, R: Region]
+function valueAt(table: &[Table[V], R], n: Index): V

@@ -1,0 +1,204 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    suiteHeading,
+    testHeading
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    fromLiteral,
+    asSpan
+)
+import Standard.Text (
+    equal,
+    formatInt
+)
+import Standard.Table (
+    Table,
+    makeTable,
+    destroyTable,
+    destroyEmptyTable,
+    entryCount,
+    hasKey,
+    get,
+    getOr,
+    put,
+    insert,
+    remove,
+    keyAt,
+    valueAt
+)
+
+module Standard.Test.Table
+function tableTestSuite(): Unit
+    suiteHeading("Standard.Table")
+    basicTest()
+    removeTest()
+    manyTest()
+    linearTest()
+    return nil
+end tableTestSuite
+
+function basicTest(): Unit
+    testHeading("basic")
+    var t: Table[Int64] := makeTable()
+    assertTrue(entryCount(&t) = 0, "empty")
+    assertTrue(not hasKey(&t, "apple"), "no key yet")
+    put(&!t, "apple", 3)
+    put(&!t, "bread", 1)
+    put(&!t, "", 9)
+    assertTrue(entryCount(&t) = 3, "three entries")
+    assertTrue(getOr(&t, "apple", 0) = 3, "apple")
+    assertTrue(getOr(&t, "", 0) = 9, "empty key")
+    assertTrue(getOr(&t, "app", -1) = -1, "part of a key")
+    put(&!t, "apple", 5)
+    assertTrue(entryCount(&t) = 3, "replaced, not added")
+    case get(&t, "apple") of
+        when Some(value as n: Int64) do
+            assertTrue(n = 5, "new value")
+        when None do
+            assertTrue(false, "new value")
+    end case
+    case get(&t, "pear") of
+        when Some(value as n: Int64) do
+            assertTrue(false, "missing")
+        when None do
+            assertTrue(true, "missing")
+    end case
+    assertKey(keyAt(&t, 0), "apple", "first key")
+    assertKey(keyAt(&t, 1), "bread", "second key")
+    assertTrue(valueAt(&t, 1) = 1, "second value")
+    destroyTable(t)
+    return nil
+end basicTest
+
+function removeTest(): Unit
+    testHeading("remove")
+    var t: Table[Int64] := makeTable()
+    put(&!t, "a", 1)
+    put(&!t, "bb", 2)
+    put(&!t, "ccc", 3)
+    assertRemoved(remove(&!t, "a"), 1, "remove first")
+    assertTrue(entryCount(&t) = 2, "two left")
+    assertTrue(not hasKey(&t, "a"), "gone")
+    assertTrue(getOr(&t, "ccc", 0) = 3, "moved entry found")
+    assertKey(keyAt(&t, 0), "ccc", "last moved into the gap")
+    assertRemoved(remove(&!t, "a"), -1, "remove missing")
+    assertRemoved(remove(&!t, "bb"), 2, "remove last")
+    assertRemoved(remove(&!t, "ccc"), 3, "remove only")
+    assertTrue(entryCount(&t) = 0, "empty again")
+    put(&!t, "a", 7)
+    assertTrue(getOr(&t, "a", 0) = 7, "usable again")
+    destroyTable(t)
+    return nil
+end removeTest
+
+-- Enough keys to make the table grow, and to compact the keys.
+function manyTest(): Unit
+    testHeading("many")
+    var t: Table[Int64] := makeTable()
+    var i: Int64 := 0
+    while i < 5000 do
+        let key: ByteString := formatInt(i)
+        put(&!t, asSpan(&key), i)
+        destroyByteString(key)
+        i := i + 1
+    end while
+    assertTrue(entryCount(&t) = 5000, "5000 entries")
+    assertTrue(allPresent(&t, 0, 1), "all found")
+    -- Take out four of every five.
+    i := 0
+    while i < 5000 do
+        if rem(i, 5) /= 0 then
+            let key: ByteString := formatInt(i)
+            case remove(&!t, asSpan(&key)) of
+                when Some(value as n: Int64) do
+                    if n /= i then
+                        assertTrue(false, "removed value")
+                    end if
+                when None do
+                    assertTrue(false, "removed value")
+            end case
+            destroyByteString(key)
+        end if
+        i := i + 1
+    end while
+    assertTrue(entryCount(&t) = 1000, "1000 left")
+    assertTrue(allPresent(&t, 0, 5), "the rest found")
+    destroyTable(t)
+    return nil
+end manyTest
+
+generic [R: Region]
+function allPresent(t: &[Table[Int64], R], start: Int64, step: Int64): Bool
+    var i: Int64 := start
+    var good: Bool := true
+    while i < 5000 do
+        let key: ByteString := formatInt(i)
+        if getOr(t, asSpan(&key), -1) /= i then
+            good := false
+        end if
+        destroyByteString(key)
+        i := i + step
+    end while
+    return good
+end allPresent
+
+function linearTest(): Unit
+    testHeading("linear values")
+    var t: Table[ByteString] := makeTable()
+    assertNothing(insert(&!t, "colour", fromLiteral("blue")), "first insert")
+    case insert(&!t, "colour", fromLiteral("green")) of
+        when Some(value as old: ByteString) do
+            assertKey(old, "blue", "old value returned")
+        when None do
+            assertTrue(false, "old value returned")
+    end case
+    case remove(&!t, "colour") of
+        when Some(value as old: ByteString) do
+            assertKey(old, "green", "value removed")
+        when None do
+            assertTrue(false, "value removed")
+    end case
+    destroyEmptyTable(t)
+    return nil
+end linearTest
+
+---
+--- Utilities
+---
+
+-- Check the text, then destroy it.
+function assertKey(actual: ByteString, expected: Span[Nat8, Static], message: Span[Nat8, Static]): Unit
+    assertTrue(equal(asSpan(&actual), expected), message)
+    destroyByteString(actual)
+    return nil
+end assertKey
+
+-- `expected` is -1 for None.
+function assertRemoved(actual: Option[Int64], expected: Int64, message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: Int64) do
+            assertTrue(value = expected, message)
+        when None do
+            assertTrue(expected = -1, message)
+    end case
+    return nil
+end assertRemoved
+
+function assertNothing(actual: Option[ByteString], message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: ByteString) do
+            destroyByteString(value)
+            assertTrue(false, message)
+        when None do
+            assertTrue(true, message)
+    end case
+    return nil
+end assertNothing
