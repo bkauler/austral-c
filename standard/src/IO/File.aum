@@ -197,6 +197,57 @@ function writeLine(file: &![OutputFile, R], text: Span[Nat8, S]): Unit
 end writeLine
 
 --
+-- Moving within a file
+--
+
+generic [R: Region]
+function seekInput(file: &![InputFile, R], origin: SeekFrom, offset: Int64): Bool
+    return seekHandle(file->handle, origin, offset)
+end seekInput
+
+generic [R: Region]
+function seekOutput(file: &![OutputFile, R], origin: SeekFrom, offset: Int64): Bool
+    return seekHandle(file->handle, origin, offset)
+end seekOutput
+
+generic [R: Region]
+function positionInput(file: &![InputFile, R]): Option[Int64]
+    return positionOf(file->handle)
+end positionInput
+
+generic [R: Region]
+function positionOutput(file: &![OutputFile, R]): Option[Int64]
+    return positionOf(file->handle)
+end positionOutput
+
+-- C's fseek takes a `long`, which has only 32 bits on some systems: refuse
+-- an offset which does not fit.
+function seekHandle(handle: Address[Nat8], origin: SeekFrom, offset: Int64): Bool
+    var whence: Int32 := 0
+    case origin of
+        when FromStart do
+            whence := 0
+        when FromCurrent do
+            whence := 1
+        when FromEnd do
+            whence := 2
+    end case
+    let status: Int32 := @embed(Int32, "({
+    extern int fseek(void *, long, int);
+    (long) $2 != $2 ? -1 : fseek((void *) $1, (long) $2, $3);
+})", handle, offset, whence)
+    return status = 0
+end seekHandle
+
+function positionOf(handle: Address[Nat8]): Option[Int64]
+    let position: Int64 := @embed(Int64, "({ extern long ftell(void *); ftell((void *) $1); })", handle)
+    if position < 0 then
+        return None()
+    end if
+    return Some(value => position)
+end positionOf
+
+--
 -- Removing and renaming
 --
 

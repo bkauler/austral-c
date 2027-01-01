@@ -102,6 +102,40 @@ generic [R: Region, S: Region]
 function writeLine(file: &![OutputFile, R], text: Span[Nat8, S]): Unit
 
 """
+Where a jump is measured from. Import FromStart, FromCurrent and FromEnd
+along with SeekFrom.
+"""
+union SeekFrom: Free
+    case FromStart
+    case FromCurrent
+    case FromEnd
+end SeekFrom
+
+"""
+Jump to `offset` bytes from `origin`. A negative offset goes backwards, so
+`seekInput(&!file, FromEnd(), -10)` is ten bytes before the end. False if that
+would be before the start of the file.
+"""
+generic [R: Region]
+function seekInput(file: &![InputFile, R], origin: SeekFrom, offset: Int64): Bool
+
+"""
+Like seekInput. Writing past the end fills the gap with zero bytes. A file
+opened with openAppend is always written at its end, wherever you jump.
+"""
+generic [R: Region]
+function seekOutput(file: &![OutputFile, R], origin: SeekFrom, offset: Int64): Bool
+
+"""
+The number of bytes before the current position.
+"""
+generic [R: Region]
+function positionInput(file: &![InputFile, R]): Option[Int64]
+
+generic [R: Region]
+function positionOutput(file: &![OutputFile, R]): Option[Int64]
+
+"""
 Delete a file or an empty directory. True on success.
 """
 generic [R: Region, P: Region]

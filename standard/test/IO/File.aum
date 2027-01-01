@@ -21,6 +21,14 @@ import Standard.IO.File (
     OutputFile,
     acquireFilesystem,
     releaseFilesystem,
+    SeekFrom,
+    FromStart,
+    FromCurrent,
+    FromEnd,
+    seekInput,
+    seekOutput,
+    positionInput,
+    positionOutput,
     openRead,
     openWrite,
     openAppend,
@@ -57,6 +65,7 @@ function fileTestSuite(root: &![RootCapability, R]): Unit
     failureTest(&!fs)
     pathTest(&!fs)
     newTest(&!fs)
+    seekTest(&!fs)
     releaseFilesystem(fs)
     return nil
 end fileTestSuite
@@ -196,6 +205,59 @@ function failureTest(fs: &![FilesystemCapability, R]): Unit
     end case
     return nil
 end failureTest
+
+generic [R: Region]
+function seekTest(fs: &![FilesystemCapability, R]): Unit
+    testHeading("moving within a file")
+    case openWrite(&~fs, "test-seek.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeText(&!file, "0123456789")
+            assertPosition(positionOutput(&!file), 10, "position after writing")
+            assertTrue(seekOutput(&!file, FromStart(), 2), "seek while writing")
+            writeText(&!file, "AB")
+            assertTrue(closeOutput(file), "closed")
+        when None do
+            assertTrue(false, "open for writing")
+    end case
+    case openRead(&~fs, "test-seek.txt") of
+        when Some(value as opened: InputFile) do
+            var file: InputFile := opened
+            assertTrue(seekInput(&!file, FromStart(), 2), "from the start")
+            assertByte(readByte(&!file), 'A', "byte 2")
+            assertTrue(seekInput(&!file, FromCurrent(), 2), "from here")
+            assertByte(readByte(&!file), '5', "byte 5")
+            assertTrue(seekInput(&!file, FromEnd(), -1), "from the end")
+            assertByte(readByte(&!file), '9', "last byte")
+            assertPosition(positionInput(&!file), 10, "position at the end")
+            assertTrue(not seekInput(&!file, FromStart(), -1), "before the start")
+            assertTrue(closeInput(file), "closed")
+        when None do
+            assertTrue(false, "open for reading")
+    end case
+    assertTrue(removeFile(&~fs, "test-seek.txt"), "removed")
+    return nil
+end seekTest
+
+function assertPosition(actual: Option[Int64], expected: Int64, message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: Int64) do
+            assertTrue(value = expected, message)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertPosition
+
+function assertByte(actual: Option[Nat8], expected: Nat8, message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: Nat8) do
+            assertTrue(value = expected, message)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertByte
 
 generic [R: Region]
 function newTest(fs: &![FilesystemCapability, R]): Unit
