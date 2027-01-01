@@ -2601,8 +2601,8 @@ foreign functions are permissionless, we can implement both the
 capability-free and the capability-secure APIs in Austral. Does that
 mean these guarantees are worthless?</p>
 <p>No. To use the FFI, a module has to be marked as <a
-href="/spec/modules#unsafe-modules">unsafe</a> using the
-<code>Unsafe_Module</code> pragma.</p>
+href="#unsafe-modules">unsafe</a> using the <code>Unsafe_Module</code>
+pragma.</p>
 <p>The idea is that a list of unsafe modules in all dependencies
 (including transitive ones) can be collected by the build system. Then,
 only code at the FFI boundary needs to be audited, to ensure that it
@@ -2839,18 +2839,12 @@ two parts: the module interface file and the module body file.</p>
 modules.</p>
 <p>A module interface can have the following declarations:</p>
 <ul>
-<li><a href="/spec/declarations#opaque-constant">Opaque constant
-declarations</a></li>
-<li><a href="/spec/declarations#record-definition">Record
-definitions</a></li>
-<li><a href="/spec/declarations#union-definition">Union
-definitions</a></li>
-<li><a href="/spec/declarations#function-declaration">Function
-declarations</a></li>
-<li><a href="/spec/declarations#typeclass-definition">Typeclass
-definitions</a></li>
-<li><a href="/spec/declarations#instance-declaration">Instance
-declarations</a></li>
+<li><a href="#opaque-constant">Opaque constant declarations</a></li>
+<li><a href="#record-definition">Record definitions</a></li>
+<li><a href="#union-definition">Union definitions</a></li>
+<li><a href="#function-declaration">Function declarations</a></li>
+<li><a href="#typeclass-definition">Typeclass definitions</a></li>
+<li><a href="#instance-declaration">Instance declarations</a></li>
 </ul>
 <h2 id="module-bodies">Module Bodies</h2>
 <p>The module body contains private declarations (that are not
@@ -2858,18 +2852,12 @@ importable by other modules), as well as declarations that provide the
 definitions of opaque declarations in the module interface.</p>
 <p>A module body can have the following kinds of declarations:</p>
 <ul>
-<li><a href="/spec/declarations#constant-definition">Constant
-definitions</a></li>
-<li><a href="/spec/declarations#record-definition">Record
-definitions</a></li>
-<li><a href="/spec/declarations#union-definition">Union
-definitions</a></li>
-<li><a href="/spec/declarations#function-definition">Function
-definitions</a></li>
-<li><a href="/spec/declarations#typeclass-definition">Typeclass
-definitions</a></li>
-<li><a href="/spec/declarations#instance-definitions">Instance
-definitions</a></li>
+<li><a href="#constant-definition">Constant definitions</a></li>
+<li><a href="#record-definition">Record definitions</a></li>
+<li><a href="#union-definition">Union definitions</a></li>
+<li><a href="#function-definition">Function definitions</a></li>
+<li><a href="#typeclass-definition">Typeclass definitions</a></li>
+<li><a href="#instance-definition">Instance definitions</a></li>
 </ul>
 <h2 id="module-imports">Imports</h2>
 <p>Imports are the mechanism through which declarations from other
@@ -3973,10 +3961,9 @@ class="math inline">\(\tau_r\)</span>.</p>
 <h2 id="expr-methcall">Method Call</h2>
 <p>Let <span class="math inline">\(\text{m}\)</span> be the name of a
 method in a typeclass <span class="math inline">\(\text{t}\)</span>.
-After <a href="/spec/type-classes#instance-resolution">instance
-resolution</a> the method has parameters <span
-class="math inline">\(\{\text{p}_1: \tau_1, \dots, \text{p}_n:
-\tau_n\}\)</span> and return type <span
+After <a href="#instance-resolution">instance resolution</a> the method
+has parameters <span class="math inline">\(\{\text{p}_1: \tau_1, \dots,
+\text{p}_n: \tau_n\}\)</span> and return type <span
 class="math inline">\(\tau_r\)</span>. Given a set of expressions <span
 class="math inline">\(\{e_1: \tau_1, \dots, e_n: \tau_n\}\)</span>,
 then:</p>
@@ -4474,8 +4461,8 @@ same as that of ordinary functions, except in the body of the function
 definition.</p>
 <p>For example, consider the C function:</p>
 <pre><code>double sum(double* array, size_t length);</code></pre>
-<p>The <a href="/spec/declarations#function-declaration">declaration</a>
-of this function would look like:</p>
+<p>The <a href="#function-declaration">declaration</a> of this function
+would look like:</p>
 <pre class="austral"><code>function Sum(array: Pointer[Float64], length: Index): Float64</code></pre>
 <p>Note that, as in regular functions, the declaration is only needed if
 the function is to be public in the module in which it is defined.</p>

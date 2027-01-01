@@ -342,7 +342,7 @@ tutorial of its own.
 
 ## Further reading
 
-* The language specification, in the `spec/` directory of austral-c. It is
+* The language specification, in the `spec/austral-c/` directory of austral-c. It is
   precise rather than gentle, but its "Rationale" part explains why the syntax
   looks the way it does.
 * [austral-lang.org](https://austral-lang.org/), the home of the original

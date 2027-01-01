@@ -29,7 +29,7 @@ A module body can have the following kinds of declarations:
 - [Union definitions](/spec/declarations#union-definition)
 - [Function definitions](/spec/declarations#function-definition)
 - [Typeclass definitions](/spec/declarations#typeclass-definition)
-- [Instance definitions](/spec/declarations#instance-definitions)
+- [Instance definitions](/spec/declarations#instance-definition)
 
 ## Imports {#module-imports}
 

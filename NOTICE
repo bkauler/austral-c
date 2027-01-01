@@ -10,6 +10,6 @@ is renamed back to ByteString; one borrow type, a use-after-free and two aborts
 on empty input are fixed in the standard library; two tests are adjusted for stricter checking; the built-in
 Printable instances are corrected; example and library Makefiles use austral-c.
 
-spec/ is the Austral Language Specification, copyright Fernando Borretti, from
+spec/austral-c/ is the Austral Language Specification, copyright Fernando Borretti, from
 https://github.com/austral/austral.github.io. It is licensed under the GNU Free
-Documentation License, not the Apache License. See spec/README.md.
+Documentation License, not the Apache License. See spec/austral-c/README.md.

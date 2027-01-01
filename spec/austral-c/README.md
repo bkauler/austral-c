@@ -8,7 +8,7 @@ The original was copied from https://github.com/austral/austral.github.io,
 commit 7e7e323. It is licensed under the GNU Free Documentation License; see the
 appendix in `spec.html` or `src/appendix-a.md`.
 
-Open `spec.html` in a browser. To rebuild it after editing `src/*.md` (needs
-pandoc):
+Read `spec.md` on GitHub, or open `spec.html` in a browser. Both are made from
+`src/*.md`; after editing those, rebuild them (needs pandoc):
 
-    sh spec/build.sh
+    sh spec/austral-c/build.sh
