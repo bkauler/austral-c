@@ -9,6 +9,9 @@
 #include "type.h"
 #include "gen.h"
 #include "prelude_data.h"
+#include "os_helpers.h"
+
+static int needs_os_helpers;
 
 typedef struct { char *p; size_t n, cap; } Buf;
 
@@ -672,6 +675,7 @@ static void emit_function(Fn *f) {
     const Node *export = pragma(f->decl, "Foreign_Export");
     if (foreign) {
         const char *ext = external_name(foreign);
+        if (!strncmp(ext, "au_os_", 6)) needs_os_helpers = 1;
         /* C sees a span as a pointer to its first element, not as au_span_t. */
         Buf cdecls = {0}, cargs = {0};
         int j = 0;
@@ -747,6 +751,7 @@ void generate(FILE *out, const char *entry_module, const char *entry_name, int u
     /* both lists grow while they are walked */
     for (Fn *f = fns; f; f = f->next) emit_function(f);
     for (Named *t = nameds; t; t = t->next) define(t);
+    if (needs_os_helpers) fputs(os_helpers, out);
     fputs("#ifdef __dietlibc__\n#define _Exit _exit /* dietlibc has only _exit */\n#endif\n", out);
     fputs((const char *)prelude_c, out);
     fprintf(out, "\n/* --- types --- */\n%s%s", text(&typedefs), text(&structs));

@@ -1,0 +1,108 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+Directories, file details, and the reason something failed. These need the
+FilesystemCapability from Standard.IO.File.
+
+Unix-like systems only.
+"""
+import Standard.IO.File (
+    FilesystemCapability
+)
+import Standard.ByteString (
+    ByteString
+)
+
+module Standard.IO.Filesystem
+
+---
+--- Why did it fail?
+---
+
+"""
+The system's number for the last failure. Ask straight after a function here,
+or in Standard.IO.File, says it failed: a later call can change it.
+"""
+function lastError(): Int32
+
+"""
+What an error number means, such as "No such file or directory".
+"""
+function errorMessage(code: Int32): ByteString
+
+---
+--- Directories
+---
+
+generic [R: Region, P: Region]
+function makeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
+
+"""
+Remove a directory, which must be empty.
+"""
+generic [R: Region, P: Region]
+function removeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
+
+"""
+A directory being listed. It is linear: close it with closeDirectory.
+"""
+type Directory: Linear
+
+generic [R: Region, P: Region]
+function openDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[Directory]
+
+"""
+The next name in the directory, or None at the end. Names come in no
+particular order, without the path, and "." and ".." are left out.
+"""
+generic [R: Region]
+function readEntry(directory: &![Directory, R]): Option[ByteString]
+
+function closeDirectory(directory: Directory): Bool
+
+---
+--- Files
+---
+
+union FileKind: Free
+    case RegularFile
+    case DirectoryFile
+    case OtherFile
+end FileKind
+
+record FileInfo: Free
+    kind: FileKind
+    size: Int64
+    -- When the contents last changed, in seconds since the start of 1970.
+    modified: Int64
+    -- The permission bits, such as #o644.
+    permissions: Int32
+    owner: Int64
+    group: Int64
+end FileInfo
+
+generic [R: Region, P: Region]
+function fileInfo(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[FileInfo]
+
+"""
+Set the permission bits, as chmod does.
+"""
+generic [R: Region, P: Region]
+function setPermissions(fs: &![FilesystemCapability, R], path: Span[Nat8, P], permissions: Int32): Bool
+
+"""
+Set the owning user and group by number; -1 leaves one as it is. Changing the
+owner normally needs root.
+"""
+generic [R: Region, P: Region]
+function changeOwner(fs: &![FilesystemCapability, R], path: Span[Nat8, P], owner: Int64, group: Int64): Bool
+
+"""
+Cut a file short, or extend it with zero bytes.
+"""
+generic [R: Region, P: Region]
+function resizeFile(fs: &![FilesystemCapability, R], path: Span[Nat8, P], size: Int64): Bool

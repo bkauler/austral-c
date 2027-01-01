@@ -1,0 +1,144 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    suiteHeading,
+    testHeading
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    asSpan
+)
+import Standard.Text (
+    equal
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openWrite,
+    closeOutput,
+    writeText,
+    removeFile
+)
+import Standard.IO.Filesystem (
+    Directory,
+    FileInfo,
+    FileKind,
+    RegularFile,
+    DirectoryFile,
+    OtherFile,
+    lastError,
+    errorMessage,
+    makeDirectory,
+    removeDirectory,
+    openDirectory,
+    readEntry,
+    closeDirectory,
+    fileInfo,
+    setPermissions,
+    changeOwner,
+    resizeFile
+)
+
+module Standard.Test.IO.Filesystem
+generic [R: Region]
+function filesystemTestSuite(root: &![RootCapability, R]): Unit
+    suiteHeading("Standard.IO.Filesystem")
+    var fs: FilesystemCapability := acquireFilesystem(root)
+    directoryTest(&!fs)
+    errorTest(&!fs)
+    releaseFilesystem(fs)
+    return nil
+end filesystemTestSuite
+
+generic [R: Region]
+function directoryTest(fs: &![FilesystemCapability, R]): Unit
+    testHeading("directories and files")
+    assertTrue(makeDirectory(&~fs, "test-dir"), "made")
+    assertTrue(not makeDirectory(&~fs, "test-dir"), "already there")
+    case openWrite(&~fs, "test-dir/a") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeText(&!file, "hello")
+            assertTrue(closeOutput(file), "file written")
+        when None do
+            assertTrue(false, "file written")
+    end case
+    case openDirectory(&~fs, "test-dir") of
+        when Some(value as opened: Directory) do
+            var directory: Directory := opened
+            var count: Index := 0
+            var reading: Bool := true
+            while reading do
+                case readEntry(&!directory) of
+                    when Some(value as name: ByteString) do
+                        assertTrue(equal(asSpan(&name), "a"), "its name")
+                        destroyByteString(name)
+                        count := count + 1
+                    when None do
+                        reading := false
+                end case
+            end while
+            assertTrue(count = 1, "one entry")
+            assertTrue(closeDirectory(directory), "closed")
+        when None do
+            assertTrue(false, "opened")
+    end case
+    assertInfo(fileInfo(&~fs, "test-dir/a"), 5, false, "size of the file")
+    assertInfo(fileInfo(&~fs, "test-dir"), -1, true, "it is a directory")
+    assertTrue(setPermissions(&~fs, "test-dir/a", #o600), "permissions set")
+    case fileInfo(&~fs, "test-dir/a") of
+        when Some(value as info: FileInfo) do
+            assertTrue(info.permissions = #o600, "permissions read")
+            assertTrue(info.modified > 1700000000, "time changed")
+            assertTrue(changeOwner(&~fs, "test-dir/a", info.owner, -1), "same owner")
+        when None do
+            assertTrue(false, "permissions read")
+    end case
+    assertTrue(resizeFile(&~fs, "test-dir/a", 2), "shortened")
+    assertInfo(fileInfo(&~fs, "test-dir/a"), 2, false, "new size")
+    assertTrue(not resizeFile(&~fs, "test-dir/a", -1), "negative size")
+    assertTrue(not removeDirectory(&~fs, "test-dir"), "not empty")
+    assertTrue(removeFile(&~fs, "test-dir/a"), "file removed")
+    assertTrue(removeDirectory(&~fs, "test-dir"), "directory removed")
+    return nil
+end directoryTest
+
+generic [R: Region]
+function errorTest(fs: &![FilesystemCapability, R]): Unit
+    testHeading("why it failed")
+    assertTrue(not removeDirectory(&~fs, "no-such-directory"), "fails")
+    let code: Int32 := lastError()
+    let message: ByteString := errorMessage(code)
+    assertTrue(code /= 0, "has a number")
+    assertTrue(equal(asSpan(&message), "No such file or directory"), "has a message")
+    destroyByteString(message)
+    return nil
+end errorTest
+
+-- `size` is -1 if it does not matter.
+function assertInfo(actual: Option[FileInfo], size: Int64, directory: Bool, message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value as info: FileInfo) do
+            var isDirectory: Bool := false
+            case info.kind of
+                when DirectoryFile do
+                    isDirectory := true
+                when RegularFile do
+                    skip
+                when OtherFile do
+                    skip
+            end case
+            assertTrue((isDirectory = directory) and ((size < 0) or (info.size = size)), message)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertInfo

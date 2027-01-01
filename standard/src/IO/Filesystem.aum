@@ -1,0 +1,215 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+pragma Unsafe_Module
+
+import Austral.Memory (
+    Address,
+    Pointer,
+    nullCheck,
+    allocateBuffer,
+    deallocate,
+    positiveOffset,
+    load
+)
+import Standard.IO.File (
+    FilesystemCapability
+)
+import Standard.ByteString (
+    ByteString
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+
+module Standard.IO.Filesystem
+record Directory: Linear
+    handle: Address[Nat8]
+end Directory
+
+function lastError(): Int32
+    return c_errno()
+end lastError
+
+function errorMessage(code: Int32): ByteString
+    var builder: StringBuilder := makeStringBuilder()
+    var i: Index := 0
+    var going: Bool := true
+    while going do
+        case toNat8(c_error_byte(code, i)) of
+            when Some(value as byte: Nat8) do
+                if byte = 0 then
+                    going := false
+                else
+                    writeByte(&!builder, byte)
+                    i := i + 1
+                end if
+            when None do
+                going := false
+        end case
+    end while
+    return finalize(builder)
+end errorMessage
+
+generic [R: Region, P: Region]
+function makeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
+    return c_mkdir(path, spanLength(path)) = 0
+end makeDirectory
+
+generic [R: Region, P: Region]
+function removeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
+    return c_rmdir(path, spanLength(path)) = 0
+end removeDirectory
+
+generic [R: Region, P: Region]
+function openDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[Directory]
+    let handle: Address[Nat8] := c_opendir(path, spanLength(path))
+    case nullCheck(handle) of
+        when Some(value as ok: Pointer[Nat8]) do
+            let directory: Directory := Directory(handle => handle)
+            return Some(value => directory)
+        when None do
+            return None()
+    end case
+end openDirectory
+
+generic [R: Region]
+function readEntry(directory: &![Directory, R]): Option[ByteString]
+    case nullCheck(c_readdir(directory->handle)) of
+        when Some(value as name: Pointer[Nat8]) do
+            return Some(value => copyName(name))
+        when None do
+            return None()
+    end case
+end readEntry
+
+-- Copy text which ends with a zero byte.
+function copyName(start: Pointer[Nat8]): ByteString
+    var builder: StringBuilder := makeStringBuilder()
+    var i: Index := 0
+    var byte: Nat8 := load(start)
+    while byte /= 0 do
+        writeByte(&!builder, byte)
+        i := i + 1
+        byte := load(positiveOffset(start, i))
+    end while
+    return finalize(builder)
+end copyName
+
+function closeDirectory(directory: Directory): Bool
+    let { handle: Address[Nat8] } := directory
+    return c_closedir(handle) = 0
+end closeDirectory
+
+generic [R: Region, P: Region]
+function fileInfo(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[FileInfo]
+    let fields: Address[Int64] := allocateBuffer(6)
+    case nullCheck(fields) of
+        when Some(value as start: Pointer[Int64]) do
+            var result: Option[FileInfo] := None()
+            if c_stat(path, spanLength(path), fields) = 0 then
+                var kind: FileKind := OtherFile()
+                if load(start) = 1 then
+                    kind := RegularFile()
+                else if load(start) = 2 then
+                    kind := DirectoryFile()
+                end if
+                var permissions: Int32 := 0
+                case toInt32(load(positiveOffset(start, 3))) of
+                    when Some(value as bits: Int32) do
+                        permissions := bits
+                    when None do
+                        skip
+                end case
+                let info: FileInfo := FileInfo(
+                    kind => kind,
+                    size => load(positiveOffset(start, 1)),
+                    modified => load(positiveOffset(start, 2)),
+                    permissions => permissions,
+                    owner => load(positiveOffset(start, 4)),
+                    group => load(positiveOffset(start, 5))
+                )
+                result := Some(value => info)
+            end if
+            deallocate(start)
+            return result
+        when None do
+            return None()
+    end case
+end fileInfo
+
+generic [R: Region, P: Region]
+function setPermissions(fs: &![FilesystemCapability, R], path: Span[Nat8, P], permissions: Int32): Bool
+    return c_chmod(path, spanLength(path), permissions) = 0
+end setPermissions
+
+generic [R: Region, P: Region]
+function changeOwner(fs: &![FilesystemCapability, R], path: Span[Nat8, P], owner: Int64, group: Int64): Bool
+    return c_chown(path, spanLength(path), owner, group) = 0
+end changeOwner
+
+generic [R: Region, P: Region]
+function resizeFile(fs: &![FilesystemCapability, R], path: Span[Nat8, P], size: Int64): Bool
+    return c_truncate(path, spanLength(path), size) = 0
+end resizeFile
+
+---
+--- The C helpers, which the compiler puts into the program
+---
+
+pragma Foreign_Import(External_Name => "au_os_errno")
+function c_errno(): Int32
+end c_errno
+
+pragma Foreign_Import(External_Name => "au_os_error_byte")
+function c_error_byte(code: Int32, position: Index): Int32
+end c_error_byte
+
+pragma Foreign_Import(External_Name => "au_os_mkdir")
+generic [P: Region]
+function c_mkdir(path: Span[Nat8, P], length: Index): Int32
+end c_mkdir
+
+pragma Foreign_Import(External_Name => "au_os_rmdir")
+generic [P: Region]
+function c_rmdir(path: Span[Nat8, P], length: Index): Int32
+end c_rmdir
+
+pragma Foreign_Import(External_Name => "au_os_opendir")
+generic [P: Region]
+function c_opendir(path: Span[Nat8, P], length: Index): Address[Nat8]
+end c_opendir
+
+pragma Foreign_Import(External_Name => "au_os_readdir")
+function c_readdir(directory: Address[Nat8]): Address[Nat8]
+end c_readdir
+
+pragma Foreign_Import(External_Name => "au_os_closedir")
+function c_closedir(directory: Address[Nat8]): Int32
+end c_closedir
+
+pragma Foreign_Import(External_Name => "au_os_stat")
+generic [P: Region]
+function c_stat(path: Span[Nat8, P], length: Index, fields: Address[Int64]): Int32
+end c_stat
+
+pragma Foreign_Import(External_Name => "au_os_chmod")
+generic [P: Region]
+function c_chmod(path: Span[Nat8, P], length: Index, permissions: Int32): Int32
+end c_chmod
+
+pragma Foreign_Import(External_Name => "au_os_chown")
+generic [P: Region]
+function c_chown(path: Span[Nat8, P], length: Index, owner: Int64, group: Int64): Int32
+end c_chown
+
+pragma Foreign_Import(External_Name => "au_os_truncate")
+generic [P: Region]
+function c_truncate(path: Span[Nat8, P], length: Index, size: Int64): Int32
+end c_truncate

@@ -15,6 +15,7 @@ MODULES := \
 		src/IO/IO.aui,src/IO/IO.aum \
 		src/IO/Terminal.aui,src/IO/Terminal.aum \
 		src/IO/File.aui,src/IO/File.aum \
+		src/IO/Filesystem.aui,src/IO/Filesystem.aum \
 		test/Unit.aui,test/Unit.aum \
 		test/Tuples.aui,test/Tuples.aum \
 		test/Bounded.aui,test/Bounded.aum \
@@ -31,6 +32,7 @@ MODULES := \
 		test/Process.aui,test/Process.aum \
 		test/IO/Terminal.aui,test/IO/Terminal.aum \
 		test/IO/File.aui,test/IO/File.aum \
+		test/IO/Filesystem.aui,test/IO/Filesystem.aum \
 		test/Main.aui,test/Main.aum
 TEST_BIN := test_bin
 

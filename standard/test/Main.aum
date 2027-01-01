@@ -19,6 +19,7 @@ import Standard.Test.Utf8 (utf8TestSuite)
 import Standard.Test.Process (processTestSuite)
 import Standard.Test.IO.Terminal (terminalTestSuite)
 import Standard.Test.IO.File (fileTestSuite)
+import Standard.Test.IO.Filesystem (filesystemTestSuite)
 
 module Standard.Test
 function Main(root: RootCapability): ExitCode
@@ -38,6 +39,7 @@ function Main(root: RootCapability): ExitCode
     processTestSuite(&!root2)
     terminalTestSuite(&!root2)
     fileTestSuite(&!root2)
+    filesystemTestSuite(&!root2)
     surrenderRoot(root2)
     return ExitSuccess()
 end Main
