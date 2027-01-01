@@ -13,6 +13,10 @@ import Standard.Buffer (
 )
 
 module Standard.ByteString
+"""
+A string of bytes, held on the heap. It is linear: destroy it with
+destroyByteString.
+"""
 type ByteString: Linear
 
 ---

@@ -4,18 +4,30 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
+"""
+Ready-made records which hold two to six values of any types.
+"""
 module Standard.Tuples
+"""
+Two values: first and second.
+"""
 record Pair[A: Type, B: Type]: Type
     first:  A
     second: B
 end Pair
 
+"""
+Three values.
+"""
 record Triple[A: Type, B: Type, C: Type]: Type
     first:  A
     second: B
     third:  C
 end Triple
 
+"""
+Four values.
+"""
 record Tuple4[
     A: Type,
     B: Type,
@@ -28,6 +40,9 @@ record Tuple4[
     fourth: D
 end Tuple4
 
+"""
+Five values.
+"""
 record Tuple5[
     A: Type,
     B: Type,
@@ -42,6 +57,9 @@ record Tuple5[
     fifth:  E
 end Tuple5
 
+"""
+Six values.
+"""
 record Tuple6[
     A: Type,
     B: Type,

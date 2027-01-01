@@ -4,19 +4,38 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
+"""
+Build a ByteString piece by piece: add bytes and strings, then finalize.
+"""
 import Standard.ByteString (
     ByteString
 )
 
 module Standard.StringBuilder
+"""
+A string being built. It is linear: finalize turns it into a ByteString.
+"""
 type StringBuilder: Linear
 
+"""
+Start with an empty string.
+"""
 function makeStringBuilder(): StringBuilder
 
+"""
+Add one byte to the end.
+"""
 generic [R: Region]
 function writeByte(builder: &![StringBuilder, R], byte: Nat8): Unit
 
+"""
+Add a copy of a ByteString to the end.
+"""
 generic [R: Region, S: Region]
 function writeString(builder: &![StringBuilder, R], string: &[ByteString, S]): Unit
 
+"""
+Finish building: the StringBuilder is used up, and you get the ByteString, which
+you must destroy with destroyByteString.
+"""
 function finalize(builder: StringBuilder): ByteString

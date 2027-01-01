@@ -49,6 +49,8 @@ with it, you must meet the GPL's terms.
     test/      test programs (`make test`)
     docs/      problems found in the original compiler and library
     spec/austral-c/  the austral-c language specification, adapted from Fernando Borretti's
+    spec/library/    reference to the standard library; after changing a .aui file,
+                     rebuild it with `python3 spec/library/build.py`
 
 ## Syntax
 austral-c uses a lighter syntax than the original:

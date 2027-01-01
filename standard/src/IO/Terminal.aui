@@ -19,25 +19,52 @@ import Standard.ByteString (
 )
 
 module Standard.IO.Terminal
+"""
+The standard output stream: normally the screen.
+"""
 type StandardOutput: Linear
 
+"""
+The standard error stream, for error messages.
+"""
 type StandardError: Linear
 
+"""
+The standard input stream: normally the keyboard.
+"""
 type StandardInput: Linear
 
+"""
+Get the standard output stream. Release it with releaseOutput.
+"""
 generic [R: Region]
 function acquireOutput(term: &![TerminalCapability, R]): StandardOutput
 
+"""
+Get the standard error stream. Release it with releaseError.
+"""
 generic [R: Region]
 function acquireError(term: &![TerminalCapability, R]): StandardError
 
+"""
+Get the standard input stream. Release it with releaseInput.
+"""
 generic [R: Region]
 function acquireInput(term: &![TerminalCapability, R]): StandardInput
 
+"""
+Finish with the standard output stream.
+"""
 function releaseOutput(stream: StandardOutput): Unit
 
+"""
+Finish with the standard error stream.
+"""
 function releaseError(stream: StandardError): Unit
 
+"""
+Finish with the standard input stream.
+"""
 function releaseInput(stream: StandardInput): Unit
 
 instance ByteOutputStream(StandardOutput)

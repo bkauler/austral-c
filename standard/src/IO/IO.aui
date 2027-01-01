@@ -24,11 +24,18 @@ Release the terminal capability.
 """
 function releaseTerminal(term: TerminalCapability): Unit
 
+"""
+Anything that bytes can be written to, one at a time, with writeByte.
+"""
 typeclass ByteOutputStream(T: Type)
     generic [R: Region]
     method writeByte(stream: &![T, R], byte: Nat8): Unit
 end ByteOutputStream
 
+"""
+Anything that bytes can be read from, one at a time, with readByte, which gives
+None when there are no more.
+"""
 typeclass ByteInputStream(T: Type)
     generic [R: Region]
     method readByte(stream: &![T, R]): Option[Nat8]

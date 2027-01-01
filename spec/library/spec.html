@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The austral-c Standard Library</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../austral-c/spec.css" />
+</head>
+<body>
+<h1 id="the-austral-c-standard-library">The austral-c Standard
+Library</h1>
+<p>Every module of the library in <code>standard/src</code>, and what
+each function does. The words built into the language, such as
+<code>print</code>, <code>printLn</code> and <code>abort</code>, need no
+<code>import</code>: see the <a href="../austral-c/spec.md">language
+specification</a>.</p>
+<h2 id="using-a-module">Using a module</h2>
+<ol type="1">
+<li><p>Name what you use in an <code>import</code> at the top of your
+program: <code>import Standard.Text (find, trim)</code>.</p></li>
+<li><p>Give the compiler the module's files, and those of the modules it
+needs, before your own. Each section lists them, in the right order:</p>
+<pre><code>austral-c compile &lt;library files&gt; Prog.aum --entrypoint=Prog:main --output=prog</code></pre></li>
+</ol>
+<p>A type which is <strong>linear</strong> must be used exactly once:
+what you open you must close, and what you create you must destroy. The
+compiler checks this.</p>
+<h2 id="modules">Modules</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#Standard-Bounded">Standard.Bounded</a></td>
+<td>The smallest and largest value of a type, such as a number
+type.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Box">Standard.Box</a></td>
+<td>This module implements the Box type, a linear pointer to a single
+object in the heap.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer">Standard.Buffer</a></td>
+<td>This module implements the Buffer type, a linear, resizable,
+heap-allocated buffer.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-ByteString">Standard.ByteString</a></td>
+<td>This module implements the ByteString type, a linear, heap-allocated
+byte string type.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Equality">Standard.Equality</a></td>
+<td>Type classes for representing partial and total equivalence
+relations.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO">Standard.IO</a></td>
+<td>Capabilities and type classes for input/output.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File">Standard.IO.File</a></td>
+<td>Reading and writing files.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem">Standard.IO.Filesystem</a></td>
+<td>Directories, file details, and the reason something failed.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Serial">Standard.IO.Serial</a></td>
+<td>Serial ports, such as /dev/ttyS0 or /dev/ttyUSB0, for talking to
+modems, microcontrollers and other devices.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Terminal">Standard.IO.Terminal</a></td>
+<td>Terminal input/output.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Order">Standard.Order</a></td>
+<td>Type classes for representing partial and total ordering
+relations.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Process">Standard.Process</a></td>
+<td>Run another program with a list of arguments.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Regex">Standard.Regex</a></td>
+<td>Regular expressions over bytes.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-StringBuilder">Standard.StringBuilder</a></td>
+<td>Build a ByteString piece by piece: add bytes and strings, then
+finalize.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table">Standard.Table</a></td>
+<td>A hashtable: values of any one type, looked up by a text key.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text">Standard.Text</a></td>
+<td>Text functions.</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Tuples">Standard.Tuples</a></td>
+<td>Ready-made records which hold two to six values of any types.</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Utf8">Standard.Utf8</a></td>
+<td>UTF-8 text.</td>
+</tr>
+</tbody>
+</table>
+<p><a id="Standard-Bounded"></a></p>
+<h2 id="standardbounded">Standard.Bounded</h2>
+<p>The smallest and largest value of a type, such as a number type.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Bounded.aui,Bounded.aum</code></pre>
+<h3 id="types-in-standardbounded">Types in Standard.Bounded</h3>
+<p><a id="Standard-Bounded-Bounded"></a></p>
+<h4 id="bounded">Bounded</h4>
+<pre class="austral"><code>typeclass Bounded(A: Type)
+    method minBound(): A
+
+    method maxBound(): A
+end Bounded</code></pre>
+<p>Types with a smallest and a largest value: minBound() and maxBound().
+The type wanted is taken from where the result goes:</p>
+<pre><code>let top: Int32 := maxBound()</code></pre>
+<p><strong>Instances:</strong> <code>Bounded(Bool)</code>,
+<code>Bounded(Nat8)</code>, <code>Bounded(Nat16)</code>,
+<code>Bounded(Nat32)</code>, <code>Bounded(Nat64)</code>,
+<code>Bounded(Int8)</code>, <code>Bounded(Int16)</code>,
+<code>Bounded(Int32)</code>, <code>Bounded(Int64)</code>,
+<code>Bounded(Index)</code></p>
+<p><a id="Standard-Box"></a></p>
+<h2 id="standardbox">Standard.Box</h2>
+<p>This module implements the Box type, a linear pointer to a single
+object in the heap.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Box.aui,Box.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Box-boxSwap">boxSwap</a>, <a
+href="#Standard-Box-makeBox">makeBox</a>, <a
+href="#Standard-Box-readFree">readFree</a>, <a
+href="#Standard-Box-storeFree">storeFree</a>, <a
+href="#Standard-Box-unbox">unbox</a>, <a
+href="#Standard-Box-unboxReadRef">unboxReadRef</a></p>
+<h3 id="types-in-standardbox">Types in Standard.Box</h3>
+<p><a id="Standard-Box-Box"></a></p>
+<h4 id="box">Box</h4>
+<pre class="austral"><code>type Box[T: Type]: Linear</code></pre>
+<p>A box is a linear pointer to an object in the heap.</p>
+<h3 id="functions-in-standardbox">Functions in Standard.Box</h3>
+<p><a id="Standard-Box-boxSwap"></a></p>
+<h4 id="boxswap">boxSwap</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function boxSwap(boxref: &amp;![Box[T], R], new: T): T</code></pre>
+<p>Store a new value in the box, returning the old one.</p>
+<p><a id="Standard-Box-makeBox"></a></p>
+<h4 id="makebox">makeBox</h4>
+<pre class="austral"><code>generic [T: Type]
+function makeBox(val: T): Either[Box[T], T]</code></pre>
+<p>Allocate a box and put the given value inside.</p>
+<p>If allocation fails, returns the value in order to prevent leaks.</p>
+<p><a id="Standard-Box-readFree"></a></p>
+<h4 id="readfree">readFree</h4>
+<pre class="austral"><code>generic [T: Free, R: Region]
+function readFree(boxref: &amp;[Box[T], R]): T</code></pre>
+<p>If the box contains a free value, load that value through a reference
+to the box.</p>
+<p><a id="Standard-Box-storeFree"></a></p>
+<h4 id="storefree">storeFree</h4>
+<pre class="austral"><code>generic [T: Free, R: Region]
+function storeFree(boxref: &amp;![Box[T], R], value: T): Unit</code></pre>
+<p>If the box contains a free value, store a new value through a mutable
+reference to the box, discarding the old one.</p>
+<p><a id="Standard-Box-unbox"></a></p>
+<h4 id="unbox">unbox</h4>
+<pre class="austral"><code>generic [T: Type]
+function unbox(box: Box[T]): T</code></pre>
+<p>Deallocate the box and return its contents.</p>
+<p><a id="Standard-Box-unboxReadRef"></a></p>
+<h4 id="unboxreadref">unboxReadRef</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function unboxReadRef(ref: &amp;[Box[T], R]): &amp;[T, R]</code></pre>
+<p>Given a reference to a box, return a reference to its contents.</p>
+<p><a id="Standard-Buffer"></a></p>
+<h2 id="standardbuffer">Standard.Buffer</h2>
+<p>This module implements the Buffer type, a linear, resizable,
+heap-allocated buffer.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Buffer-allocateEmpty">allocateEmpty</a>, <a
+href="#Standard-Buffer-destroyEmpty">destroyEmpty</a>, <a
+href="#Standard-Buffer-destroyFree">destroyFree</a>, <a
+href="#Standard-Buffer-fill">fill</a>, <a
+href="#Standard-Buffer-getSpan">getSpan</a>, <a
+href="#Standard-Buffer-getSpanMut">getSpanMut</a>, <a
+href="#Standard-Buffer-initialize">initialize</a>, <a
+href="#Standard-Buffer-inPlaceMap">inPlaceMap</a>, <a
+href="#Standard-Buffer-insert">insert</a>, <a
+href="#Standard-Buffer-insertBack">insertBack</a>, <a
+href="#Standard-Buffer-insertFront">insertFront</a>, <a
+href="#Standard-Buffer-length">length</a>, <a
+href="#Standard-Buffer-map">map</a>, <a
+href="#Standard-Buffer-nth">nth</a>, <a
+href="#Standard-Buffer-remove">remove</a>, <a
+href="#Standard-Buffer-removeFirst">removeFirst</a>, <a
+href="#Standard-Buffer-removeLast">removeLast</a>, <a
+href="#Standard-Buffer-reverse">reverse</a>, <a
+href="#Standard-Buffer-safeAllocateEmpty">safeAllocateEmpty</a>, <a
+href="#Standard-Buffer-safeInitialize">safeInitialize</a>, <a
+href="#Standard-Buffer-storeNth">storeNth</a>, <a
+href="#Standard-Buffer-swapIndex">swapIndex</a>, <a
+href="#Standard-Buffer-swapNth">swapNth</a>, <a
+href="#Standard-Buffer-swapTransform">swapTransform</a></p>
+<h3 id="types-in-standardbuffer">Types in Standard.Buffer</h3>
+<p><a id="Standard-Buffer-Buffer"></a></p>
+<h4 id="buffer">Buffer</h4>
+<pre class="austral"><code>type Buffer[T: Type]: Linear</code></pre>
+<p>The buffer type.</p>
+<h3 id="functions-in-standardbuffer">Functions in Standard.Buffer</h3>
+<p><a id="Standard-Buffer-allocateEmpty"></a></p>
+<h4 id="allocateempty">allocateEmpty</h4>
+<pre class="austral"><code>generic [T: Type]
+function allocateEmpty(): Buffer[T]</code></pre>
+<p>Allocates an empty buffer. Aborts on allocation failure.</p>
+<p><a id="Standard-Buffer-destroyEmpty"></a></p>
+<h4 id="destroyempty">destroyEmpty</h4>
+<pre class="austral"><code>generic [T: Type]
+function destroyEmpty(buffer: Buffer[T]): Unit</code></pre>
+<p>Destroy an empty buffer.</p>
+<p><a id="Standard-Buffer-destroyFree"></a></p>
+<h4 id="destroyfree">destroyFree</h4>
+<pre class="austral"><code>generic [T: Free]
+function destroyFree(buffer: Buffer[T]): Unit</code></pre>
+<p>Deallocate a buffer with Free elements.</p>
+<p><a id="Standard-Buffer-fill"></a></p>
+<h4 id="fill">fill</h4>
+<pre class="austral"><code>generic [T: Free, R: Region]
+function fill(buf: &amp;![Buffer[T], R], element: T): Unit</code></pre>
+<p>Store <code>element</code> in every position of <code>buf</code>.</p>
+<p><a id="Standard-Buffer-getSpan"></a></p>
+<h4 id="getspan">getSpan</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function getSpan(buf: &amp;[Buffer[T], R], start: Index, final: Index): Span[T, R]</code></pre>
+<p>Get a span from the buffer.</p>
+<p><a id="Standard-Buffer-getSpanMut"></a></p>
+<h4 id="getspanmut">getSpanMut</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function getSpanMut(buf: &amp;![Buffer[T], R], start: Index, final: Index): Span![T, R]</code></pre>
+<p>Get a mutable span from the buffer.</p>
+<p><a id="Standard-Buffer-initialize"></a></p>
+<h4 id="initialize">initialize</h4>
+<pre class="austral"><code>generic [T: Free]
+function initialize(size: Index, initialElement: T): Buffer[T]</code></pre>
+<p>Create a buffer of the given size, filling all slots with copies of
+the given initial element.</p>
+<p>The contained type has to be Free so it can be copied any number of
+times.</p>
+<p>Aborts on allocation failure.</p>
+<p><a id="Standard-Buffer-inPlaceMap"></a></p>
+<h4 id="inplacemap">inPlaceMap</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function inPlaceMap(buf: &amp;![Buffer[T], R], fn: Fn[T, T]): Unit</code></pre>
+<p>Iterate over each element in the buffer, transforming it through
+<code>fn</code>, and store the result in place. Like
+<code>swapTransform</code> applied to the whole buffer.</p>
+<p><a id="Standard-Buffer-insert"></a></p>
+<h4 id="insert">insert</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function insert(buf: &amp;![Buffer[T], R], pos: Index, element: T): Unit</code></pre>
+<p>Insert an element into the buffer in the given position, resizing if
+needed. Aborts on allocation failure.</p>
+<p>Range for <code>pos</code> is from 0 to the length of the buffer.</p>
+<p><a id="Standard-Buffer-insertBack"></a></p>
+<h4 id="insertback">insertBack</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function insertBack(buf: &amp;![Buffer[T], R], element: T): Unit</code></pre>
+<p>Insert the given element at the end of the buffer and resizing if
+needed. Aborts on allocation failure.</p>
+<p><a id="Standard-Buffer-insertFront"></a></p>
+<h4 id="insertfront">insertFront</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function insertFront(buf: &amp;![Buffer[T], R], element: T): Unit</code></pre>
+<p>Insert the given element at the zeroth position of the buffer,
+pushing everything to the right and resizing if needed. Aborts on
+allocation failure.</p>
+<p><a id="Standard-Buffer-length"></a></p>
+<h4 id="length">length</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function length(buf: &amp;[Buffer[T], R]): Index</code></pre>
+<p>Return the length of the buffer.</p>
+<p><a id="Standard-Buffer-map"></a></p>
+<h4 id="map">map</h4>
+<pre class="austral"><code>generic [T: Type, U: Type]
+function map(buf: Buffer[T], fn: Fn[T, U]): Buffer[U]</code></pre>
+<p>Consumes the buffer and returns a new buffer of the same length,
+whose elements are the result of applying <code>fn</code> to the element
+from <code>buf</code> with the same index.</p>
+<p><a id="Standard-Buffer-nth"></a></p>
+<h4 id="nth">nth</h4>
+<pre class="austral"><code>generic [T: Free, R: Region]
+function nth(buf: &amp;[Buffer[T], R], pos: Index): T</code></pre>
+<p>Return the nth element of <code>buf</code>.</p>
+<p><a id="Standard-Buffer-remove"></a></p>
+<h4 id="remove">remove</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function remove(buf: &amp;![Buffer[T], R], pos: Index): T</code></pre>
+<p>Remove the element from the given position in the buffer, and return
+it.</p>
+<p><a id="Standard-Buffer-removeFirst"></a></p>
+<h4 id="removefirst">removeFirst</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function removeFirst(buf: &amp;![Buffer[T], R]): T</code></pre>
+<p>Remove the first element from the buffer and return it.</p>
+<p><a id="Standard-Buffer-removeLast"></a></p>
+<h4 id="removelast">removeLast</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function removeLast(buf: &amp;![Buffer[T], R]): T</code></pre>
+<p>Remove the last element from the buffer and return it.</p>
+<p><a id="Standard-Buffer-reverse"></a></p>
+<h4 id="reverse">reverse</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function reverse(buf: &amp;![Buffer[T], R]): Unit</code></pre>
+<p>Reverse the buffer in place.</p>
+<p><a id="Standard-Buffer-safeAllocateEmpty"></a></p>
+<h4 id="safeallocateempty">safeAllocateEmpty</h4>
+<pre class="austral"><code>generic [T: Type]
+function safeAllocateEmpty(): Option[Buffer[T]]</code></pre>
+<p>Allocates an empty buffer. Returns <code>None</code> on allocation
+failure.</p>
+<p><a id="Standard-Buffer-safeInitialize"></a></p>
+<h4 id="safeinitialize">safeInitialize</h4>
+<pre class="austral"><code>generic [T: Free]
+function safeInitialize(size: Index, initialElement: T): Option[Buffer[T]]</code></pre>
+<p>Like <code>initialize</code>, but returns <code>None</code> on
+allocation failure.</p>
+<p><a id="Standard-Buffer-storeNth"></a></p>
+<h4 id="storenth">storeNth</h4>
+<pre class="austral"><code>generic [T: Free, R: Region]
+function storeNth(buf: &amp;![Buffer[T], R], pos: Index, element: T): Unit</code></pre>
+<p>Store <code>element</code> in the given position of
+<code>buf</code>.</p>
+<p><a id="Standard-Buffer-swapIndex"></a></p>
+<h4 id="swapindex">swapIndex</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function swapIndex(buf: &amp;![Buffer[T], R], a: Index, b: Index): Unit</code></pre>
+<p>Swap two elements in the given buffer by their indices.</p>
+<p><a id="Standard-Buffer-swapNth"></a></p>
+<h4 id="swapnth">swapNth</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function swapNth(buf: &amp;![Buffer[T], R], pos: Index, element: T): T</code></pre>
+<p>Store <code>element</code> in the given position of <code>buf</code>,
+and return the element that was previously there.</p>
+<p><a id="Standard-Buffer-swapTransform"></a></p>
+<h4 id="swaptransform">swapTransform</h4>
+<pre class="austral"><code>generic [T: Type, R: Region]
+function swapTransform(buf: &amp;![Buffer[T], R], pos: Index, fn: Fn[T, T]): Unit</code></pre>
+<p>Take the element at <code>pos</code>, transform it through
+<code>fn</code>, and store the result in place.</p>
+<p><a id="Standard-ByteString"></a></p>
+<h2 id="standardbytestring">Standard.ByteString</h2>
+<p>This module implements the ByteString type, a linear, heap-allocated
+byte string type.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-ByteString-asSpan">asSpan</a>, <a
+href="#Standard-ByteString-destroyByteString">destroyByteString</a>, <a
+href="#Standard-ByteString-fromByteBuffer">fromByteBuffer</a>, <a
+href="#Standard-ByteString-fromLiteral">fromLiteral</a>, <a
+href="#Standard-ByteString-getSpan">getSpan</a>, <a
+href="#Standard-ByteString-getSpanMut">getSpanMut</a>, <a
+href="#Standard-ByteString-length">length</a>, <a
+href="#Standard-ByteString-makeByteString">makeByteString</a>, <a
+href="#Standard-ByteString-makeEmpty">makeEmpty</a>, <a
+href="#Standard-ByteString-nth">nth</a>, <a
+href="#Standard-ByteString-storeNth">storeNth</a></p>
+<h3 id="types-in-standardbytestring">Types in Standard.ByteString</h3>
+<p><a id="Standard-ByteString-ByteString"></a></p>
+<h4 id="bytestring">ByteString</h4>
+<pre class="austral"><code>type ByteString: Linear</code></pre>
+<p>A string of bytes, held on the heap. It is linear: destroy it with
+destroyByteString.</p>
+<h3 id="functions-in-standardbytestring">Functions in
+Standard.ByteString</h3>
+<p><a id="Standard-ByteString-asSpan"></a></p>
+<h4 id="asspan">asSpan</h4>
+<pre class="austral"><code>generic [R: Region]
+function asSpan(string: &amp;[ByteString, R]): Span[Nat8, R]</code></pre>
+<p>Get a span of the whole string. Unlike getSpan, this works when the
+string is empty.</p>
+<p><a id="Standard-ByteString-destroyByteString"></a></p>
+<h4 id="destroybytestring">destroyByteString</h4>
+<pre class="austral"><code>function destroyByteString(str: ByteString): Unit</code></pre>
+<p>Deallocate a string.</p>
+<p><a id="Standard-ByteString-fromByteBuffer"></a></p>
+<h4 id="frombytebuffer">fromByteBuffer</h4>
+<pre class="austral"><code>function fromByteBuffer(buffer: Buffer[Nat8]): ByteString</code></pre>
+<p>Turn a byte buffer into a string.</p>
+<p><a id="Standard-ByteString-fromLiteral"></a></p>
+<h4 id="fromliteral">fromLiteral</h4>
+<pre class="austral"><code>function fromLiteral(arr: Span[Nat8, Static]): ByteString</code></pre>
+<p>Allocate and return a string from a string literal.</p>
+<p><a id="Standard-ByteString-getSpan"></a></p>
+<h4 id="getspan-1">getSpan</h4>
+<pre class="austral"><code>generic [R: Region]
+function getSpan(string: &amp;[ByteString, R], start: Index, final: Index): Span[Nat8, R]</code></pre>
+<p>Get a span from the string.</p>
+<p><a id="Standard-ByteString-getSpanMut"></a></p>
+<h4 id="getspanmut-1">getSpanMut</h4>
+<pre class="austral"><code>generic [R: Region]
+function getSpanMut(string: &amp;![ByteString, R], start: Index, final: Index): Span![Nat8, R]</code></pre>
+<p>Get a mutable span from the string.</p>
+<p><a id="Standard-ByteString-length"></a></p>
+<h4 id="length-1">length</h4>
+<pre class="austral"><code>generic [R: Region]
+function length(string: &amp;[ByteString, R]): Index</code></pre>
+<p>Return the length of the string.</p>
+<p><a id="Standard-ByteString-makeByteString"></a></p>
+<h4 id="makebytestring">makeByteString</h4>
+<pre class="austral"><code>function makeByteString(size: Index, initial: Nat8): ByteString</code></pre>
+<p>Allocate and return a string with the given size, where all bytes
+have the value of <code>initial</code>.</p>
+<p><a id="Standard-ByteString-makeEmpty"></a></p>
+<h4 id="makeempty">makeEmpty</h4>
+<pre class="austral"><code>function makeEmpty(): ByteString</code></pre>
+<p>Allocate and return an empty string.</p>
+<p><a id="Standard-ByteString-nth"></a></p>
+<h4 id="nth-1">nth</h4>
+<pre class="austral"><code>generic [R: Region]
+function nth(string: &amp;[ByteString, R], pos: Index): Nat8</code></pre>
+<p>Return the nth byte of the string.</p>
+<p><a id="Standard-ByteString-storeNth"></a></p>
+<h4 id="storenth-1">storeNth</h4>
+<pre class="austral"><code>generic [R: Region]
+function storeNth(string: &amp;![ByteString, R], pos: Index, byte: Nat8): Unit</code></pre>
+<p>Write a byte to the given position in the string.</p>
+<p><a id="Standard-Equality"></a></p>
+<h2 id="standardequality">Standard.Equality</h2>
+<p>Type classes for representing partial and total equivalence
+relations.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Equality.aui,Equality.aum</code></pre>
+<h3 id="types-in-standardequality">Types in Standard.Equality</h3>
+<p><a id="Standard-Equality-PartialEquality"></a></p>
+<h4 id="partialequality">PartialEquality</h4>
+<pre class="austral"><code>typeclass PartialEquality(T: Type)
+    generic [R: Region, S: Region]
+    method partialEq(a: &amp;[T, R], b: &amp;[T, S]): Bool
+end PartialEquality</code></pre>
+<p>Represents a partial equivalence relation, that is, a total
+equivalence relation that is non-reflexive.</p>
+<p><a id="Standard-Equality-Equality"></a></p>
+<h4 id="equality">Equality</h4>
+<pre class="austral"><code>typeclass Equality(T: Type)
+    generic [R: Region, S: Region]
+    method equal(a: &amp;[T, R], b: &amp;[T, S]): Bool
+end Equality</code></pre>
+<p>Represents a total equivalence relation.</p>
+<p><strong>Instances:</strong> <code>PartialEquality(Unit)</code>,
+<code>Equality(Unit)</code></p>
+<p><a id="Standard-IO"></a></p>
+<h2 id="standardio">Standard.IO</h2>
+<p>Capabilities and type classes for input/output.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>IO/IO.aui,IO/IO.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-IO-acquireTerminal">acquireTerminal</a>, <a
+href="#Standard-IO-releaseTerminal">releaseTerminal</a></p>
+<h3 id="types-in-standardio">Types in Standard.IO</h3>
+<p><a id="Standard-IO-TerminalCapability"></a></p>
+<h4 id="terminalcapability">TerminalCapability</h4>
+<pre class="austral"><code>type TerminalCapability: Linear</code></pre>
+<p>Terminal access capability.</p>
+<p><a id="Standard-IO-ByteOutputStream"></a></p>
+<h4 id="byteoutputstream">ByteOutputStream</h4>
+<pre class="austral"><code>typeclass ByteOutputStream(T: Type)
+    generic [R: Region]
+    method writeByte(stream: &amp;![T, R], byte: Nat8): Unit
+end ByteOutputStream</code></pre>
+<p>Anything that bytes can be written to, one at a time, with
+writeByte.</p>
+<p><a id="Standard-IO-ByteInputStream"></a></p>
+<h4 id="byteinputstream">ByteInputStream</h4>
+<pre class="austral"><code>typeclass ByteInputStream(T: Type)
+    generic [R: Region]
+    method readByte(stream: &amp;![T, R]): Option[Nat8]
+end ByteInputStream</code></pre>
+<p>Anything that bytes can be read from, one at a time, with readByte,
+which gives None when there are no more.</p>
+<h3 id="functions-in-standardio">Functions in Standard.IO</h3>
+<p><a id="Standard-IO-acquireTerminal"></a></p>
+<h4 id="acquireterminal">acquireTerminal</h4>
+<pre class="austral"><code>generic [R: Region]
+function acquireTerminal(root: &amp;![RootCapability, R]): TerminalCapability</code></pre>
+<p>Acquire a terminal capability from the root capability.</p>
+<p><a id="Standard-IO-releaseTerminal"></a></p>
+<h4 id="releaseterminal">releaseTerminal</h4>
+<pre class="austral"><code>function releaseTerminal(term: TerminalCapability): Unit</code></pre>
+<p>Release the terminal capability.</p>
+<p><a id="Standard-IO-File"></a></p>
+<h2 id="standardiofile">Standard.IO.File</h2>
+<p>Reading and writing files.</p>
+<p>A path or a piece of text may be any span of bytes: a quoted string,
+a command-line argument, or part of a ByteString.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>IO/IO.aui,IO/IO.aum
+Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+StringBuilder.aui,StringBuilder.aum
+IO/File.aui,IO/File.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-IO-File-acquireFilesystem">acquireFilesystem</a>, <a
+href="#Standard-IO-File-closeInput">closeInput</a>, <a
+href="#Standard-IO-File-closeOutput">closeOutput</a>, <a
+href="#Standard-IO-File-openAppend">openAppend</a>, <a
+href="#Standard-IO-File-openNew">openNew</a>, <a
+href="#Standard-IO-File-openRead">openRead</a>, <a
+href="#Standard-IO-File-openWrite">openWrite</a>, <a
+href="#Standard-IO-File-positionInput">positionInput</a>, <a
+href="#Standard-IO-File-positionOutput">positionOutput</a>, <a
+href="#Standard-IO-File-readLine">readLine</a>, <a
+href="#Standard-IO-File-releaseFilesystem">releaseFilesystem</a>, <a
+href="#Standard-IO-File-removeFile">removeFile</a>, <a
+href="#Standard-IO-File-renameFile">renameFile</a>, <a
+href="#Standard-IO-File-seekInput">seekInput</a>, <a
+href="#Standard-IO-File-seekOutput">seekOutput</a>, <a
+href="#Standard-IO-File-writeLine">writeLine</a>, <a
+href="#Standard-IO-File-writeText">writeText</a></p>
+<h3 id="types-in-standardiofile">Types in Standard.IO.File</h3>
+<p><a id="Standard-IO-File-FilesystemCapability"></a></p>
+<h4 id="filesystemcapability">FilesystemCapability</h4>
+<pre class="austral"><code>type FilesystemCapability: Linear</code></pre>
+<p>Permission to use the filesystem.</p>
+<p><a id="Standard-IO-File-InputFile"></a></p>
+<h4 id="inputfile">InputFile</h4>
+<pre class="austral"><code>type InputFile: Linear</code></pre>
+<p>A file open for reading.</p>
+<p><a id="Standard-IO-File-OutputFile"></a></p>
+<h4 id="outputfile">OutputFile</h4>
+<pre class="austral"><code>type OutputFile: Linear</code></pre>
+<p>A file open for writing.</p>
+<p><a id="Standard-IO-File-SeekFrom"></a></p>
+<h4 id="seekfrom">SeekFrom</h4>
+<pre class="austral"><code>union SeekFrom: Free
+    case FromStart
+    case FromCurrent
+    case FromEnd
+end SeekFrom</code></pre>
+<p>Where a jump is measured from. Import FromStart, FromCurrent and
+FromEnd along with SeekFrom.</p>
+<h3 id="functions-in-standardiofile">Functions in Standard.IO.File</h3>
+<p><a id="Standard-IO-File-acquireFilesystem"></a></p>
+<h4 id="acquirefilesystem">acquireFilesystem</h4>
+<pre class="austral"><code>generic [R: Region]
+function acquireFilesystem(root: &amp;![RootCapability, R]): FilesystemCapability</code></pre>
+<p>Get permission to use the filesystem, from the root capability.</p>
+<p><a id="Standard-IO-File-closeInput"></a></p>
+<h4 id="closeinput">closeInput</h4>
+<pre class="austral"><code>function closeInput(file: InputFile): Bool</code></pre>
+<p>Close a file. False if any read from it failed.</p>
+<p><a id="Standard-IO-File-closeOutput"></a></p>
+<h4 id="closeoutput">closeOutput</h4>
+<pre class="austral"><code>function closeOutput(file: OutputFile): Bool</code></pre>
+<p>Close a file. False if anything could not be written, for example
+because the disk is full. Data is only known to be safely handed to the
+system when this returns true.</p>
+<p><a id="Standard-IO-File-openAppend"></a></p>
+<h4 id="openappend">openAppend</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function openAppend(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile]</code></pre>
+<p>Open a file for writing at its end, creating it if it does not
+exist.</p>
+<p><a id="Standard-IO-File-openNew"></a></p>
+<h4 id="opennew">openNew</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function openNew(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile]</code></pre>
+<p>Create a file that does not yet exist, and open it for writing. None
+if anything already has that name, or the file cannot be created.
+Checking and creating happen in one step, so an existing file is never
+touched.</p>
+<p><a id="Standard-IO-File-openRead"></a></p>
+<h4 id="openread">openRead</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function openRead(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Option[InputFile]</code></pre>
+<p>Open an existing file for reading. None if it cannot be opened, or is
+a directory.</p>
+<p><a id="Standard-IO-File-openWrite"></a></p>
+<h4 id="openwrite">openWrite</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function openWrite(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Option[OutputFile]</code></pre>
+<p>Create a file, or empty an existing one, and open it for writing.</p>
+<p><a id="Standard-IO-File-positionInput"></a></p>
+<h4 id="positioninput">positionInput</h4>
+<pre class="austral"><code>generic [R: Region]
+function positionInput(file: &amp;![InputFile, R]): Option[Int64]</code></pre>
+<p>The number of bytes before the current position.</p>
+<p><a id="Standard-IO-File-positionOutput"></a></p>
+<h4 id="positionoutput">positionOutput</h4>
+<pre class="austral"><code>generic [R: Region]
+function positionOutput(file: &amp;![OutputFile, R]): Option[Int64]</code></pre>
+<p>The number of bytes before the current position.</p>
+<p><a id="Standard-IO-File-readLine"></a></p>
+<h4 id="readline">readLine</h4>
+<pre class="austral"><code>generic [R: Region]
+function readLine(file: &amp;![InputFile, R]): Option[ByteString]</code></pre>
+<p>Read the next line, without its newline. None at the end of the file.
+The caller must destroy the string.</p>
+<p><a id="Standard-IO-File-releaseFilesystem"></a></p>
+<h4 id="releasefilesystem">releaseFilesystem</h4>
+<pre class="austral"><code>function releaseFilesystem(fs: FilesystemCapability): Unit</code></pre>
+<p>Give up the permission to use the filesystem.</p>
+<p><a id="Standard-IO-File-removeFile"></a></p>
+<h4 id="removefile">removeFile</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function removeFile(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Bool</code></pre>
+<p>Delete a file or an empty directory. True on success.</p>
+<p><a id="Standard-IO-File-renameFile"></a></p>
+<h4 id="renamefile">renameFile</h4>
+<pre class="austral"><code>generic [R: Region, P: Region, Q: Region]
+function renameFile(fs: &amp;![FilesystemCapability, R], old: Span[Nat8, P], new: Span[Nat8, Q]): Bool</code></pre>
+<p>Rename a file, replacing any file already called <code>new</code>.
+True on success.</p>
+<p><a id="Standard-IO-File-seekInput"></a></p>
+<h4 id="seekinput">seekInput</h4>
+<pre class="austral"><code>generic [R: Region]
+function seekInput(file: &amp;![InputFile, R], origin: SeekFrom, offset: Int64): Bool</code></pre>
+<p>Jump to <code>offset</code> bytes from <code>origin</code>. A
+negative offset goes backwards, so
+<code>seekInput(&amp;!file, FromEnd(), -10)</code> is ten bytes before
+the end. False if that would be before the start of the file.</p>
+<p><a id="Standard-IO-File-seekOutput"></a></p>
+<h4 id="seekoutput">seekOutput</h4>
+<pre class="austral"><code>generic [R: Region]
+function seekOutput(file: &amp;![OutputFile, R], origin: SeekFrom, offset: Int64): Bool</code></pre>
+<p>Like seekInput. Writing past the end fills the gap with zero bytes. A
+file opened with openAppend is always written at its end, wherever you
+jump.</p>
+<p><a id="Standard-IO-File-writeLine"></a></p>
+<h4 id="writeline">writeLine</h4>
+<pre class="austral"><code>generic [R: Region, S: Region]
+function writeLine(file: &amp;![OutputFile, R], text: Span[Nat8, S]): Unit</code></pre>
+<p>Write text followed by a newline.</p>
+<p><a id="Standard-IO-File-writeText"></a></p>
+<h4 id="writetext">writeText</h4>
+<pre class="austral"><code>generic [R: Region, S: Region]
+function writeText(file: &amp;![OutputFile, R], text: Span[Nat8, S]): Unit</code></pre>
+<p>Write text. Errors are reported by closeOutput.</p>
+<p><strong>Instances:</strong> <code>ByteInputStream(InputFile)</code>,
+<code>ByteOutputStream(OutputFile)</code></p>
+<p><a id="Standard-IO-Filesystem"></a></p>
+<h2 id="standardiofilesystem">Standard.IO.Filesystem</h2>
+<p>Directories, file details, and the reason something failed. These
+need the FilesystemCapability from Standard.IO.File.</p>
+<p>Unix-like systems only.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>IO/IO.aui,IO/IO.aum
+Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+StringBuilder.aui,StringBuilder.aum
+IO/File.aui,IO/File.aum
+IO/Filesystem.aui,IO/Filesystem.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-IO-Filesystem-changeOwner">changeOwner</a>, <a
+href="#Standard-IO-Filesystem-closeDirectory">closeDirectory</a>, <a
+href="#Standard-IO-Filesystem-errorMessage">errorMessage</a>, <a
+href="#Standard-IO-Filesystem-fileInfo">fileInfo</a>, <a
+href="#Standard-IO-Filesystem-lastError">lastError</a>, <a
+href="#Standard-IO-Filesystem-makeDirectory">makeDirectory</a>, <a
+href="#Standard-IO-Filesystem-openDirectory">openDirectory</a>, <a
+href="#Standard-IO-Filesystem-readEntry">readEntry</a>, <a
+href="#Standard-IO-Filesystem-removeDirectory">removeDirectory</a>, <a
+href="#Standard-IO-Filesystem-resizeFile">resizeFile</a>, <a
+href="#Standard-IO-Filesystem-setPermissions">setPermissions</a></p>
+<h3 id="types-in-standardiofilesystem">Types in
+Standard.IO.Filesystem</h3>
+<p><a id="Standard-IO-Filesystem-Directory"></a></p>
+<h4 id="directory">Directory</h4>
+<pre class="austral"><code>type Directory: Linear</code></pre>
+<p>A directory being listed. It is linear: close it with
+closeDirectory.</p>
+<p><a id="Standard-IO-Filesystem-FileKind"></a></p>
+<h4 id="filekind">FileKind</h4>
+<pre class="austral"><code>union FileKind: Free
+    case RegularFile
+    case DirectoryFile
+    case OtherFile
+end FileKind</code></pre>
+<p>What sort of thing a name refers to.</p>
+<p><a id="Standard-IO-Filesystem-FileInfo"></a></p>
+<h4 id="fileinfo">FileInfo</h4>
+<pre class="austral"><code>record FileInfo: Free
+    kind: FileKind
+    size: Int64
+    -- When the contents last changed, in seconds since the start of 1970.
+    modified: Int64
+    -- The permission bits, such as #o644.
+    permissions: Int32
+    owner: Int64
+    group: Int64
+end FileInfo</code></pre>
+<p>The details of a file or directory, as returned by fileInfo.</p>
+<h3 id="functions-in-standardiofilesystem">Functions in
+Standard.IO.Filesystem</h3>
+<p><a id="Standard-IO-Filesystem-changeOwner"></a></p>
+<h4 id="changeowner">changeOwner</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function changeOwner(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P], owner: Int64, group: Int64): Bool</code></pre>
+<p>Set the owning user and group by number; -1 leaves one as it is.
+Changing the owner normally needs root.</p>
+<p><a id="Standard-IO-Filesystem-closeDirectory"></a></p>
+<h4 id="closedirectory">closeDirectory</h4>
+<pre class="austral"><code>function closeDirectory(directory: Directory): Bool</code></pre>
+<p>Finish listing a directory. False if the system reports a
+failure.</p>
+<p><a id="Standard-IO-Filesystem-errorMessage"></a></p>
+<h4 id="errormessage">errorMessage</h4>
+<pre class="austral"><code>function errorMessage(code: Int32): ByteString</code></pre>
+<p>What an error number means, such as "No such file or directory".</p>
+<p><a id="Standard-IO-Filesystem-fileInfo"></a></p>
+<h4 id="fileinfo-1">fileInfo</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function fileInfo(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Option[FileInfo]</code></pre>
+<p>The details of a file or directory. None if there is nothing there,
+or it cannot be examined.</p>
+<p><a id="Standard-IO-Filesystem-lastError"></a></p>
+<h4 id="lasterror">lastError</h4>
+<pre class="austral"><code>function lastError(): Int32</code></pre>
+<p>The system's number for the last failure. Ask straight after a
+function here, or in Standard.IO.File, says it failed: a later call can
+change it.</p>
+<p><a id="Standard-IO-Filesystem-makeDirectory"></a></p>
+<h4 id="makedirectory">makeDirectory</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function makeDirectory(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Bool</code></pre>
+<p>Make a new directory. False if it cannot, for example because the
+name is already in use.</p>
+<p><a id="Standard-IO-Filesystem-openDirectory"></a></p>
+<h4 id="opendirectory">openDirectory</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function openDirectory(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Option[Directory]</code></pre>
+<p>Start listing a directory. None if it cannot be opened.</p>
+<p><a id="Standard-IO-Filesystem-readEntry"></a></p>
+<h4 id="readentry">readEntry</h4>
+<pre class="austral"><code>generic [R: Region]
+function readEntry(directory: &amp;![Directory, R]): Option[ByteString]</code></pre>
+<p>The next name in the directory, or None at the end. Names come in no
+particular order, without the path, and "." and ".." are left out.</p>
+<p><a id="Standard-IO-Filesystem-removeDirectory"></a></p>
+<h4 id="removedirectory">removeDirectory</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function removeDirectory(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Bool</code></pre>
+<p>Remove a directory, which must be empty.</p>
+<p><a id="Standard-IO-Filesystem-resizeFile"></a></p>
+<h4 id="resizefile">resizeFile</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function resizeFile(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P], size: Int64): Bool</code></pre>
+<p>Cut a file short, or extend it with zero bytes.</p>
+<p><a id="Standard-IO-Filesystem-setPermissions"></a></p>
+<h4 id="setpermissions">setPermissions</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function setPermissions(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P], permissions: Int32): Bool</code></pre>
+<p>Set the permission bits, as chmod does.</p>
+<p><a id="Standard-IO-Serial"></a></p>
+<h2 id="standardioserial">Standard.IO.Serial</h2>
+<p>Serial ports, such as /dev/ttyS0 or /dev/ttyUSB0, for talking to
+modems, microcontrollers and other devices.</p>
+<p>The port is used with 8 data bits, no parity, 1 stop bit and no flow
+control. Bytes pass through unchanged in both directions. Opening a port
+normally needs your user to be in the <code>dialout</code> group, or
+root.</p>
+<p>When a function here fails, lastError in Standard.IO.Filesystem says
+why.</p>
+<p>Unix-like systems only.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+StringBuilder.aui,StringBuilder.aum
+IO/Serial.aui,IO/Serial.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-IO-Serial-acquireSerial">acquireSerial</a>, <a
+href="#Standard-IO-Serial-closeSerial">closeSerial</a>, <a
+href="#Standard-IO-Serial-discardInput">discardInput</a>, <a
+href="#Standard-IO-Serial-openSerial">openSerial</a>, <a
+href="#Standard-IO-Serial-receiveByte">receiveByte</a>, <a
+href="#Standard-IO-Serial-receiveLine">receiveLine</a>, <a
+href="#Standard-IO-Serial-releaseSerial">releaseSerial</a>, <a
+href="#Standard-IO-Serial-sendByte">sendByte</a>, <a
+href="#Standard-IO-Serial-sendText">sendText</a></p>
+<h3 id="types-in-standardioserial">Types in Standard.IO.Serial</h3>
+<p><a id="Standard-IO-Serial-SerialCapability"></a></p>
+<h4 id="serialcapability">SerialCapability</h4>
+<pre class="austral"><code>type SerialCapability: Linear</code></pre>
+<p>Permission to use serial ports. It is linear.</p>
+<p><a id="Standard-IO-Serial-SerialPort"></a></p>
+<h4 id="serialport">SerialPort</h4>
+<pre class="austral"><code>type SerialPort: Linear</code></pre>
+<p>An open port. It is linear: close it with closeSerial.</p>
+<p><a id="Standard-IO-Serial-Reply"></a></p>
+<h4 id="reply">Reply</h4>
+<pre class="austral"><code>union Reply: Linear
+    case Line
+        text: ByteString
+    case Partial
+        text: ByteString
+    case TimedOut
+    case Failed
+end Reply</code></pre>
+<p>What receiveLine got. The text does not include the "\r" or "\n".</p>
+<pre><code>Line      a whole line, which may be empty
+Partial   some bytes, but no end of line arrived: a prompt such as &quot;&gt; &quot;
+TimedOut  nothing at all
+Failed    the port failed, or the other end has gone</code></pre>
+<h3 id="functions-in-standardioserial">Functions in
+Standard.IO.Serial</h3>
+<p><a id="Standard-IO-Serial-acquireSerial"></a></p>
+<h4 id="acquireserial">acquireSerial</h4>
+<pre class="austral"><code>generic [R: Region]
+function acquireSerial(root: &amp;![RootCapability, R]): SerialCapability</code></pre>
+<p>Get permission to use serial ports, from the root capability.</p>
+<p><a id="Standard-IO-Serial-closeSerial"></a></p>
+<h4 id="closeserial">closeSerial</h4>
+<pre class="austral"><code>function closeSerial(port: SerialPort): Bool</code></pre>
+<p>Put the port's settings back as they were, and close it.</p>
+<p><a id="Standard-IO-Serial-discardInput"></a></p>
+<h4 id="discardinput">discardInput</h4>
+<pre class="austral"><code>generic [R: Region]
+function discardInput(port: &amp;![SerialPort, R]): Bool</code></pre>
+<p>Throw away bytes which have arrived but not been read.</p>
+<p><a id="Standard-IO-Serial-openSerial"></a></p>
+<h4 id="openserial">openSerial</h4>
+<pre class="austral"><code>generic [R: Region, P: Region]
+function openSerial(serial: &amp;![SerialCapability, R], path: Span[Nat8, P], speed: Int32): Option[SerialPort]</code></pre>
+<p>Open a port at a speed of 1200, 2400, 4800, 9600, 19200, 38400,
+57600, 115200 or 230400 bits per second. None if it cannot be opened, is
+not a serial port, or the speed is not one of these.</p>
+<p><a id="Standard-IO-Serial-receiveByte"></a></p>
+<h4 id="receivebyte">receiveByte</h4>
+<pre class="austral"><code>generic [R: Region]
+function receiveByte(port: &amp;![SerialPort, R], milliseconds: Int32): Option[Nat8]</code></pre>
+<p>The next byte, or None if none arrives within
+<code>milliseconds</code>, or the port has failed.</p>
+<p><a id="Standard-IO-Serial-receiveLine"></a></p>
+<h4 id="receiveline">receiveLine</h4>
+<pre class="austral"><code>generic [R: Region]
+function receiveLine(port: &amp;![SerialPort, R], milliseconds: Int32): Reply</code></pre>
+<p>Read up to the next end of line. Gives up when nothing has arrived
+for <code>milliseconds</code>. A line longer than 4096 bytes comes back
+in Partial pieces.</p>
+<p><a id="Standard-IO-Serial-releaseSerial"></a></p>
+<h4 id="releaseserial">releaseSerial</h4>
+<pre class="austral"><code>function releaseSerial(serial: SerialCapability): Unit</code></pre>
+<p>Give up the permission to use serial ports.</p>
+<p><a id="Standard-IO-Serial-sendByte"></a></p>
+<h4 id="sendbyte">sendByte</h4>
+<pre class="austral"><code>generic [R: Region]
+function sendByte(port: &amp;![SerialPort, R], byte: Nat8): Bool</code></pre>
+<p>Send one byte, such as 26 for Ctrl-Z. False if it could not be
+sent.</p>
+<p><a id="Standard-IO-Serial-sendText"></a></p>
+<h4 id="sendtext">sendText</h4>
+<pre class="austral"><code>generic [R: Region, S: Region]
+function sendText(port: &amp;![SerialPort, R], text: Span[Nat8, S]): Bool</code></pre>
+<p>Send the bytes straight away. No line ending is added: a modem
+expects a command to end with "\r". False if they could not all be
+sent.</p>
+<p><a id="Standard-IO-Terminal"></a></p>
+<h2 id="standardioterminal">Standard.IO.Terminal</h2>
+<p>Terminal input/output.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>IO/IO.aui,IO/IO.aum
+Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+StringBuilder.aui,StringBuilder.aum
+IO/Terminal.aui,IO/Terminal.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-IO-Terminal-acquireError">acquireError</a>, <a
+href="#Standard-IO-Terminal-acquireInput">acquireInput</a>, <a
+href="#Standard-IO-Terminal-acquireOutput">acquireOutput</a>, <a
+href="#Standard-IO-Terminal-readLine">readLine</a>, <a
+href="#Standard-IO-Terminal-releaseError">releaseError</a>, <a
+href="#Standard-IO-Terminal-releaseInput">releaseInput</a>, <a
+href="#Standard-IO-Terminal-releaseOutput">releaseOutput</a></p>
+<h3 id="types-in-standardioterminal">Types in Standard.IO.Terminal</h3>
+<p><a id="Standard-IO-Terminal-StandardOutput"></a></p>
+<h4 id="standardoutput">StandardOutput</h4>
+<pre class="austral"><code>type StandardOutput: Linear</code></pre>
+<p>The standard output stream: normally the screen.</p>
+<p><a id="Standard-IO-Terminal-StandardError"></a></p>
+<h4 id="standarderror">StandardError</h4>
+<pre class="austral"><code>type StandardError: Linear</code></pre>
+<p>The standard error stream, for error messages.</p>
+<p><a id="Standard-IO-Terminal-StandardInput"></a></p>
+<h4 id="standardinput">StandardInput</h4>
+<pre class="austral"><code>type StandardInput: Linear</code></pre>
+<p>The standard input stream: normally the keyboard.</p>
+<h3 id="functions-in-standardioterminal">Functions in
+Standard.IO.Terminal</h3>
+<p><a id="Standard-IO-Terminal-acquireError"></a></p>
+<h4 id="acquireerror">acquireError</h4>
+<pre class="austral"><code>generic [R: Region]
+function acquireError(term: &amp;![TerminalCapability, R]): StandardError</code></pre>
+<p>Get the standard error stream. Release it with releaseError.</p>
+<p><a id="Standard-IO-Terminal-acquireInput"></a></p>
+<h4 id="acquireinput">acquireInput</h4>
+<pre class="austral"><code>generic [R: Region]
+function acquireInput(term: &amp;![TerminalCapability, R]): StandardInput</code></pre>
+<p>Get the standard input stream. Release it with releaseInput.</p>
+<p><a id="Standard-IO-Terminal-acquireOutput"></a></p>
+<h4 id="acquireoutput">acquireOutput</h4>
+<pre class="austral"><code>generic [R: Region]
+function acquireOutput(term: &amp;![TerminalCapability, R]): StandardOutput</code></pre>
+<p>Get the standard output stream. Release it with releaseOutput.</p>
+<p><a id="Standard-IO-Terminal-readLine"></a></p>
+<h4 id="readline-1">readLine</h4>
+<pre class="austral"><code>generic [R: Region]
+function readLine(stdin: &amp;![StandardInput, R]): ByteString</code></pre>
+<p>Read a line from the standard input.</p>
+<p><a id="Standard-IO-Terminal-releaseError"></a></p>
+<h4 id="releaseerror">releaseError</h4>
+<pre class="austral"><code>function releaseError(stream: StandardError): Unit</code></pre>
+<p>Finish with the standard error stream.</p>
+<p><a id="Standard-IO-Terminal-releaseInput"></a></p>
+<h4 id="releaseinput">releaseInput</h4>
+<pre class="austral"><code>function releaseInput(stream: StandardInput): Unit</code></pre>
+<p>Finish with the standard input stream.</p>
+<p><a id="Standard-IO-Terminal-releaseOutput"></a></p>
+<h4 id="releaseoutput">releaseOutput</h4>
+<pre class="austral"><code>function releaseOutput(stream: StandardOutput): Unit</code></pre>
+<p>Finish with the standard output stream.</p>
+<p><strong>Instances:</strong>
+<code>ByteOutputStream(StandardOutput)</code>,
+<code>ByteOutputStream(StandardError)</code>,
+<code>ByteInputStream(StandardInput)</code></p>
+<p><a id="Standard-Order"></a></p>
+<h2 id="standardorder">Standard.Order</h2>
+<p>Type classes for representing partial and total ordering
+relations.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Order.aui,Order.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Order-equal">equal</a></p>
+<h3 id="types-in-standardorder">Types in Standard.Order</h3>
+<p><a id="Standard-Order-Ordering"></a></p>
+<h4 id="ordering">Ordering</h4>
+<pre class="austral"><code>union Ordering: Free
+    case LessThan
+    case Equal
+    case GreaterThan
+end Ordering</code></pre>
+<p>Represents the result of comparing the order of two values.</p>
+<p><a id="Standard-Order-PartialOrdering"></a></p>
+<h4 id="partialordering">PartialOrdering</h4>
+<pre class="austral"><code>union PartialOrdering: Free
+    case Comparable
+        order: Ordering
+    case Incomparable
+end PartialOrdering</code></pre>
+<p>Represents the result of comparing two values for (partial)
+order.</p>
+<p><a id="Standard-Order-PartialOrder"></a></p>
+<h4 id="partialorder">PartialOrder</h4>
+<pre class="austral"><code>typeclass PartialOrder(T: Type)
+    generic [R: Region, S: Region]
+    method partialCompare(a: &amp;[T, R], b: &amp;[T, S]): PartialOrdering
+end PartialOrder</code></pre>
+<p>Represents a partial order.</p>
+<p><a id="Standard-Order-TotalOrder"></a></p>
+<h4 id="totalorder">TotalOrder</h4>
+<pre class="austral"><code>typeclass TotalOrder(T: Type)
+    generic [R: Region, S: Region]
+    method compare(a: &amp;[T, R], b: &amp;[T, S]): Ordering
+end TotalOrder</code></pre>
+<p>Represents a total order.</p>
+<h3 id="functions-in-standardorder">Functions in Standard.Order</h3>
+<p><a id="Standard-Order-equal"></a></p>
+<h4 id="equal">equal</h4>
+<pre class="austral"><code>generic [T: Type(TotalOrder), R: Region, S: Region]
+function equal(a: &amp;[T, R], b: &amp;[T, S]): Bool</code></pre>
+<p>Are two values of an ordered type equal? True when compare gives
+Equal.</p>
+<p><strong>Instances:</strong> <code>PartialOrder(Nat8)</code>,
+<code>TotalOrder(Nat8)</code></p>
+<p><a id="Standard-Process"></a></p>
+<h2 id="standardprocess">Standard.Process</h2>
+<p>Run another program with a list of arguments. There is no shell in
+between: each argument reaches the program exactly as written, so
+spaces, <code>*</code>, <code>;</code> and quotes have no special
+meaning.</p>
+<p>The program shares this program's input, output and current
+directory. A name without a <code>/</code> is looked for in the
+directories of PATH.</p>
+<p>Unix-like systems only.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+Process.aui,Process.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Process-acquireProcesses">acquireProcesses</a>, <a
+href="#Standard-Process-addArgument">addArgument</a>, <a
+href="#Standard-Process-destroyCommand">destroyCommand</a>, <a
+href="#Standard-Process-makeCommand">makeCommand</a>, <a
+href="#Standard-Process-releaseProcesses">releaseProcesses</a>, <a
+href="#Standard-Process-run">run</a></p>
+<h3 id="types-in-standardprocess">Types in Standard.Process</h3>
+<p><a id="Standard-Process-ProcessCapability"></a></p>
+<h4 id="processcapability">ProcessCapability</h4>
+<pre class="austral"><code>type ProcessCapability: Linear</code></pre>
+<p>Permission to run programs. It is linear.</p>
+<p><a id="Standard-Process-Command"></a></p>
+<h4 id="command">Command</h4>
+<pre class="austral"><code>type Command: Linear</code></pre>
+<p>A program and its arguments. It is linear: destroy it with
+destroyCommand.</p>
+<p><a id="Standard-Process-RunResult"></a></p>
+<h4 id="runresult">RunResult</h4>
+<pre class="austral"><code>union RunResult: Free
+    case Exited
+        code: Int32
+    case Killed
+        signal: Int32
+    case NotStarted
+    case Unknown
+end RunResult</code></pre>
+<p>How a run ended.</p>
+<p>A program or argument containing a zero byte cannot be passed on, so
+such a command is NotStarted.</p>
+<h3 id="functions-in-standardprocess">Functions in Standard.Process</h3>
+<p><a id="Standard-Process-acquireProcesses"></a></p>
+<h4 id="acquireprocesses">acquireProcesses</h4>
+<pre class="austral"><code>generic [R: Region]
+function acquireProcesses(root: &amp;![RootCapability, R]): ProcessCapability</code></pre>
+<p>Get permission to run programs, from the root capability.</p>
+<p><a id="Standard-Process-addArgument"></a></p>
+<h4 id="addargument">addArgument</h4>
+<pre class="austral"><code>generic [R: Region, A: Region]
+function addArgument(command: &amp;![Command, R], argument: Span[Nat8, A]): Unit</code></pre>
+<p>Add one argument to the end of the command.</p>
+<p><a id="Standard-Process-destroyCommand"></a></p>
+<h4 id="destroycommand">destroyCommand</h4>
+<pre class="austral"><code>function destroyCommand(command: Command): Unit</code></pre>
+<p>Free a command when you have finished with it.</p>
+<p><a id="Standard-Process-makeCommand"></a></p>
+<h4 id="makecommand">makeCommand</h4>
+<pre class="austral"><code>generic [P: Region]
+function makeCommand(program: Span[Nat8, P]): Command</code></pre>
+<p>Start a command which will run <code>program</code>. Add its
+arguments with addArgument.</p>
+<p><a id="Standard-Process-releaseProcesses"></a></p>
+<h4 id="releaseprocesses">releaseProcesses</h4>
+<pre class="austral"><code>function releaseProcesses(processes: ProcessCapability): Unit</code></pre>
+<p>Give up the permission to run programs.</p>
+<p><a id="Standard-Process-run"></a></p>
+<h4 id="run">run</h4>
+<pre class="austral"><code>generic [R: Region, C: Region]
+function run(processes: &amp;![ProcessCapability, R], command: &amp;[Command, C]): RunResult</code></pre>
+<p>Run the command and wait for it to finish. A command can be run
+again.</p>
+<p><a id="Standard-Regex"></a></p>
+<h2 id="standardregex">Standard.Regex</h2>
+<p>Regular expressions over bytes. The pattern syntax follows
+tiny-regex-c (<a
+href="https://github.com/kokke/tiny-regex-c);">https://github.com/kokke/tiny-regex-c);</a>
+the code is new.</p>
+<pre><code>.            any byte
+^            at the start of the pattern: the start of the text
+$            at the end of the pattern: the end of the text
+x* x+ x?     zero or more, one or more, zero or one of the item x
+[abc] [a-z]  one byte from the set
+[^abc]       one byte not in the set
+\d \w \s     a digit; a letter, digit or _; a blank
+\D \W \S     the opposites
+\t \n \r     tab, newline, carriage return
+\.           a real `.`, and the same for other punctuation</code></pre>
+<p>There are no groups or alternatives: <code>(</code>, <code>)</code>,
+<code>|</code> and <code>{</code> must be escaped.</p>
+<p>A search finds the match that starts first and, of those, the
+longest. It takes time in proportion to the text times the pattern,
+whatever the pattern.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+Regex.aui,Regex.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Regex-compileRegex">compileRegex</a>, <a
+href="#Standard-Regex-destroyRegex">destroyRegex</a>, <a
+href="#Standard-Regex-fullMatch">fullMatch</a>, <a
+href="#Standard-Regex-hasMatch">hasMatch</a>, <a
+href="#Standard-Regex-search">search</a>, <a
+href="#Standard-Regex-searchFrom">searchFrom</a></p>
+<h3 id="types-in-standardregex">Types in Standard.Regex</h3>
+<p><a id="Standard-Regex-Regex"></a></p>
+<h4 id="regex">Regex</h4>
+<pre class="austral"><code>type Regex: Linear</code></pre>
+<p>A compiled pattern. It is linear: destroy it with destroyRegex.</p>
+<p><a id="Standard-Regex-Match"></a></p>
+<h4 id="match">Match</h4>
+<pre class="austral"><code>record Match: Free
+    start: Index
+    stop: Index
+end Match</code></pre>
+<p>Where a match is: from <code>start</code> up to, but not including,
+<code>stop</code>.</p>
+<h3 id="functions-in-standardregex">Functions in Standard.Regex</h3>
+<p><a id="Standard-Regex-compileRegex"></a></p>
+<h4 id="compileregex">compileRegex</h4>
+<pre class="austral"><code>generic [P: Region]
+function compileRegex(pattern: Span[Nat8, P]): Option[Regex]</code></pre>
+<p>Compile a pattern. None if it is not a valid pattern.</p>
+<p><a id="Standard-Regex-destroyRegex"></a></p>
+<h4 id="destroyregex">destroyRegex</h4>
+<pre class="austral"><code>function destroyRegex(regex: Regex): Unit</code></pre>
+<p>Free a compiled pattern.</p>
+<p><a id="Standard-Regex-fullMatch"></a></p>
+<h4 id="fullmatch">fullMatch</h4>
+<pre class="austral"><code>generic [R: Region, T: Region]
+function fullMatch(regex: &amp;[Regex, R], text: Span[Nat8, T]): Bool</code></pre>
+<p>Does the pattern match the whole text?</p>
+<p><a id="Standard-Regex-hasMatch"></a></p>
+<h4 id="hasmatch">hasMatch</h4>
+<pre class="austral"><code>generic [R: Region, T: Region]
+function hasMatch(regex: &amp;[Regex, R], text: Span[Nat8, T]): Bool</code></pre>
+<p>Is there a match anywhere in the text?</p>
+<p><a id="Standard-Regex-search"></a></p>
+<h4 id="search">search</h4>
+<pre class="austral"><code>generic [R: Region, T: Region]
+function search(regex: &amp;[Regex, R], text: Span[Nat8, T]): Option[Match]</code></pre>
+<p>The first match in the text.</p>
+<p><a id="Standard-Regex-searchFrom"></a></p>
+<h4 id="searchfrom">searchFrom</h4>
+<pre class="austral"><code>generic [R: Region, T: Region]
+function searchFrom(regex: &amp;[Regex, R], text: Span[Nat8, T], at: Index): Option[Match]</code></pre>
+<p>The first match that starts at or after <code>at</code>.
+<code>^</code> still means the start of the whole text.</p>
+<p><a id="Standard-StringBuilder"></a></p>
+<h2 id="standardstringbuilder">Standard.StringBuilder</h2>
+<p>Build a ByteString piece by piece: add bytes and strings, then
+finalize.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+StringBuilder.aui,StringBuilder.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-StringBuilder-finalize">finalize</a>, <a
+href="#Standard-StringBuilder-makeStringBuilder">makeStringBuilder</a>,
+<a href="#Standard-StringBuilder-writeByte">writeByte</a>, <a
+href="#Standard-StringBuilder-writeString">writeString</a></p>
+<h3 id="types-in-standardstringbuilder">Types in
+Standard.StringBuilder</h3>
+<p><a id="Standard-StringBuilder-StringBuilder"></a></p>
+<h4 id="stringbuilder">StringBuilder</h4>
+<pre class="austral"><code>type StringBuilder: Linear</code></pre>
+<p>A string being built. It is linear: finalize turns it into a
+ByteString.</p>
+<h3 id="functions-in-standardstringbuilder">Functions in
+Standard.StringBuilder</h3>
+<p><a id="Standard-StringBuilder-finalize"></a></p>
+<h4 id="finalize">finalize</h4>
+<pre class="austral"><code>function finalize(builder: StringBuilder): ByteString</code></pre>
+<p>Finish building: the StringBuilder is used up, and you get the
+ByteString, which you must destroy with destroyByteString.</p>
+<p><a id="Standard-StringBuilder-makeStringBuilder"></a></p>
+<h4 id="makestringbuilder">makeStringBuilder</h4>
+<pre class="austral"><code>function makeStringBuilder(): StringBuilder</code></pre>
+<p>Start with an empty string.</p>
+<p><a id="Standard-StringBuilder-writeByte"></a></p>
+<h4 id="writebyte">writeByte</h4>
+<pre class="austral"><code>generic [R: Region]
+function writeByte(builder: &amp;![StringBuilder, R], byte: Nat8): Unit</code></pre>
+<p>Add one byte to the end.</p>
+<p><a id="Standard-StringBuilder-writeString"></a></p>
+<h4 id="writestring">writeString</h4>
+<pre class="austral"><code>generic [R: Region, S: Region]
+function writeString(builder: &amp;![StringBuilder, R], string: &amp;[ByteString, S]): Unit</code></pre>
+<p>Add a copy of a ByteString to the end.</p>
+<p><a id="Standard-Table"></a></p>
+<h2 id="standardtable">Standard.Table</h2>
+<p>A hashtable: values of any one type, looked up by a text key. A key
+is any span of bytes: a string literal, or asSpan(&amp;s) where s is a
+ByteString. The table keeps its own copy of each key.</p>
+<p>A table is linear, so it must be destroyed, with destroyTable or
+destroyEmptyTable.</p>
+<p>Entries are numbered from 0 to entryCount - 1, in the order their
+keys were added. Removing a key moves the last entry into the gap.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+Table.aui,Table.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Table-destroyEmptyTable">destroyEmptyTable</a>, <a
+href="#Standard-Table-destroyTable">destroyTable</a>, <a
+href="#Standard-Table-entryCount">entryCount</a>, <a
+href="#Standard-Table-get">get</a>, <a
+href="#Standard-Table-getOr">getOr</a>, <a
+href="#Standard-Table-hasKey">hasKey</a>, <a
+href="#Standard-Table-insert">insert</a>, <a
+href="#Standard-Table-keyAt">keyAt</a>, <a
+href="#Standard-Table-makeTable">makeTable</a>, <a
+href="#Standard-Table-put">put</a>, <a
+href="#Standard-Table-remove">remove</a>, <a
+href="#Standard-Table-valueAt">valueAt</a></p>
+<h3 id="types-in-standardtable">Types in Standard.Table</h3>
+<p><a id="Standard-Table-Table"></a></p>
+<h4 id="table">Table</h4>
+<pre class="austral"><code>type Table[V: Type]: Linear</code></pre>
+<p>A hashtable with text keys and values of type V.</p>
+<h3 id="functions-in-standardtable">Functions in Standard.Table</h3>
+<p><a id="Standard-Table-destroyEmptyTable"></a></p>
+<h4 id="destroyemptytable">destroyEmptyTable</h4>
+<pre class="austral"><code>generic [V: Type]
+function destroyEmptyTable(table: Table[V]): Unit</code></pre>
+<p>Destroy a table that has no entries, whatever its value type. Aborts
+if it has any. Use <code>remove</code> to empty a table of linear values
+first.</p>
+<p><a id="Standard-Table-destroyTable"></a></p>
+<h4 id="destroytable">destroyTable</h4>
+<pre class="austral"><code>generic [V: Free]
+function destroyTable(table: Table[V]): Unit</code></pre>
+<p>Destroy a table whose values are simple ones, such as numbers.</p>
+<p><a id="Standard-Table-entryCount"></a></p>
+<h4 id="entrycount">entryCount</h4>
+<pre class="austral"><code>generic [V: Type, R: Region]
+function entryCount(table: &amp;[Table[V], R]): Index</code></pre>
+<p>How many entries the table has.</p>
+<p><a id="Standard-Table-get"></a></p>
+<h4 id="get">get</h4>
+<pre class="austral"><code>generic [V: Free, R: Region, K: Region]
+function get(table: &amp;[Table[V], R], key: Span[Nat8, K]): Option[V]</code></pre>
+<p>A copy of the value for a key, or None.</p>
+<p><a id="Standard-Table-getOr"></a></p>
+<h4 id="getor">getOr</h4>
+<pre class="austral"><code>generic [V: Free, R: Region, K: Region]
+function getOr(table: &amp;[Table[V], R], key: Span[Nat8, K], other: V): V</code></pre>
+<p>A copy of the value for a key, or <code>other</code> if the key is
+not there.</p>
+<p><a id="Standard-Table-hasKey"></a></p>
+<h4 id="haskey">hasKey</h4>
+<pre class="austral"><code>generic [V: Type, R: Region, K: Region]
+function hasKey(table: &amp;[Table[V], R], key: Span[Nat8, K]): Bool</code></pre>
+<p>Is the key in the table?</p>
+<p><a id="Standard-Table-insert"></a></p>
+<h4 id="insert-1">insert</h4>
+<pre class="austral"><code>generic [V: Type, R: Region, K: Region]
+function insert(table: &amp;![Table[V], R], key: Span[Nat8, K], value: V): Option[V]</code></pre>
+<p>Like <code>put</code>, for any value type: the old value, if there
+was one, is returned.</p>
+<p><a id="Standard-Table-keyAt"></a></p>
+<h4 id="keyat">keyAt</h4>
+<pre class="austral"><code>generic [V: Type, R: Region]
+function keyAt(table: &amp;[Table[V], R], n: Index): ByteString</code></pre>
+<p>A copy of the key of entry <code>n</code>. Aborts if there is no such
+entry.</p>
+<p><a id="Standard-Table-makeTable"></a></p>
+<h4 id="maketable">makeTable</h4>
+<pre class="austral"><code>generic [V: Type]
+function makeTable(): Table[V]</code></pre>
+<p>Make an empty table.</p>
+<p><a id="Standard-Table-put"></a></p>
+<h4 id="put">put</h4>
+<pre class="austral"><code>generic [V: Free, R: Region, K: Region]
+function put(table: &amp;![Table[V], R], key: Span[Nat8, K], value: V): Unit</code></pre>
+<p>Set the value for a key, adding the key if needed.</p>
+<p><a id="Standard-Table-remove"></a></p>
+<h4 id="remove-1">remove</h4>
+<pre class="austral"><code>generic [V: Type, R: Region, K: Region]
+function remove(table: &amp;![Table[V], R], key: Span[Nat8, K]): Option[V]</code></pre>
+<p>Take a key out of the table, and return its value.</p>
+<p><a id="Standard-Table-valueAt"></a></p>
+<h4 id="valueat">valueAt</h4>
+<pre class="austral"><code>generic [V: Free, R: Region]
+function valueAt(table: &amp;[Table[V], R], n: Index): V</code></pre>
+<p>A copy of the value of entry <code>n</code>. Aborts if there is no
+such entry.</p>
+<p><a id="Standard-Text"></a></p>
+<h2 id="standardtext">Standard.Text</h2>
+<p>Text functions. A piece of text is any span of bytes: a string
+literal, or asSpan(&amp;s) where s is a ByteString. Positions count
+bytes from zero.</p>
+<p>Functions that make new text return a ByteString, which the caller
+must destroy with destroyByteString.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+StringBuilder.aui,StringBuilder.aum
+Text.aui,Text.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Text-compare">compare</a>, <a
+href="#Standard-Text-contains">contains</a>, <a
+href="#Standard-Text-endsWith">endsWith</a>, <a
+href="#Standard-Text-equal">equal</a>, <a
+href="#Standard-Text-field">field</a>, <a
+href="#Standard-Text-fieldCount">fieldCount</a>, <a
+href="#Standard-Text-find">find</a>, <a
+href="#Standard-Text-findFrom">findFrom</a>, <a
+href="#Standard-Text-formatInt">formatInt</a>, <a
+href="#Standard-Text-matches">matches</a>, <a
+href="#Standard-Text-parseInt">parseInt</a>, <a
+href="#Standard-Text-replace">replace</a>, <a
+href="#Standard-Text-slice">slice</a>, <a
+href="#Standard-Text-startsWith">startsWith</a>, <a
+href="#Standard-Text-trim">trim</a></p>
+<h3 id="functions-in-standardtext">Functions in Standard.Text</h3>
+<p><a id="Standard-Text-compare"></a></p>
+<h4 id="compare">compare</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function compare(a: Span[Nat8, A], b: Span[Nat8, B]): Int32</code></pre>
+<p>Compare byte by byte. Returns -1 if a sorts before b, 1 if it sorts
+after, and 0 if they are the same.</p>
+<p><a id="Standard-Text-contains"></a></p>
+<h4 id="contains">contains</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function contains(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool</code></pre>
+<p>Does the pattern occur anywhere in the text?</p>
+<p><a id="Standard-Text-endsWith"></a></p>
+<h4 id="endswith">endsWith</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function endsWith(text: Span[Nat8, A], suffix: Span[Nat8, B]): Bool</code></pre>
+<p>Does the text end with the suffix?</p>
+<p><a id="Standard-Text-equal"></a></p>
+<h4 id="equal-1">equal</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function equal(a: Span[Nat8, A], b: Span[Nat8, B]): Bool</code></pre>
+<p>Are the two texts the same?</p>
+<p><a id="Standard-Text-field"></a></p>
+<h4 id="field">field</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function field(text: Span[Nat8, A], separator: Span[Nat8, B], n: Index): Option[ByteString]</code></pre>
+<p>Copy field number <code>n</code>, counting from zero. None if there
+is no such field. Aborts if the separator is empty.</p>
+<p><a id="Standard-Text-fieldCount"></a></p>
+<h4 id="fieldcount">fieldCount</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function fieldCount(text: Span[Nat8, A], separator: Span[Nat8, B]): Index</code></pre>
+<p>How many fields there are when the text is split at each separator.
+This is always at least one: "a,,b" has three fields, the middle one
+empty. Aborts if the separator is empty.</p>
+<p><a id="Standard-Text-find"></a></p>
+<h4 id="find">find</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function find(text: Span[Nat8, A], pattern: Span[Nat8, B]): Option[Index]</code></pre>
+<p>The position of the first occurrence of the pattern.</p>
+<p><a id="Standard-Text-findFrom"></a></p>
+<h4 id="findfrom">findFrom</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function findFrom(text: Span[Nat8, A], pattern: Span[Nat8, B], start: Index): Option[Index]</code></pre>
+<p>The position of the first occurrence at or after
+<code>start</code>.</p>
+<p><a id="Standard-Text-formatInt"></a></p>
+<h4 id="formatint">formatInt</h4>
+<pre class="austral"><code>function formatInt(number: Int64): ByteString</code></pre>
+<p>Write a number as text.</p>
+<p><a id="Standard-Text-matches"></a></p>
+<h4 id="matches">matches</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function matches(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool</code></pre>
+<p>Does the whole text match the glob pattern?</p>
+<pre><code>*         any run of bytes, including none
+?         any one byte
+[abc]     one of these bytes
+[a-z]     one byte in this range
+[!0-9]    one byte not in the set ([^0-9] is the same)
+\*        a real `*`, and the same for any other byte</code></pre>
+<p>A <code>[</code> with no closing <code>]</code> is an ordinary byte.
+<code>/</code> and a leading <code>.</code> are not treated
+specially.</p>
+<p><a id="Standard-Text-parseInt"></a></p>
+<h4 id="parseint">parseInt</h4>
+<pre class="austral"><code>generic [A: Region]
+function parseInt(text: Span[Nat8, A]): Option[Int64]</code></pre>
+<p>Read a whole number such as "42", "-7" or "+3". None if there is
+anything else in the text, including spaces, or the number does not fit
+in an Int64.</p>
+<p><a id="Standard-Text-replace"></a></p>
+<h4 id="replace">replace</h4>
+<pre class="austral"><code>generic [A: Region, B: Region, C: Region]
+function replace(text: Span[Nat8, A], old: Span[Nat8, B], new: Span[Nat8, C]): ByteString</code></pre>
+<p>Copy the text, replacing every occurrence of <code>old</code> with
+<code>new</code>, working from the left. If <code>old</code> is empty
+the copy is unchanged.</p>
+<p><a id="Standard-Text-slice"></a></p>
+<h4 id="slice">slice</h4>
+<pre class="austral"><code>generic [A: Region]
+function slice(text: Span[Nat8, A], start: Index, stop: Index): ByteString</code></pre>
+<p>Copy the bytes from <code>start</code> up to, but not including,
+<code>stop</code>. Aborts if <code>start</code> is after
+<code>stop</code>, or <code>stop</code> is past the end.</p>
+<p><a id="Standard-Text-startsWith"></a></p>
+<h4 id="startswith">startsWith</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function startsWith(text: Span[Nat8, A], prefix: Span[Nat8, B]): Bool</code></pre>
+<p>Does the text begin with the prefix?</p>
+<p><a id="Standard-Text-trim"></a></p>
+<h4 id="trim">trim</h4>
+<pre class="austral"><code>generic [A: Region]
+function trim(text: Span[Nat8, A]): ByteString</code></pre>
+<p>Copy the text without the spaces, tabs and line endings at either
+end.</p>
+<p><a id="Standard-Tuples"></a></p>
+<h2 id="standardtuples">Standard.Tuples</h2>
+<p>Ready-made records which hold two to six values of any types.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Tuples.aui,Tuples.aum</code></pre>
+<h3 id="types-in-standardtuples">Types in Standard.Tuples</h3>
+<p><a id="Standard-Tuples-Pair"></a></p>
+<h4 id="pair">Pair</h4>
+<pre class="austral"><code>record Pair[A: Type, B: Type]: Type
+    first:  A
+    second: B
+end Pair</code></pre>
+<p>Two values: first and second.</p>
+<p><a id="Standard-Tuples-Triple"></a></p>
+<h4 id="triple">Triple</h4>
+<pre class="austral"><code>record Triple[A: Type, B: Type, C: Type]: Type
+    first:  A
+    second: B
+    third:  C
+end Triple</code></pre>
+<p>Three values.</p>
+<p><a id="Standard-Tuples-Tuple4"></a></p>
+<h4 id="tuple4">Tuple4</h4>
+<pre class="austral"><code>record Tuple4[
+    A: Type,
+    B: Type,
+    C: Type,
+    D: Type
+]: Type
+    first:  A
+    second: B
+    third:  C
+    fourth: D
+end Tuple4</code></pre>
+<p>Four values.</p>
+<p><a id="Standard-Tuples-Tuple5"></a></p>
+<h4 id="tuple5">Tuple5</h4>
+<pre class="austral"><code>record Tuple5[
+    A: Type,
+    B: Type,
+    C: Type,
+    D: Type,
+    E: Type
+]: Type
+    first:  A
+    second: B
+    third:  C
+    fourth: D
+    fifth:  E
+end Tuple5</code></pre>
+<p>Five values.</p>
+<p><a id="Standard-Tuples-Tuple6"></a></p>
+<h4 id="tuple6">Tuple6</h4>
+<pre class="austral"><code>record Tuple6[
+    A: Type,
+    B: Type,
+    C: Type,
+    D: Type,
+    E: Type,
+    F: Type
+]: Type
+    first:  A
+    second: B
+    third:  C
+    fourth: D
+    fifth:  E
+    sixth:  F
+end Tuple6</code></pre>
+<p>Six values.</p>
+<p><a id="Standard-Utf8"></a></p>
+<h2 id="standardutf8">Standard.Utf8</h2>
+<p>UTF-8 text. As in Standard.Text, a piece of text is any span of
+bytes, and positions count bytes. A character here is one Unicode code
+point.</p>
+<p>Most of Standard.Text already works on UTF-8. This module adds what
+needs to know where characters begin.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+StringBuilder.aui,StringBuilder.aum
+Utf8.aui,Utf8.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-Utf8-characterCount">characterCount</a>, <a
+href="#Standard-Utf8-decodeAt">decodeAt</a>, <a
+href="#Standard-Utf8-encode">encode</a>, <a
+href="#Standard-Utf8-isValid">isValid</a>, <a
+href="#Standard-Utf8-matchesUtf8">matchesUtf8</a></p>
+<h3 id="types-in-standardutf8">Types in Standard.Utf8</h3>
+<p><a id="Standard-Utf8-Utf8Char"></a></p>
+<h4 id="utf8char">Utf8Char</h4>
+<pre class="austral"><code>record Utf8Char: Free
+    code: Nat32
+    next: Index
+end Utf8Char</code></pre>
+<p>One character: its code point, and the position where the next one
+starts.</p>
+<h3 id="functions-in-standardutf8">Functions in Standard.Utf8</h3>
+<p><a id="Standard-Utf8-characterCount"></a></p>
+<h4 id="charactercount">characterCount</h4>
+<pre class="austral"><code>generic [A: Region]
+function characterCount(text: Span[Nat8, A]): Option[Index]</code></pre>
+<p>The number of characters. None if the text is not valid UTF-8.</p>
+<p><a id="Standard-Utf8-decodeAt"></a></p>
+<h4 id="decodeat">decodeAt</h4>
+<pre class="austral"><code>generic [A: Region]
+function decodeAt(text: Span[Nat8, A], pos: Index): Option[Utf8Char]</code></pre>
+<p>Read the character that starts at <code>pos</code>. None if
+<code>pos</code> is at or past the end, or no valid character starts
+there.</p>
+<p><a id="Standard-Utf8-encode"></a></p>
+<h4 id="encode">encode</h4>
+<pre class="austral"><code>function encode(code: Nat32): Option[ByteString]</code></pre>
+<p>The bytes for a code point, as a new string. None if the number is
+not a character: above 0x10FFFF, or from 0xD800 to 0xDFFF.</p>
+<p><a id="Standard-Utf8-isValid"></a></p>
+<h4 id="isvalid">isValid</h4>
+<pre class="austral"><code>generic [A: Region]
+function isValid(text: Span[Nat8, A]): Bool</code></pre>
+<p>Is the whole text valid UTF-8?</p>
+<p><a id="Standard-Utf8-matchesUtf8"></a></p>
+<h4 id="matchesutf8">matchesUtf8</h4>
+<pre class="austral"><code>generic [A: Region, B: Region]
+function matchesUtf8(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool</code></pre>
+<p>Like <code>matches</code> in Standard.Text, but <code>?</code> and
+<code>[...]</code> stand for one whole character, and a range compares
+code points. False if the text or the pattern is not valid UTF-8.</p>
+<p><a id="index"></a></p>
+<h2 id="index-of-names">Index of names</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#Standard-IO-Terminal-acquireError">acquireError</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-IO-File-acquireFilesystem">acquireFilesystem</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Terminal-acquireInput">acquireInput</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Terminal-acquireOutput">acquireOutput</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-Process-acquireProcesses">acquireProcesses</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Serial-acquireSerial">acquireSerial</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-acquireTerminal">acquireTerminal</a></td>
+<td>Standard.IO</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Process-addArgument">addArgument</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-allocateEmpty">allocateEmpty</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-ByteString-asSpan">asSpan</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Bounded-Bounded">Bounded</a></td>
+<td>Standard.Bounded</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Box-Box">Box</a></td>
+<td>Standard.Box</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Box-boxSwap">boxSwap</a></td>
+<td>Standard.Box</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-Buffer">Buffer</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-ByteInputStream">ByteInputStream</a></td>
+<td>Standard.IO</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-ByteOutputStream">ByteOutputStream</a></td>
+<td>Standard.IO</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-ByteString-ByteString">ByteString</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem-changeOwner">changeOwner</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Utf8-characterCount">characterCount</a></td>
+<td>Standard.Utf8</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-IO-Filesystem-closeDirectory">closeDirectory</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-closeInput">closeInput</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-File-closeOutput">closeOutput</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Serial-closeSerial">closeSerial</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Process-Command">Command</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-compare">compare</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Regex-compileRegex">compileRegex</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-contains">contains</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Utf8-decodeAt">decodeAt</a></td>
+<td>Standard.Utf8</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-ByteString-destroyByteString">destroyByteString</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Process-destroyCommand">destroyCommand</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-destroyEmpty">destroyEmpty</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-Table-destroyEmptyTable">destroyEmptyTable</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-destroyFree">destroyFree</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Regex-destroyRegex">destroyRegex</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table-destroyTable">destroyTable</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem-Directory">Directory</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Serial-discardInput">discardInput</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Utf8-encode">encode</a></td>
+<td>Standard.Utf8</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-endsWith">endsWith</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Table-entryCount">entryCount</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Order-equal">equal</a></td>
+<td>Standard.Order</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-equal">equal</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Equality-Equality">Equality</a></td>
+<td>Standard.Equality</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem-errorMessage">errorMessage</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-field">field</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-fieldCount">fieldCount</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Filesystem-FileInfo">FileInfo</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem-fileInfo">fileInfo</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Filesystem-FileKind">FileKind</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-IO-File-FilesystemCapability">FilesystemCapability</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-fill">fill</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-StringBuilder-finalize">finalize</a></td>
+<td>Standard.StringBuilder</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-find">find</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-findFrom">findFrom</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-formatInt">formatInt</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-ByteString-fromByteBuffer">fromByteBuffer</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-ByteString-fromLiteral">fromLiteral</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Regex-fullMatch">fullMatch</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table-get">get</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Table-getOr">getOr</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-getSpan">getSpan</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-ByteString-getSpan">getSpan</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-getSpanMut">getSpanMut</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-ByteString-getSpanMut">getSpanMut</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table-hasKey">hasKey</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Regex-hasMatch">hasMatch</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-initialize">initialize</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-inPlaceMap">inPlaceMap</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-InputFile">InputFile</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-insert">insert</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table-insert">insert</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-insertBack">insertBack</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-insertFront">insertFront</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Utf8-isValid">isValid</a></td>
+<td>Standard.Utf8</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table-keyAt">keyAt</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem-lastError">lastError</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-length">length</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-ByteString-length">length</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Box-makeBox">makeBox</a></td>
+<td>Standard.Box</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-ByteString-makeByteString">makeByteString</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Process-makeCommand">makeCommand</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-IO-Filesystem-makeDirectory">makeDirectory</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-ByteString-makeEmpty">makeEmpty</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-StringBuilder-makeStringBuilder">makeStringBuilder</a></td>
+<td>Standard.StringBuilder</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table-makeTable">makeTable</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-map">map</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Regex-Match">Match</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-matches">matches</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Utf8-matchesUtf8">matchesUtf8</a></td>
+<td>Standard.Utf8</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-nth">nth</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-ByteString-nth">nth</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-File-openAppend">openAppend</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-IO-Filesystem-openDirectory">openDirectory</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-File-openNew">openNew</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-openRead">openRead</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Serial-openSerial">openSerial</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-openWrite">openWrite</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Order-Ordering">Ordering</a></td>
+<td>Standard.Order</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-OutputFile">OutputFile</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Tuples-Pair">Pair</a></td>
+<td>Standard.Tuples</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-parseInt">parseInt</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-Equality-PartialEquality">PartialEquality</a></td>
+<td>Standard.Equality</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Order-PartialOrder">PartialOrder</a></td>
+<td>Standard.Order</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Order-PartialOrdering">PartialOrdering</a></td>
+<td>Standard.Order</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-positionInput">positionInput</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-File-positionOutput">positionOutput</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-Process-ProcessCapability">ProcessCapability</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Table-put">put</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Filesystem-readEntry">readEntry</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Box-readFree">readFree</a></td>
+<td>Standard.Box</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-readLine">readLine</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Terminal-readLine">readLine</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Serial-receiveByte">receiveByte</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Serial-receiveLine">receiveLine</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Regex-Regex">Regex</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Terminal-releaseError">releaseError</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-IO-File-releaseFilesystem">releaseFilesystem</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Terminal-releaseInput">releaseInput</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Terminal-releaseOutput">releaseOutput</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-Process-releaseProcesses">releaseProcesses</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Serial-releaseSerial">releaseSerial</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-releaseTerminal">releaseTerminal</a></td>
+<td>Standard.IO</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-remove">remove</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Table-remove">remove</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-IO-Filesystem-removeDirectory">removeDirectory</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-File-removeFile">removeFile</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-removeFirst">removeFirst</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-removeLast">removeLast</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-renameFile">renameFile</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-replace">replace</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Serial-Reply">Reply</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem-resizeFile">resizeFile</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-reverse">reverse</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Process-run">run</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Process-RunResult">RunResult</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-Buffer-safeAllocateEmpty">safeAllocateEmpty</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-safeInitialize">safeInitialize</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Regex-search">search</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Regex-searchFrom">searchFrom</a></td>
+<td>Standard.Regex</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-File-SeekFrom">SeekFrom</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-seekInput">seekInput</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-File-seekOutput">seekOutput</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Serial-sendByte">sendByte</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Serial-sendText">sendText</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-IO-Serial-SerialCapability">SerialCapability</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Serial-SerialPort">SerialPort</a></td>
+<td>Standard.IO.Serial</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-IO-Filesystem-setPermissions">setPermissions</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-slice">slice</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-Terminal-StandardError">StandardError</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Terminal-StandardInput">StandardInput</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-IO-Terminal-StandardOutput">StandardOutput</a></td>
+<td>Standard.IO.Terminal</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-startsWith">startsWith</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Box-storeFree">storeFree</a></td>
+<td>Standard.Box</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-storeNth">storeNth</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-ByteString-storeNth">storeNth</a></td>
+<td>Standard.ByteString</td>
+</tr>
+<tr class="even">
+<td><a
+href="#Standard-StringBuilder-StringBuilder">StringBuilder</a></td>
+<td>Standard.StringBuilder</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-swapIndex">swapIndex</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Buffer-swapNth">swapNth</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Buffer-swapTransform">swapTransform</a></td>
+<td>Standard.Buffer</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Table-Table">Table</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-IO-TerminalCapability">TerminalCapability</a></td>
+<td>Standard.IO</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Order-TotalOrder">TotalOrder</a></td>
+<td>Standard.Order</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Text-trim">trim</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Tuples-Triple">Triple</a></td>
+<td>Standard.Tuples</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Tuples-Tuple4">Tuple4</a></td>
+<td>Standard.Tuples</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Tuples-Tuple5">Tuple5</a></td>
+<td>Standard.Tuples</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Tuples-Tuple6">Tuple6</a></td>
+<td>Standard.Tuples</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Box-unbox">unbox</a></td>
+<td>Standard.Box</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Box-unboxReadRef">unboxReadRef</a></td>
+<td>Standard.Box</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Utf8-Utf8Char">Utf8Char</a></td>
+<td>Standard.Utf8</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Table-valueAt">valueAt</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-StringBuilder-writeByte">writeByte</a></td>
+<td>Standard.StringBuilder</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-writeLine">writeLine</a></td>
+<td>Standard.IO.File</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-StringBuilder-writeString">writeString</a></td>
+<td>Standard.StringBuilder</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-IO-File-writeText">writeText</a></td>
+<td>Standard.IO.File</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

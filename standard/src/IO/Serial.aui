@@ -27,9 +27,15 @@ Permission to use serial ports. It is linear.
 """
 type SerialCapability: Linear
 
+"""
+Get permission to use serial ports, from the root capability.
+"""
 generic [R: Region]
 function acquireSerial(root: &![RootCapability, R]): SerialCapability
 
+"""
+Give up the permission to use serial ports.
+"""
 function releaseSerial(serial: SerialCapability): Unit
 
 """

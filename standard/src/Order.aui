@@ -42,6 +42,9 @@ typeclass TotalOrder(T: Type)
     method compare(a: &[T, R], b: &[T, S]): Ordering
 end TotalOrder
 
+"""
+Are two values of an ordered type equal? True when compare gives Equal.
+"""
 generic [T: Type(TotalOrder), R: Region, S: Region]
 function equal(a: &[T, R], b: &[T, S]): Bool
 

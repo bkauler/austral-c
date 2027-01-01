@@ -24,9 +24,15 @@ Permission to use the filesystem.
 """
 type FilesystemCapability: Linear
 
+"""
+Get permission to use the filesystem, from the root capability.
+"""
 generic [R: Region]
 function acquireFilesystem(root: &![RootCapability, R]): FilesystemCapability
 
+"""
+Give up the permission to use the filesystem.
+"""
 function releaseFilesystem(fs: FilesystemCapability): Unit
 
 """
@@ -132,6 +138,9 @@ The number of bytes before the current position.
 generic [R: Region]
 function positionInput(file: &![InputFile, R]): Option[Int64]
 
+"""
+The number of bytes before the current position.
+"""
 generic [R: Region]
 function positionOutput(file: &![OutputFile, R]): Option[Int64]
 

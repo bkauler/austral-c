@@ -21,9 +21,15 @@ Permission to run programs. It is linear.
 """
 type ProcessCapability: Linear
 
+"""
+Get permission to run programs, from the root capability.
+"""
 generic [R: Region]
 function acquireProcesses(root: &![RootCapability, R]): ProcessCapability
 
+"""
+Give up the permission to run programs.
+"""
 function releaseProcesses(processes: ProcessCapability): Unit
 
 """
@@ -31,12 +37,21 @@ A program and its arguments. It is linear: destroy it with destroyCommand.
 """
 type Command: Linear
 
+"""
+Start a command which will run `program`. Add its arguments with addArgument.
+"""
 generic [P: Region]
 function makeCommand(program: Span[Nat8, P]): Command
 
+"""
+Add one argument to the end of the command.
+"""
 generic [R: Region, A: Region]
 function addArgument(command: &![Command, R], argument: Span[Nat8, A]): Unit
 
+"""
+Free a command when you have finished with it.
+"""
 function destroyCommand(command: Command): Unit
 
 """

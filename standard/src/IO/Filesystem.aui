@@ -38,6 +38,10 @@ function errorMessage(code: Int32): ByteString
 --- Directories
 ---
 
+"""
+Make a new directory. False if it cannot, for example because the name is
+already in use.
+"""
 generic [R: Region, P: Region]
 function makeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
 
@@ -52,6 +56,9 @@ A directory being listed. It is linear: close it with closeDirectory.
 """
 type Directory: Linear
 
+"""
+Start listing a directory. None if it cannot be opened.
+"""
 generic [R: Region, P: Region]
 function openDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[Directory]
 
@@ -62,18 +69,27 @@ particular order, without the path, and "." and ".." are left out.
 generic [R: Region]
 function readEntry(directory: &![Directory, R]): Option[ByteString]
 
+"""
+Finish listing a directory. False if the system reports a failure.
+"""
 function closeDirectory(directory: Directory): Bool
 
 ---
 --- Files
 ---
 
+"""
+What sort of thing a name refers to.
+"""
 union FileKind: Free
     case RegularFile
     case DirectoryFile
     case OtherFile
 end FileKind
 
+"""
+The details of a file or directory, as returned by fileInfo.
+"""
 record FileInfo: Free
     kind: FileKind
     size: Int64
@@ -85,6 +101,10 @@ record FileInfo: Free
     group: Int64
 end FileInfo
 
+"""
+The details of a file or directory. None if there is nothing there, or it
+cannot be examined.
+"""
 generic [R: Region, P: Region]
 function fileInfo(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[FileInfo]
 

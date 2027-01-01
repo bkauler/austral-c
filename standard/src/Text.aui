@@ -34,9 +34,15 @@ and 0 if they are the same.
 generic [A: Region, B: Region]
 function compare(a: Span[Nat8, A], b: Span[Nat8, B]): Int32
 
+"""
+Does the text begin with the prefix?
+"""
 generic [A: Region, B: Region]
 function startsWith(text: Span[Nat8, A], prefix: Span[Nat8, B]): Bool
 
+"""
+Does the text end with the suffix?
+"""
 generic [A: Region, B: Region]
 function endsWith(text: Span[Nat8, A], suffix: Span[Nat8, B]): Bool
 
@@ -56,6 +62,9 @@ The position of the first occurrence at or after `start`.
 generic [A: Region, B: Region]
 function findFrom(text: Span[Nat8, A], pattern: Span[Nat8, B], start: Index): Option[Index]
 
+"""
+Does the pattern occur anywhere in the text?
+"""
 generic [A: Region, B: Region]
 function contains(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool
 

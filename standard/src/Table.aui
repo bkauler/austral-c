@@ -21,6 +21,9 @@ import Standard.ByteString (
 
 module Standard.Table
 
+"""
+A hashtable with text keys and values of type V.
+"""
 type Table[V: Type]: Linear
 
 ---
@@ -50,9 +53,15 @@ function destroyEmptyTable(table: Table[V]): Unit
 --- Look up
 ---
 
+"""
+How many entries the table has.
+"""
 generic [V: Type, R: Region]
 function entryCount(table: &[Table[V], R]): Index
 
+"""
+Is the key in the table?
+"""
 generic [V: Type, R: Region, K: Region]
 function hasKey(table: &[Table[V], R], key: Span[Nat8, K]): Bool
 

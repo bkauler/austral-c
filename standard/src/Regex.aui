@@ -45,6 +45,9 @@ Compile a pattern. None if it is not a valid pattern.
 generic [P: Region]
 function compileRegex(pattern: Span[Nat8, P]): Option[Regex]
 
+"""
+Free a compiled pattern.
+"""
 function destroyRegex(regex: Regex): Unit
 
 """

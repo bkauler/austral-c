@@ -4,7 +4,16 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
+"""
+The smallest and largest value of a type, such as a number type.
+"""
 module Standard.Bounded
+"""
+Types with a smallest and a largest value: minBound() and maxBound(). The type
+wanted is taken from where the result goes:
+
+    let top: Int32 := maxBound()
+"""
 typeclass Bounded(A: Type)
     method minBound(): A
 
