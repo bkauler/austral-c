@@ -43,6 +43,7 @@ function bufferTestSuite(): Unit
     basicLifecycleTest()
     initializeTest()
     initializeEmptyTest()
+    initializeThenInsertTest()
     storeTest()
     swapNthTest()
     swapIndexTest()
@@ -90,6 +91,19 @@ function initializeTest(): Unit
     assertSuccess("destroyFree complete")
     return nil
 end initializeTest
+
+-- A buffer made with many elements must have room for more.
+function initializeThenInsertTest(): Unit
+    testHeading("initialize, then insertBack")
+    var b: Buffer[Int32] := initialize(16, 1)
+    insertBack(&!b, 2)
+    insertBack(&!b, 3)
+    assertLength(&b, 18)
+    assertTrue(nth(&b, 16) = 2, "[16] = 2")
+    assertTrue(nth(&b, 17) = 3, "[17] = 3")
+    destroyFree(b)
+    return nil
+end initializeThenInsertTest
 
 function initializeEmptyTest(): Unit
     testHeading("initializeEmpty")

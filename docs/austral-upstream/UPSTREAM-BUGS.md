@@ -55,3 +55,10 @@ still shows the syntax from before commit bf1f8d57.
 `writeString` (StringBuilder.aum) and `fill` (Buffer.aum) loop to `size - 1`
 without checking for zero, so `Index` subtraction overflows and the program
 aborts. Fixed in this project's copy.
+
+## 11. Buffer overflow after `initialize` in the standard library
+Buffer.aum: `initialize(n, x)` with n >= 16 made a buffer whose capacity
+equalled its size, but `insert` only grows when size + 1 equals capacity, so
+the next `insertBack` wrote past the end. Found with AddressSanitizer in this
+project's copy; the code came from upstream, but it was not run against the
+original compiler. Fixed here.

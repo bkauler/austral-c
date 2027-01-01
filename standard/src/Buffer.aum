@@ -112,7 +112,8 @@ function safeInitialize(size: Index, initialElement: T): Option[Buffer[T]]
     if size = 0 then
         return safeAllocateEmpty()
     end if
-    let capacity: Index := max(size, minimum_capacity)
+    -- Leave room for at least one more: size is always less than capacity.
+    let capacity: Index := max(size + 1, minimum_capacity)
     let addr: Address[T] := allocateBuffer(capacity)
     case nullCheck(addr) of
         when Some(value: Pointer[T]) do
@@ -294,7 +295,7 @@ function insert(buf: &![Buffer[T], R], pos: Index, element: T): Unit
     end if
     -- If insertion would increase make `size` match `capacity`, resize
     -- the array.
-    if (buf->size + 1) = buf->capacity then
+    if (buf->size + 1) >= buf->capacity then
         bump(&~buf)
     end if
     -- If the array is non-empty, we have to move everything to the right of
