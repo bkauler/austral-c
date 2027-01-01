@@ -115,6 +115,8 @@ Token *lex(const char *file, const char *src, size_t len) {
             for (;;) {
                 if (p >= end) die(file, k->line, "End of file in string literal.");
                 if (*p == '"') { p++; break; }
+                // a pair of backslashes, so the second does not escape a quote
+                if (*p == '\\' && p[1] == '\\') { put(&b, *p++); put(&b, *p++); continue; }
                 if (*p == '\\' && p[1] == '"') { put(&b, '"'); p += 2; continue; }
                 if (*p == '\n') line++;
                 put(&b, *p++);
