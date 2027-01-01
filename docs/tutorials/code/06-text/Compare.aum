@@ -1,0 +1,24 @@
+import Standard.Text (equal, compare, startsWith, endsWith)
+
+function main(): ExitCode
+    let name: Span[Nat8, Static] := "report.txt"
+
+    if equal(name, "report.txt") then
+        printLn("same name")
+    end if
+    if startsWith(name, "rep") then
+        printLn("starts with rep")
+    end if
+    if endsWith(name, ".txt") then
+        printLn("is a text file")
+    end if
+
+    -- -1 means the first sorts before the second, 0 same, 1 after.
+    if compare("apple", "banana") = -1 then
+        printLn("apple comes before banana")
+    end if
+    if compare("Zebra", "apple") = -1 then
+        printLn("Zebra comes before apple")
+    end if
+    return ExitSuccess()
+end main

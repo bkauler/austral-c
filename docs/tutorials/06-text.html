@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Working with text</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Working with text</h1>
+<p>This tutorial follows <a href="05-files.html">Working with files</a>. It uses the standard
+library module <code>Standard.Text</code> to compare, search, split and change text, and
+to turn text into numbers.</p>
+<h2>1. The ideas</h2>
+<table>
+<thead>
+<tr>
+<th>In bash</th>
+<th>In <code>Standard.Text</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[ "$a" = "$b" ]</code></td>
+<td><code>equal</code></td>
+</tr>
+<tr>
+<td><code>[[ $a &lt; $b ]]</code></td>
+<td><code>compare</code></td>
+</tr>
+<tr>
+<td><code>[[ $a == pre* ]]</code>, <code>*suf</code></td>
+<td><code>startsWith</code>, <code>endsWith</code></td>
+</tr>
+<tr>
+<td><code>[[ $a == *word* ]]</code></td>
+<td><code>contains</code>, <code>find</code>, <code>findFrom</code></td>
+</tr>
+<tr>
+<td><code>cut -d, -f2</code></td>
+<td><code>field</code>, <code>fieldCount</code></td>
+</tr>
+<tr>
+<td><code>${a:1:3}</code></td>
+<td><code>slice</code></td>
+</tr>
+<tr>
+<td><code>${a//old/new}</code></td>
+<td><code>replace</code></td>
+</tr>
+<tr>
+<td><code>$(( a + 1 ))</code></td>
+<td><code>parseInt</code>, <code>formatInt</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two rules cover everything here.</p>
+<p><strong>What you can pass in.</strong> A function that reads text takes a <em>span</em>: a view of
+some bytes. A literal such as <code>"abc"</code> is already a span. For a <code>ByteString</code>
+called <code>s</code>, write <code>asSpan(&amp;s)</code>.</p>
+<p><strong>What you get back.</strong> A function that makes new text (<code>slice</code>, <code>trim</code>,
+<code>field</code>, <code>replace</code>, <code>formatInt</code>) returns a new <code>ByteString</code>. It is linear, so
+you must call <code>destroyByteString</code> on it, exactly once.</p>
+<p>Positions count bytes from zero. A letter such as <code>é</code> takes two bytes in UTF-8.</p>
+<h2>2. How to build the examples</h2>
+<p>In the <code>austral-c</code> directory, set this once in your terminal:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/Text.aui,$S/Text.aum"
+</code></pre>
+<p>Then, for a program saved as <code>Compare.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS Compare.aum --entrypoint=Compare:main --output=compare
+./compare
+</code></pre>
+<h2>3. Compare</h2>
+<p>Save as <code>Compare.aum</code>.</p>
+<!-- file: Compare.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">equal</span><span class="p">,</span> <span class="n">compare</span><span class="p">,</span> <span class="n">startsWith</span><span class="p">,</span> <span class="n">endsWith</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"report.txt"</span>
+
+    <span class="k">if</span> <span class="nf">equal</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s">"report.txt"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"same name"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="nf">startsWith</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s">"rep"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"starts with rep"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="nf">endsWith</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s">".txt"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"is a text file"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="c1">-- -1 means the first sorts before the second, 0 same, 1 after.</span>
+    <span class="k">if</span> <span class="nf">compare</span><span class="p">(</span><span class="s">"apple"</span><span class="p">,</span> <span class="s">"banana"</span><span class="p">)</span> <span class="o">=</span> <span class="o">-</span><span class="m">1</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"apple comes before banana"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="nf">compare</span><span class="p">(</span><span class="s">"Zebra"</span><span class="p">,</span> <span class="s">"apple"</span><span class="p">)</span> <span class="o">=</span> <span class="o">-</span><span class="m">1</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Zebra comes before apple"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>same name
+starts with rep
+is a text file
+apple comes before banana
+Zebra comes before apple
+</code></pre>
+<p><code>compare</code> goes by byte value, so all capital letters sort before all small
+ones.</p>
+<h2>4. Find</h2>
+<p><code>find</code> returns an <code>Option</code>: <code>Some</code> with the position, or <code>None</code>. <code>findFrom</code>
+starts looking at a given position, which lets a loop visit every match.
+Save as <code>Find.aum</code>.</p>
+<!-- file: Find.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">contains</span><span class="p">,</span> <span class="n">findFrom</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"one fish, two fish, red fish"</span>
+
+    <span class="k">if</span> <span class="nf">contains</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="s">"red"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"there is something red"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="k">var</span> <span class="n">start</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">var</span> <span class="n">searching</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+    <span class="k">while</span> <span class="n">searching</span> <span class="k">do</span>
+        <span class="k">case</span> <span class="nf">findFrom</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="s">"fish"</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">position</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">"fish at "</span><span class="p">)</span>
+                <span class="nf">print</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+                <span class="n">start</span> <span class="o">:=</span> <span class="n">position</span> <span class="o">+</span> <span class="m">1</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="n">searching</span> <span class="o">:=</span> <span class="k">false</span>
+        <span class="k">end</span> <span class="k">case</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>there is something red
+fish at 4
+fish at 14
+fish at 24
+</code></pre>
+<h2>5. Split</h2>
+<p><code>field(text, separator, n)</code> copies field number <code>n</code>, counting from zero, or
+returns <code>None</code> if there is no such field. <code>fieldCount</code> says how many there
+are. Two separators together make an empty field. Save as <code>Split.aum</code>.</p>
+<!-- file: Split.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">fieldCount</span><span class="p">,</span> <span class="n">trim</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">line</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"apple, banana ,,cherry"</span>
+    <span class="k">let</span> <span class="n">count</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="nf">fieldCount</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="s">","</span><span class="p">)</span>
+
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">count</span> <span class="k">do</span>
+        <span class="k">case</span> <span class="nf">field</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="s">","</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">raw</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+                <span class="k">let</span> <span class="n">tidy</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">trim</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="p">))</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">"["</span><span class="p">)</span>
+                <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">tidy</span><span class="p">))</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"]"</span><span class="p">)</span>
+                <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">tidy</span><span class="p">)</span>
+                <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"no such field"</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">case</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>[apple]
+[banana]
+[]
+[cherry]
+</code></pre>
+<p><code>field</code> keeps the spaces. <code>trim</code> makes a copy without the spaces, tabs and line
+endings at either end. That is a second <code>ByteString</code>, so there are two to
+destroy.</p>
+<h2>6. Slice and replace</h2>
+<p><code>slice(text, start, stop)</code> copies from <code>start</code> up to, but <strong>not including</strong>,
+<code>stop</code>. It stops the program if either is past the end. <code>replace</code> changes every
+occurrence. Save as <code>Change.aum</code>.</p>
+<!-- file: Change.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">slice</span><span class="p">,</span> <span class="n">replace</span><span class="p">,</span> <span class="n">find</span><span class="p">)</span>
+
+<span class="c1">-- Print a new string, then destroy it.</span>
+<span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">))</span>
+    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">show</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">text</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="s">"colour=blue"</span>
+
+    <span class="nf">show</span><span class="p">(</span><span class="nf">slice</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="m">6</span><span class="p">))</span>
+    <span class="nf">show</span><span class="p">(</span><span class="nf">replace</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s">"blue"</span><span class="p">,</span> <span class="s">"dark green"</span><span class="p">))</span>
+    <span class="nf">show</span><span class="p">(</span><span class="nf">replace</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s">"o"</span><span class="p">,</span> <span class="s">""</span><span class="p">))</span>
+
+    <span class="c1">-- Everything after the "=".</span>
+    <span class="k">case</span> <span class="nf">find</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s">"="</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">position</span><span class="p">:</span> <span class="kt">Index</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">show</span><span class="p">(</span><span class="nf">slice</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">position</span> <span class="o">+</span> <span class="m">1</span><span class="p">,</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">text</span><span class="p">)))</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"there is no ="</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>colour
+colour=dark green
+clur=blue
+blue
+</code></pre>
+<p>Passing a <code>ByteString</code> to <code>show</code> hands it over, so <code>main</code> has nothing left to
+destroy.</p>
+<h2>7. Numbers</h2>
+<p><code>parseInt</code> returns <code>None</code> unless the whole text is a number that fits in an
+<code>Int64</code>. <code>formatInt</code> goes the other way. This program adds up its arguments.
+Save as <code>Sum.aum</code>.</p>
+<!-- file: Sum.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">parseInt</span><span class="p">,</span> <span class="n">formatInt</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Int64</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
+        <span class="k">case</span> <span class="nf">parseInt</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Int64</span><span class="p">)</span> <span class="k">do</span>
+                <span class="n">total</span> <span class="o">:=</span> <span class="n">total</span> <span class="o">+</span> <span class="n">number</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">"not a number: "</span><span class="p">)</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
+                <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+        <span class="k">end</span> <span class="k">case</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+
+    <span class="k">let</span> <span class="n">result</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">formatInt</span><span class="p">(</span><span class="n">total</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"total: "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">result</span><span class="p">))</span>
+    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p><code>./sum 10 20 -3</code> prints:</p>
+<pre><code>total: 27
+</code></pre>
+<p>and <code>./sum 10 ten</code> prints:</p>
+<pre><code>not a number: ten
+</code></pre>
+<p>Spaces are not allowed, so <code>" 5"</code> is not a number. Use <code>trim</code> first if the text
+came from a person or a file.</p>
+<h2>8. Putting it together: a shopping bill</h2>
+<p>Each line of <code>prices.csv</code> is an item, a quantity and a price in cents. Make the
+file:</p>
+<pre><code>printf 'apple,3,50\nbread,1,420\ncoffee,two,900\nmilk,2,180\n' &gt; prices.csv
+</code></pre>
+<p>This program needs the file module too, so use this <code>LIBS</code>:</p>
+<pre><code>LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/Text.aui,$S/Text.aum
+      $S/IO/IO.aui,$S/IO/IO.aum
+      $S/IO/File.aui,$S/IO/File.aum"
+</code></pre>
+<p>Save as <code>Bill.aum</code>.</p>
+<!-- file: Bill.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">InputFile</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span><span class="p">,</span>
+    <span class="n">openRead</span><span class="p">,</span>
+    <span class="n">closeInput</span><span class="p">,</span>
+    <span class="n">readLine</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">trim</span><span class="p">,</span> <span class="n">parseInt</span><span class="p">)</span>
+
+<span class="c1">-- Field `n` of a line, as a number.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">numberField</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">n</span><span class="p">:</span> <span class="kt">Index</span><span class="p">):</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Int64</span><span class="p">]</span>
+    <span class="k">case</span> <span class="nf">field</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="s">","</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">raw</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">let</span> <span class="n">tidy</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">trim</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="p">))</span>
+            <span class="k">let</span> <span class="n">number</span><span class="p">:</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Int64</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">parseInt</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">tidy</span><span class="p">))</span>
+            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">tidy</span><span class="p">)</span>
+            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">number</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="nf">None</span><span class="p">()</span>
+    <span class="k">end</span> <span class="k">case</span>
+<span class="k">end</span> <span class="n">numberField</span>
+
+<span class="c1">-- The quantity times the price, or 0 for a line that cannot be read.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">cost</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Int64</span>
+    <span class="k">case</span> <span class="nf">numberField</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="m">1</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">quantity</span><span class="p">:</span> <span class="kt">Int64</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">case</span> <span class="nf">numberField</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="m">2</span><span class="p">)</span> <span class="k">of</span>
+                <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">price</span><span class="p">:</span> <span class="kt">Int64</span><span class="p">)</span> <span class="k">do</span>
+                    <span class="k">return</span> <span class="n">quantity</span> <span class="o">*</span> <span class="n">price</span>
+                <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                    <span class="k">skip</span>
+            <span class="k">end</span> <span class="k">case</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="k">skip</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"skipped: "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+    <span class="k">return</span> <span class="m">0</span>
+<span class="k">end</span> <span class="n">cost</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">ok</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">false</span>
+
+    <span class="k">case</span> <span class="nf">openRead</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"prices.csv"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">InputFile</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+            <span class="k">var</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Int64</span> <span class="o">:=</span> <span class="m">0</span>
+            <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+            <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
+                <span class="k">case</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">)</span> <span class="k">of</span>
+                    <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+                        <span class="n">total</span> <span class="o">:=</span> <span class="n">total</span> <span class="o">+</span> <span class="nf">cost</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">))</span>
+                        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                    <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                        <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
+                <span class="k">end</span> <span class="k">case</span>
+            <span class="k">end</span> <span class="k">while</span>
+            <span class="n">ok</span> <span class="o">:=</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"total cents: "</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">total</span><span class="p">)</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open prices.csv"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ok</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+    <span class="k">else</span>
+        <span class="k">return</span> <span class="nf">ExitFailure</span><span class="p">()</span>
+    <span class="k">end</span> <span class="k">if</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>skipped: coffee,two,900
+total cents: 930
+</code></pre>
+<h2>9. Try breaking it</h2>
+<ul>
+<li>In <code>Split.aum</code>, delete <code>destroyByteString(tidy)</code>. The program will not
+  compile.</li>
+<li>In <code>Change.aum</code>, change <code>slice(text, 0, 6)</code> to <code>slice(text, 0, 60)</code>. It
+  compiles, then stops with a message when run.</li>
+</ul>
+<h2>10. What the module cannot do yet</h2>
+<p>There are no patterns or wildcards, no changing between capital and small
+letters, and no numbers with a decimal point. Text is treated as bytes, not as
+Unicode characters.</p>
+</body></html>

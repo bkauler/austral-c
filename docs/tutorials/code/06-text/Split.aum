@@ -1,0 +1,24 @@
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+import Standard.Text (field, fieldCount, trim)
+
+function main(): ExitCode
+    let line: Span[Nat8, Static] := "apple, banana ,,cherry"
+    let count: Index := fieldCount(line, ",")
+
+    var i: Index := 0
+    while i < count do
+        case field(line, ",", i) of
+            when Some(value as raw: ByteString) do
+                let tidy: ByteString := trim(asSpan(&raw))
+                print("[")
+                print(asSpan(&tidy))
+                printLn("]")
+                destroyByteString(tidy)
+                destroyByteString(raw)
+            when None do
+                printLn("no such field")
+        end case
+        i := i + 1
+    end while
+    return ExitSuccess()
+end main

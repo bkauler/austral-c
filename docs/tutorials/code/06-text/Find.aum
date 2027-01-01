@@ -1,0 +1,24 @@
+import Standard.Text (contains, findFrom)
+
+function main(): ExitCode
+    let line: Span[Nat8, Static] := "one fish, two fish, red fish"
+
+    if contains(line, "red") then
+        printLn("there is something red")
+    end if
+
+    var start: Index := 0
+    var searching: Bool := true
+    while searching do
+        case findFrom(line, "fish", start) of
+            when Some(value as position: Index) do
+                print("fish at ")
+                print(position)
+                printLn("")
+                start := position + 1
+            when None do
+                searching := false
+        end case
+    end while
+    return ExitSuccess()
+end main

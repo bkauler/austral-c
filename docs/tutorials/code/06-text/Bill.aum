@@ -1,0 +1,81 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    closeInput,
+    readLine
+)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+import Standard.Text (field, trim, parseInt)
+
+-- Field `n` of a line, as a number.
+generic [R: Region]
+function numberField(line: Span[Nat8, R], n: Index): Option[Int64]
+    case field(line, ",", n) of
+        when Some(value as raw: ByteString) do
+            let tidy: ByteString := trim(asSpan(&raw))
+            let number: Option[Int64] := parseInt(asSpan(&tidy))
+            destroyByteString(tidy)
+            destroyByteString(raw)
+            return number
+        when None do
+            return None()
+    end case
+end numberField
+
+-- The quantity times the price, or 0 for a line that cannot be read.
+generic [R: Region]
+function cost(line: Span[Nat8, R]): Int64
+    case numberField(line, 1) of
+        when Some(value as quantity: Int64) do
+            case numberField(line, 2) of
+                when Some(value as price: Int64) do
+                    return quantity * price
+                when None do
+                    skip
+            end case
+        when None do
+            skip
+    end case
+    print("skipped: ")
+    printLn(line)
+    return 0
+end cost
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    case openRead(&!fs, "prices.csv") of
+        when Some(value as opened: InputFile) do
+            var file: InputFile := opened
+            var total: Int64 := 0
+            var reading: Bool := true
+            while reading do
+                case readLine(&!file) of
+                    when Some(value as line: ByteString) do
+                        total := total + cost(asSpan(&line))
+                        destroyByteString(line)
+                    when None do
+                        reading := false
+                end case
+            end while
+            ok := closeInput(file)
+            print("total cents: ")
+            print(total)
+            printLn("")
+        when None do
+            printLn("cannot open prices.csv")
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

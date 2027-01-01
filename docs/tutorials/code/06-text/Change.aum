@@ -1,0 +1,26 @@
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+import Standard.Text (slice, replace, find)
+
+-- Print a new string, then destroy it.
+function show(text: ByteString): Unit
+    printLn(asSpan(&text))
+    destroyByteString(text)
+    return nil
+end show
+
+function main(): ExitCode
+    let text: Span[Nat8, Static] := "colour=blue"
+
+    show(slice(text, 0, 6))
+    show(replace(text, "blue", "dark green"))
+    show(replace(text, "o", ""))
+
+    -- Everything after the "=".
+    case find(text, "=") of
+        when Some(value as position: Index) do
+            show(slice(text, position + 1, spanLength(text)))
+        when None do
+            printLn("there is no =")
+    end case
+    return ExitSuccess()
+end main

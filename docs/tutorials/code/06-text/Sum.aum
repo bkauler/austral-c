@@ -1,0 +1,24 @@
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+import Standard.Text (parseInt, formatInt)
+
+function main(): ExitCode
+    var total: Int64 := 0
+    var i: Index := 1
+    while i < argumentCount() do
+        case parseInt(nthArgument(i)) of
+            when Some(value as number: Int64) do
+                total := total + number
+            when None do
+                print("not a number: ")
+                printLn(nthArgument(i))
+                return ExitFailure()
+        end case
+        i := i + 1
+    end while
+
+    let result: ByteString := formatInt(total)
+    print("total: ")
+    printLn(asSpan(&result))
+    destroyByteString(result)
+    return ExitSuccess()
+end main
