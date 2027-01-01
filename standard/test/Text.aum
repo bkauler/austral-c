@@ -1,0 +1,199 @@
+--
+-- Part of the Austral project, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    suiteHeading,
+    testHeading
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    fromLiteral,
+    asSpan
+)
+import Standard.Text (
+    equal,
+    compare,
+    startsWith,
+    endsWith,
+    find,
+    findFrom,
+    contains,
+    slice,
+    trim,
+    fieldCount,
+    field,
+    replace,
+    parseInt,
+    formatInt
+)
+
+module Standard.Test.Text
+function textTestSuite(): Unit
+    suiteHeading("Standard.Text")
+    compareTest()
+    findTest()
+    takeApartTest()
+    replaceTest()
+    numberTest()
+    return nil
+end textTestSuite
+
+function compareTest(): Unit
+    testHeading("compare")
+    assertTrue(equal("abc", "abc"), "equal")
+    assertTrue(not equal("abc", "abd"), "not equal")
+    assertTrue(equal("", ""), "both empty")
+    assertTrue(compare("abc", "abd") = -1, "less")
+    assertTrue(compare("b", "abd") = 1, "greater")
+    assertTrue(compare("ab", "abc") = -1, "prefix sorts first")
+    assertTrue(compare("abc", "ab") = 1, "longer sorts last")
+    assertTrue(startsWith("hello", "he"), "starts")
+    assertTrue(not startsWith("he", "hello"), "prefix too long")
+    assertTrue(startsWith("he", ""), "empty prefix")
+    assertTrue(endsWith("hello", "llo"), "ends")
+    assertTrue(not endsWith("lo", "hello"), "suffix too long")
+    assertTrue(endsWith("", ""), "empty suffix")
+    return nil
+end compareTest
+
+function findTest(): Unit
+    testHeading("find")
+    assertPosition(find("banana", "na"), 2, "first")
+    assertPosition(findFrom("banana", "na", 3), 4, "from")
+    assertPosition(find("banana", ""), 0, "empty pattern")
+    assertMissing(find("banana", "nab"), "missing")
+    assertMissing(find("", "a"), "empty text")
+    assertMissing(findFrom("banana", "", 7), "start past the end")
+    assertTrue(contains("banana", "ana"), "contains")
+    assertTrue(not contains("banana", "x"), "does not contain")
+    return nil
+end findTest
+
+function takeApartTest(): Unit
+    testHeading("take apart")
+    assertText(slice("hello", 1, 4), "ell", "slice")
+    assertText(slice("hello", 5, 5), "", "empty slice")
+    assertText(trim("  two words \t\n"), "two words", "trim")
+    assertText(trim("   "), "", "trim all blank")
+    assertText(trim(""), "", "trim empty")
+    assertTrue(fieldCount("a,,b", ",") = 3, "three fields")
+    assertTrue(fieldCount("", ",") = 1, "one empty field")
+    assertTrue(fieldCount("a,", ",") = 2, "separator at the end")
+    assertTrue(fieldCount("a::b::c", "::") = 3, "long separator")
+    assertField(field("a,,b", ",", 0), "a", "field 0")
+    assertField(field("a,,b", ",", 1), "", "field 1 is empty")
+    assertField(field("a,,b", ",", 2), "b", "field 2")
+    assertNoField(field("a,,b", ",", 3), "no field 3")
+    return nil
+end takeApartTest
+
+function replaceTest(): Unit
+    testHeading("replace")
+    assertText(replace("one two one", "one", "1"), "1 two 1", "shorter")
+    assertText(replace("aaa", "a", "bb"), "bbbbbb", "longer")
+    assertText(replace("aaa", "aa", "x"), "xa", "no overlap")
+    assertText(replace("abc", "b", ""), "ac", "remove")
+    assertText(replace("abc", "", "x"), "abc", "empty old")
+    assertText(replace("", "a", "x"), "", "empty text")
+    return nil
+end replaceTest
+
+function numberTest(): Unit
+    testHeading("numbers")
+    assertNumber(parseInt("0"), 0, "zero")
+    assertNumber(parseInt("42"), 42, "42")
+    assertNumber(parseInt("-7"), -7, "negative")
+    assertNumber(parseInt("+3"), 3, "plus")
+    assertNumber(parseInt("9223372036854775807"), maximum_int64, "largest")
+    assertNumber(parseInt("-9223372036854775808"), (0 - maximum_int64) - 1, "smallest")
+    assertNotNumber(parseInt("9223372036854775808"), "too large")
+    assertNotNumber(parseInt("-9223372036854775809"), "too small")
+    assertNotNumber(parseInt("99999999999999999999"), "far too large")
+    assertNotNumber(parseInt(""), "empty")
+    assertNotNumber(parseInt("-"), "only a sign")
+    assertNotNumber(parseInt(" 1"), "space")
+    assertNotNumber(parseInt("12x"), "letter")
+    assertText(formatInt(0), "0", "format zero")
+    assertText(formatInt(10), "10", "format 10")
+    assertText(formatInt(-205), "-205", "format negative")
+    assertText(formatInt(maximum_int64), "9223372036854775807", "format largest")
+    assertText(formatInt((0 - maximum_int64) - 1), "-9223372036854775808", "format smallest")
+    return nil
+end numberTest
+
+---
+--- Utilities
+---
+
+-- Check the text, then destroy it.
+function assertText(actual: ByteString, expected: Span[Nat8, Static], message: Span[Nat8, Static]): Unit
+    assertTrue(equal(asSpan(&actual), expected), message)
+    destroyByteString(actual)
+    return nil
+end assertText
+
+function assertPosition(actual: Option[Index], expected: Index, message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: Index) do
+            assertTrue(value = expected, message)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertPosition
+
+function assertMissing(actual: Option[Index], message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: Index) do
+            assertTrue(false, message)
+        when None do
+            assertTrue(true, message)
+    end case
+    return nil
+end assertMissing
+
+function assertField(actual: Option[ByteString], expected: Span[Nat8, Static], message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: ByteString) do
+            assertText(value, expected, message)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertField
+
+function assertNoField(actual: Option[ByteString], message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: ByteString) do
+            destroyByteString(value)
+            assertTrue(false, message)
+        when None do
+            assertTrue(true, message)
+    end case
+    return nil
+end assertNoField
+
+function assertNumber(actual: Option[Int64], expected: Int64, message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: Int64) do
+            assertTrue(value = expected, message)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertNumber
+
+function assertNotNumber(actual: Option[Int64], message: Span[Nat8, Static]): Unit
+    case actual of
+        when Some(value: Int64) do
+            assertTrue(false, message)
+        when None do
+            assertTrue(true, message)
+    end case
+    return nil
+end assertNotNumber

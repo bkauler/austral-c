@@ -4,6 +4,8 @@
 --
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 --
+pragma Unsafe_Module
+
 import Standard.Buffer (
     Buffer,
     allocateEmpty,
@@ -94,6 +96,16 @@ generic [R: Region]
 function getSpan(string: &[ByteString, R], start: Index, final: Index): Span[Nat8, R]
     return bufferGetSpan(&(string->buf), start, final)
 end getSpan
+
+generic [R: Region]
+function asSpan(string: &[ByteString, R]): Span[Nat8, R]
+    let size: Index := length(string)
+    if size = 0 then
+        -- getSpan cannot make an empty span.
+        return @embed(Span[Nat8, R], "au_make_span(0, 0)")
+    end if
+    return getSpan(string, 0, size - 1)
+end asSpan
 
 generic [R: Region]
 function getSpanMut(string: &![ByteString, R], start: Index, final: Index): Span![Nat8, R]

@@ -1,0 +1,119 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+Text functions. A piece of text is any span of bytes: a string literal, or
+asSpan(&s) where s is a ByteString. Positions count bytes from zero.
+
+Functions that make new text return a ByteString, which the caller must
+destroy with destroyByteString.
+"""
+import Standard.ByteString (
+    ByteString
+)
+
+module Standard.Text
+
+---
+--- Compare
+---
+
+"""
+Are the two texts the same?
+"""
+generic [A: Region, B: Region]
+function equal(a: Span[Nat8, A], b: Span[Nat8, B]): Bool
+
+"""
+Compare byte by byte. Returns -1 if a sorts before b, 1 if it sorts after,
+and 0 if they are the same.
+"""
+generic [A: Region, B: Region]
+function compare(a: Span[Nat8, A], b: Span[Nat8, B]): Int32
+
+generic [A: Region, B: Region]
+function startsWith(text: Span[Nat8, A], prefix: Span[Nat8, B]): Bool
+
+generic [A: Region, B: Region]
+function endsWith(text: Span[Nat8, A], suffix: Span[Nat8, B]): Bool
+
+---
+--- Find
+---
+
+"""
+The position of the first occurrence of the pattern.
+"""
+generic [A: Region, B: Region]
+function find(text: Span[Nat8, A], pattern: Span[Nat8, B]): Option[Index]
+
+"""
+The position of the first occurrence at or after `start`.
+"""
+generic [A: Region, B: Region]
+function findFrom(text: Span[Nat8, A], pattern: Span[Nat8, B], start: Index): Option[Index]
+
+generic [A: Region, B: Region]
+function contains(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool
+
+---
+--- Take apart
+---
+
+"""
+Copy the bytes from `start` up to, but not including, `stop`. Aborts if
+`start` is after `stop`, or `stop` is past the end.
+"""
+generic [A: Region]
+function slice(text: Span[Nat8, A], start: Index, stop: Index): ByteString
+
+"""
+Copy the text without the spaces, tabs and line endings at either end.
+"""
+generic [A: Region]
+function trim(text: Span[Nat8, A]): ByteString
+
+"""
+How many fields there are when the text is split at each separator. This is
+always at least one: "a,,b" has three fields, the middle one empty.
+Aborts if the separator is empty.
+"""
+generic [A: Region, B: Region]
+function fieldCount(text: Span[Nat8, A], separator: Span[Nat8, B]): Index
+
+"""
+Copy field number `n`, counting from zero. None if there is no such field.
+Aborts if the separator is empty.
+"""
+generic [A: Region, B: Region]
+function field(text: Span[Nat8, A], separator: Span[Nat8, B], n: Index): Option[ByteString]
+
+---
+--- Replace
+---
+
+"""
+Copy the text, replacing every occurrence of `old` with `new`, working from
+the left. If `old` is empty the copy is unchanged.
+"""
+generic [A: Region, B: Region, C: Region]
+function replace(text: Span[Nat8, A], old: Span[Nat8, B], new: Span[Nat8, C]): ByteString
+
+---
+--- Numbers
+---
+
+"""
+Read a whole number such as "42", "-7" or "+3". None if there is anything
+else in the text, including spaces, or the number does not fit in an Int64.
+"""
+generic [A: Region]
+function parseInt(text: Span[Nat8, A]): Option[Int64]
+
+"""
+Write a number as text.
+"""
+function formatInt(number: Int64): ByteString

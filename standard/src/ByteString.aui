@@ -82,6 +82,13 @@ generic [R: Region]
 function getSpan(string: &[ByteString, R], start: Index, final: Index): Span[Nat8, R]
 
 """
+Get a span of the whole string. Unlike getSpan, this works when the string
+is empty.
+"""
+generic [R: Region]
+function asSpan(string: &[ByteString, R]): Span[Nat8, R]
+
+"""
 Get a mutable span from the string.
 """
 generic [R: Region]

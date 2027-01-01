@@ -1,0 +1,336 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.ByteString (
+    ByteString
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+
+module Standard.Text
+
+---
+--- Compare
+---
+
+generic [A: Region, B: Region]
+function compare(a: Span[Nat8, A], b: Span[Nat8, B]): Int32
+    let alen: Index := spanLength(a)
+    let blen: Index := spanLength(b)
+    var i: Index := 0
+    while (i < alen) and (i < blen) do
+        if a[i] < b[i] then
+            return -1
+        end if
+        if a[i] > b[i] then
+            return 1
+        end if
+        i := i + 1
+    end while
+    -- One is the start of the other: the shorter one comes first.
+    if alen < blen then
+        return -1
+    end if
+    if alen > blen then
+        return 1
+    end if
+    return 0
+end compare
+
+generic [A: Region, B: Region]
+function equal(a: Span[Nat8, A], b: Span[Nat8, B]): Bool
+    return compare(a, b) = 0
+end equal
+
+-- Is the pattern in the text at this position?
+generic [A: Region, B: Region]
+function matchesAt(text: Span[Nat8, A], pattern: Span[Nat8, B], pos: Index): Bool
+    let length: Index := spanLength(text)
+    let size: Index := spanLength(pattern)
+    if (size > length) or (pos > (length - size)) then
+        return false
+    end if
+    var i: Index := 0
+    while i < size do
+        if text[pos + i] /= pattern[i] then
+            return false
+        end if
+        i := i + 1
+    end while
+    return true
+end matchesAt
+
+generic [A: Region, B: Region]
+function startsWith(text: Span[Nat8, A], prefix: Span[Nat8, B]): Bool
+    return matchesAt(text, prefix, 0)
+end startsWith
+
+generic [A: Region, B: Region]
+function endsWith(text: Span[Nat8, A], suffix: Span[Nat8, B]): Bool
+    let length: Index := spanLength(text)
+    let size: Index := spanLength(suffix)
+    if size > length then
+        return false
+    end if
+    return matchesAt(text, suffix, length - size)
+end endsWith
+
+---
+--- Find
+---
+
+generic [A: Region, B: Region]
+function findFrom(text: Span[Nat8, A], pattern: Span[Nat8, B], start: Index): Option[Index]
+    let length: Index := spanLength(text)
+    var pos: Index := start
+    while pos <= length do
+        if matchesAt(text, pattern, pos) then
+            return Some(value => pos)
+        end if
+        pos := pos + 1
+    end while
+    return None()
+end findFrom
+
+generic [A: Region, B: Region]
+function find(text: Span[Nat8, A], pattern: Span[Nat8, B]): Option[Index]
+    return findFrom(text, pattern, 0)
+end find
+
+generic [A: Region, B: Region]
+function contains(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool
+    case find(text, pattern) of
+        when Some(value: Index) do
+            return true
+        when None do
+            return false
+    end case
+end contains
+
+---
+--- Take apart
+---
+
+-- Add the bytes from `start` up to, but not including, `stop`.
+generic [A: Region, R: Region]
+function append(builder: &![StringBuilder, R], text: Span[Nat8, A], start: Index, stop: Index): Unit
+    var i: Index := start
+    while i < stop do
+        writeByte(&~builder, text[i])
+        i := i + 1
+    end while
+    return nil
+end append
+
+generic [A: Region]
+function slice(text: Span[Nat8, A], start: Index, stop: Index): ByteString
+    if start > stop then
+        abort("slice: start is after stop")
+    end if
+    if stop > spanLength(text) then
+        abort("slice: stop is past the end of the text")
+    end if
+    var builder: StringBuilder := makeStringBuilder()
+    append(&!builder, text, start, stop)
+    return finalize(builder)
+end slice
+
+function isBlank(byte: Nat8): Bool
+    return (byte = ' ') or ((byte = 9) or ((byte = 10) or (byte = 13)))
+end isBlank
+
+generic [A: Region]
+function trim(text: Span[Nat8, A]): ByteString
+    var start: Index := 0
+    var stop: Index := spanLength(text)
+    var going: Bool := true
+    while going do
+        going := false
+        if start < stop then
+            if isBlank(text[start]) then
+                start := start + 1
+                going := true
+            end if
+        end if
+    end while
+    going := true
+    while going do
+        going := false
+        if start < stop then
+            if isBlank(text[stop - 1]) then
+                stop := stop - 1
+                going := true
+            end if
+        end if
+    end while
+    return slice(text, start, stop)
+end trim
+
+generic [A: Region, B: Region]
+function fieldCount(text: Span[Nat8, A], separator: Span[Nat8, B]): Index
+    if spanLength(separator) = 0 then
+        abort("fieldCount: the separator is empty")
+    end if
+    var count: Index := 1
+    var pos: Index := 0
+    var going: Bool := true
+    while going do
+        case findFrom(text, separator, pos) of
+            when Some(value as at: Index) do
+                count := count + 1
+                pos := at + spanLength(separator)
+            when None do
+                going := false
+        end case
+    end while
+    return count
+end fieldCount
+
+generic [A: Region, B: Region]
+function field(text: Span[Nat8, A], separator: Span[Nat8, B], n: Index): Option[ByteString]
+    if spanLength(separator) = 0 then
+        abort("field: the separator is empty")
+    end if
+    var start: Index := 0
+    var skipped: Index := 0
+    while skipped < n do
+        case findFrom(text, separator, start) of
+            when Some(value as at: Index) do
+                start := at + spanLength(separator)
+                skipped := skipped + 1
+            when None do
+                return None()
+        end case
+    end while
+    var stop: Index := spanLength(text)
+    case findFrom(text, separator, start) of
+        when Some(value as at: Index) do
+            stop := at
+        when None do
+            skip
+    end case
+    let result: ByteString := slice(text, start, stop)
+    return Some(value => result)
+end field
+
+---
+--- Replace
+---
+
+generic [A: Region, B: Region, C: Region]
+function replace(text: Span[Nat8, A], old: Span[Nat8, B], new: Span[Nat8, C]): ByteString
+    let length: Index := spanLength(text)
+    let size: Index := spanLength(old)
+    var builder: StringBuilder := makeStringBuilder()
+    var pos: Index := 0
+    while pos < length do
+        var found: Bool := false
+        if size > 0 then
+            found := matchesAt(text, old, pos)
+        end if
+        if found then
+            append(&!builder, new, 0, spanLength(new))
+            pos := pos + size
+        else
+            writeByte(&!builder, text[pos])
+            pos := pos + 1
+        end if
+    end while
+    return finalize(builder)
+end replace
+
+---
+--- Numbers
+---
+
+-- The value of a digit, or 10 if the byte is not a digit.
+function digitValue(byte: Nat8): Int64
+    if (byte < '0') or (byte > '9') then
+        return 10
+    end if
+    case toInt64(byte - '0') of
+        when Some(value: Int64) do
+            return value
+        when None do
+            return 10
+    end case
+end digitValue
+
+generic [A: Region]
+function parseInt(text: Span[Nat8, A]): Option[Int64]
+    let length: Index := spanLength(text)
+    var pos: Index := 0
+    var negative: Bool := false
+    if length > 0 then
+        if text[0] = '-' then
+            negative := true
+            pos := 1
+        else if text[0] = '+' then
+            pos := 1
+        end if
+    end if
+    if pos = length then
+        return None()
+    end if
+    -- Build the number below zero, because there is room for one more
+    -- number down there than above.
+    let lowest: Int64 := (0 - maximum_int64) - 1
+    let limit: Int64 := lowest / 10
+    var total: Int64 := 0
+    while pos < length do
+        let digit: Int64 := digitValue(text[pos])
+        if digit > 9 then
+            return None()
+        end if
+        -- Check first: arithmetic that overflows stops the program.
+        if (total < limit) or ((total = limit) and (digit > 8)) then
+            return None()
+        end if
+        total := (total * 10) - digit
+        pos := pos + 1
+    end while
+    if negative then
+        return Some(value => total)
+    end if
+    if total = lowest then
+        return None()
+    end if
+    return Some(value => 0 - total)
+end parseInt
+
+function digitByte(digit: Int64): Nat8
+    case toNat8(digit) of
+        when Some(value: Nat8) do
+            return '0' + value
+        when None do
+            abort("formatInt: not a digit")
+    end case
+end digitByte
+
+-- Add the digits of a number that is zero or less.
+generic [R: Region]
+function appendDigits(builder: &![StringBuilder, R], number: Int64): Unit
+    if number <= (0 - 10) then
+        appendDigits(&~builder, number / 10)
+    end if
+    writeByte(builder, digitByte(0 - rem(number, 10)))
+    return nil
+end appendDigits
+
+function formatInt(number: Int64): ByteString
+    var builder: StringBuilder := makeStringBuilder()
+    if number < 0 then
+        writeByte(&!builder, '-')
+        appendDigits(&!builder, number)
+    else
+        appendDigits(&!builder, 0 - number)
+    end if
+    return finalize(builder)
+end formatInt
