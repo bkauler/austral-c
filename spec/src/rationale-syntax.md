@@ -268,6 +268,9 @@ could be read as two things in a row. austral-c therefore has three rules:
 3. A value on its own is not a statement. Only calls, borrows and `@embed` can
    have their results discarded.
 
+Where a line is better split somewhere else, a `\` at the end of it joins it to
+the next. The programmer has to ask for this, so the redundancy is kept.
+
 ### Fewer Words {#fewer-words}
 
 The original Austral writes `is` between a heading and its contents, and a full

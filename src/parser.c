@@ -37,7 +37,7 @@ static Token *expect(P *p, TokKind k, const char *want) {
                 peek(p) == T_ELSE_IF || peek(p) == T_WHEN || peek(p) == T_EOF_ || (fail(p, "a new line"), 0))
 #define IS() eat(p, T_IS)
 /* is the next token on the same line as the one before it? */
-#define SAME_LINE(p) ((p)->t->line == (p)->t[-1].line)
+#define SAME_LINE(p) ((p)->t->row == (p)->t[-1].row)
 
 static Node *node(P *p, const char *kind, const char *text) {
     Node *n = xrealloc(NULL, sizeof *n);

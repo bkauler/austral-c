@@ -605,6 +605,9 @@ the line above.</li>
 <li>A value on its own is not a statement. Only calls, borrows and
 <code>@embed</code> can have their results discarded.</li>
 </ol>
+<p>Where a line is better split somewhere else, a <code>\</code> at the
+end of it joins it to the next. The programmer has to ask for this, so
+the redundancy is kept.</p>
 <h3 id="fewer-words">Fewer Words</h3>
 <p>The original Austral writes <code>is</code> between a heading and its
 contents, and a full stop after <code>end module</code> and
@@ -2631,6 +2634,11 @@ expression, break after the operator.</li>
 <li>The <code>(</code> of a call must be on the same line as the name
 being called.</li>
 </ol>
+<p>A <code>\</code> which is the very last character of a line joins
+that line to the next, as in a shell. The two count as one line for all
+the rules above, so a statement may be split between any two words or
+symbols. It cannot split a word, a number or a symbol such as
+<code>:=</code>, and it has no effect inside a comment or a string.</p>
 <p>A semicolon ends one thing only, so <code>;;</code> is an error, as
 is a <code>;</code> before <code>then</code> or <code>do</code>.</p>
 <h2 id="syntax-modules">Modules</h2>

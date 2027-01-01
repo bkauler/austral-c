@@ -83,6 +83,8 @@ austral-c uses a lighter syntax than the original:
   statements on one line, as in a shell.
 - A binary operator, or the `(` of a call, must be on the same line as what
   comes before it. To split an expression, break after the operator.
+- A `\` at the very end of a line joins it to the next, as in a shell, so a
+  line may be split anywhere between two words or symbols.
 - A value on its own is not a statement; calls and borrows are.
 - `n-1` subtracts, with or without spaces.
 

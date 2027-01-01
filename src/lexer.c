@@ -78,12 +78,16 @@ Token *lex(const char *file, const char *src, size_t len) {
     Token *t = NULL;
     size_t n = 0, cap = 0;
     int line = 1;
+    int row = 1;
 
     for (;;) {
         for (;;) {
             if (p < end && (*p == ' ' || *p == '\t')) p++;
-            else if (*p == '\n') { p++; line++; }
-            else if (*p == '\r' && p[1] == '\n') { p += 2; line++; }
+            else if (*p == '\n') { p++; line++; row++; }
+            else if (*p == '\r' && p[1] == '\n') { p += 2; line++; row++; }
+            /* a `\` at the very end of a line joins it to the next */
+            else if (*p == '\\' && p[1] == '\n') { p += 2; line++; }
+            else if (*p == '\\' && p[1] == '\r' && p[2] == '\n') { p += 3; line++; }
             else if (*p == '-' && p[1] == '-') {
                 while (p < end && *p != '\n' && *p != '\r') p++;
             } else break;
@@ -91,6 +95,7 @@ Token *lex(const char *file, const char *src, size_t len) {
         if (n == cap) t = xrealloc(t, (cap = cap * 2 + 256) * sizeof *t);
         Token *k = &t[n++];
         k->line = line;
+        k->row = row;
         k->text = "";
         if (p >= end) { k->kind = T_EOF_; return t; }
 
@@ -104,7 +109,7 @@ Token *lex(const char *file, const char *src, size_t len) {
                 if (*p == '\\' && !strncmp(p + 1, "\"\"\"", 3)) {
                     put(&b, '"'); put(&b, '"'); put(&b, '"'); p += 4; continue;
                 }
-                if (*p == '\n') line++;
+                if (*p == '\n') { line++; row++; }
                 put(&b, *p++);
             }
             k->kind = T_TRIPLE;
@@ -118,7 +123,7 @@ Token *lex(const char *file, const char *src, size_t len) {
                 // a pair of backslashes, so the second does not escape a quote
                 if (*p == '\\' && p[1] == '\\') { put(&b, *p++); put(&b, *p++); continue; }
                 if (*p == '\\' && p[1] == '"') { put(&b, '"'); p += 2; continue; }
-                if (*p == '\n') line++;
+                if (*p == '\n') { line++; row++; }
                 put(&b, *p++);
             }
             k->kind = T_STRING;
@@ -133,8 +138,14 @@ Token *lex(const char *file, const char *src, size_t len) {
             if (k->kind == T_SPAN_READ && *p == '!') { p++; k->kind = T_SPAN_WRITE; }
             if (k->kind == T_ELSE && (*p == ' ' || *p == '\t')) {
                 const char *q = p;
-                while (*q == ' ' || *q == '\t') q++;
-                if (!strncmp(q, "if", 2)) { p = q + 2; k->kind = T_ELSE_IF; }
+                int joined = 0;
+                for (;;) {
+                    if (*q == ' ' || *q == '\t') q++;
+                    else if (*q == '\\' && q[1] == '\n') { q += 2; joined++; }
+                    else if (*q == '\\' && q[1] == '\r' && q[2] == '\n') { q += 3; joined++; }
+                    else break;
+                }
+                if (!strncmp(q, "if", 2)) { p = q + 2; k->kind = T_ELSE_IF; line += joined; }
             }
             /* `borrow!` and `borrow~` start the older borrow statements */
             if (k->kind == T_BORROW && (*p == '!' || *p == '~')) p++;
@@ -165,6 +176,7 @@ Token *lex(const char *file, const char *src, size_t len) {
             size_t i;
             for (i = 0; i < COUNT(symbols); i++)
                 if (!strncmp(p, symbols[i].s, strlen(symbols[i].s))) break;
+            if (*p == '\\') die(file, line, "A `\\` continues a line only as the very last thing on it.");
             if (i == COUNT(symbols)) die(file, line, "Character not allowed in source text: %c", *p);
             k->kind = symbols[i].k;
             k->text = symbols[i].s;

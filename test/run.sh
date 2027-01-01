@@ -204,5 +204,42 @@ if "$bin" compile "$tmp/Minus.aum" --entrypoint=Minus:main --output="$tmp/minus"
 else fail=1; echo "failed: minus without spaces"; fi
 report minus $pass $fail
 
+# A `\` at the end of a line joins it to the next.
+pass=0 fail=0
+cat >"$tmp/Join.aum" <<'EOF'
+function add(a: Int32, \
+             b: Int32): Int32
+    return a + b
+end add
+
+function main(): ExitCode
+    let total: Int32 := add \
+        (1, 2) \
+        + 10
+    printLn(total \
+        - 1)
+    if total = 0 then
+        skip
+    else \
+    if total = 13 then
+        printLn(total)
+    end \
+        if
+    return ExitSuccess()
+end \
+    main
+EOF
+if "$bin" compile "$tmp/Join.aum" --entrypoint=Join:main --output="$tmp/join" &&
+        [ "$("$tmp/join" | tr '\n' ' ')" = "12 13 " ]; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: joined lines"; fi
+sed 's/$/\r/' "$tmp/Join.aum" >"$tmp/w.aum"
+if "$bin" check "$tmp/w.aum" >/dev/null 2>&1; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: joined lines with CRLF"; fi
+# a space after the `\` is an error
+sed 's/add \\$/add \\ /' "$tmp/Join.aum" >"$tmp/w.aum"
+if "$bin" check "$tmp/w.aum" 2>&1 | grep -q 'w.aum:7: A `' ; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: space after a backslash"; fi
+report join $pass $fail
+
 rm -rf "$tmp"
 exit $status

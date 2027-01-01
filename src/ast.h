@@ -24,7 +24,8 @@ typedef enum {
 #undef X
 } TokKind;
 
-typedef struct { TokKind kind; const char *text; int line; } Token;
+/* `row` is the line as the parser sees it: lines joined by `\` are one row. */
+typedef struct { TokKind kind; const char *text; int line, row; } Token;
 
 /* One generic tree node. `kind` is a static name, `text` is an identifier,
  * literal or operator (may be NULL). */

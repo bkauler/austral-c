@@ -30,6 +30,11 @@ from being read as a continuation of the line before:
    operator.
 2. The `(` of a call must be on the same line as the name being called.
 
+A `\` which is the very last character of a line joins that line to the next,
+as in a shell. The two count as one line for all the rules above, so a statement
+may be split between any two words or symbols. It cannot split a word, a number
+or a symbol such as `:=`, and it has no effect inside a comment or a string.
+
 A semicolon ends one thing only, so `;;` is an error, as is a `;` before `then`
 or `do`.
 
