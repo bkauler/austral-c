@@ -1,0 +1,31 @@
+import Standard.IO.Serial (
+    SerialCapability,
+    SerialPort,
+    acquireSerial,
+    releaseSerial,
+    openSerial,
+    closeSerial
+)
+import Standard.IO.Filesystem (lastError, errorMessage)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var serial: SerialCapability := acquireSerial(&!myRoot)
+
+    case openSerial(&!serial, "modem", 115200) of
+        when Some(value as port: SerialPort) do
+            printLn("opened")
+            if not closeSerial(port) then
+                printLn("could not close")
+            end if
+        when None do
+            let why: ByteString := errorMessage(lastError())
+            printLn(asSpan(&why))
+            destroyByteString(why)
+    end case
+
+    releaseSerial(serial)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

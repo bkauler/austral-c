@@ -1,0 +1,95 @@
+import Standard.IO.Serial (
+    SerialCapability,
+    SerialPort,
+    Reply,
+    Line,
+    Partial,
+    TimedOut,
+    Failed,
+    acquireSerial,
+    releaseSerial,
+    openSerial,
+    closeSerial,
+    sendText,
+    receiveLine,
+    discardInput
+)
+import Standard.ByteString (ByteString, destroyByteString, asSpan, length)
+import Standard.Text (equal)
+
+-- Send one command and print the reply. True if it ended with OK.
+generic [R: Region]
+function ask(port: &![SerialPort, R], command: Span[Nat8, Static]): Bool
+    if not discardInput(&~port) then
+        printLn("  (could not clear old input)")
+    end if
+    print("> ")
+    printLn(command)
+    if not sendText(&~port, command) then
+        return false
+    end if
+    if not sendText(&~port, "\r") then
+        return false
+    end if
+
+    var ok: Bool := false
+    var reading: Bool := true
+    while reading do
+        case receiveLine(&~port, 1000) of
+            when Line(text as line: ByteString) do
+                if length(&line) > 0 then
+                    print("  ")
+                    printLn(asSpan(&line))
+                end if
+                if equal(asSpan(&line), "OK") then
+                    ok := true
+                    reading := false
+                end if
+                if equal(asSpan(&line), "ERROR") then
+                    reading := false
+                end if
+                destroyByteString(line)
+            when Partial(text as part: ByteString) do
+                print("  (unfinished) ")
+                printLn(asSpan(&part))
+                destroyByteString(part)
+                reading := false
+            when TimedOut do
+                printLn("  (no answer)")
+                reading := false
+            when Failed do
+                printLn("  (the port failed)")
+                reading := false
+        end case
+    end while
+    return ok
+end ask
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var serial: SerialCapability := acquireSerial(&!myRoot)
+
+    case openSerial(&!serial, "modem", 115200) of
+        when Some(value as opened: SerialPort) do
+            var port: SerialPort := opened
+            if ask(&!port, "ATI") then
+                printLn("the modem is there")
+            end if
+            -- Stop the modem repeating each command back.
+            let quiet: Bool := ask(&!port, "ATE0")
+            let found: Bool := ask(&!port, "AT")
+            let bad: Bool := ask(&!port, "AT+WRONG")
+            let asleep: Bool := ask(&!port, "AT+SLEEP")
+            -- Leave the modem as it was.
+            let restored: Bool := ask(&!port, "ATE1")
+            if not closeSerial(port) then
+                printLn("could not close")
+            end if
+        when None do
+            printLn("cannot open the port")
+    end case
+
+    releaseSerial(serial)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

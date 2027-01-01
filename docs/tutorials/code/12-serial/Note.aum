@@ -1,0 +1,80 @@
+import Standard.IO.Serial (
+    SerialCapability,
+    SerialPort,
+    Reply,
+    Line,
+    Partial,
+    TimedOut,
+    Failed,
+    acquireSerial,
+    releaseSerial,
+    openSerial,
+    closeSerial,
+    sendText,
+    receiveLine
+)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    writeByte,
+    finalize
+)
+
+-- Print whatever arrives until the device is quiet.
+generic [R: Region]
+function listen(port: &![SerialPort, R]): Unit
+    var reading: Bool := true
+    while reading do
+        case receiveLine(&~port, 500) of
+            when Line(text as line: ByteString) do
+                print("line    [")
+                print(asSpan(&line))
+                printLn("]")
+                destroyByteString(line)
+            when Partial(text as part: ByteString) do
+                print("partial [")
+                print(asSpan(&part))
+                printLn("]")
+                destroyByteString(part)
+            when TimedOut do
+                reading := false
+            when Failed do
+                reading := false
+        end case
+    end while
+    return nil
+end listen
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var serial: SerialCapability := acquireSerial(&!myRoot)
+
+    case openSerial(&!serial, "modem", 115200) of
+        when Some(value as opened: SerialPort) do
+            var port: SerialPort := opened
+            if sendText(&!port, "AT+NOTE\r") then
+                listen(&!port)
+            end if
+
+            var builder: StringBuilder := makeStringBuilder()
+            writeByte(&!builder, 26)
+            let controlZ: ByteString := finalize(builder)
+            if sendText(&!port, "Feed the chickens") then
+                if sendText(&!port, asSpan(&controlZ)) then
+                    listen(&!port)
+                end if
+            end if
+            destroyByteString(controlZ)
+
+            if not closeSerial(port) then
+                printLn("could not close")
+            end if
+        when None do
+            printLn("cannot open the port")
+    end case
+
+    releaseSerial(serial)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main
