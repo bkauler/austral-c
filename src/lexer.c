@@ -10,7 +10,7 @@ static const struct { const char *s; TokKind k; } keywords[] = {
     {"case",T_CASE},{"of",T_OF},{"when",T_WHEN},{"typeclass",T_TYPECLASS},
     {"instance",T_INSTANCE},{"method",T_METHOD},{"if",T_IF},{"then",T_THEN},{"else",T_ELSE},
     {"let",T_LET},{"var",T_VAR},{"while",T_WHILE},{"for",T_FOR},{"do",T_DO},{"from",T_FROM},
-    {"to",T_TO},{"borrow",T_BORROW},{"return",T_RETURN},{"skip",T_SKIP},{"Free",T_FREE},
+    {"to",T_TO},{"borrow",T_BORROW},{"return",T_RETURN}, {"break", T_BREAK}, {"continue", T_CONTINUE},{"skip",T_SKIP},{"Free",T_FREE},
     {"Linear",T_LINEAR},{"Type",T_UTYPE},{"Region",T_REGION},{"pragma",T_PRAGMA},
     {"sizeof",T_SIZEOF},{"Span",T_SPAN_READ},{"nil",T_NIL},{"true",T_TRUE},{"false",T_FALSE},
 };

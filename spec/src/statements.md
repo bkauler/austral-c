@@ -288,6 +288,53 @@ for i from 0 to n do
 end for
 ```
 
+## Break and Continue Statements {#stmt-break}
+
+These are austral-c's additions to the language.
+
+`break` leaves the innermost `while` or `for` loop. `continue` goes on to the
+next turn of it: a `while` loop tests its condition again, and a `for` loop
+moves to the next value of its variable.
+
+Either may be followed, on the same line, by a number `n` of 1 or more: the
+statement then applies to the `n`th loop counting outwards from where it is, as
+in a shell. `break` means `break 1`. It is an error if there are fewer than `n`
+loops around the statement. `case`, `if` and `borrow` are not loops, and are not
+counted.
+
+```austral
+for i from 1 to 9 do
+    while more() do
+        if finished() then
+            break 2       -- leaves both loops
+        end if
+        if not wanted() then
+            continue 2    -- the next value of i
+        end if
+        work(i)
+    end while
+end for
+```
+
+Nothing may follow `break` or `continue` in its block.
+
+They may not skip over what has to be done with linear values. Where one of them
+stands:
+
+1. Every linear variable defined inside the loops being left, or inside the loop
+   being continued, must have been consumed.
+
+2. Every linear variable defined outside those loops must be as it was when the
+   loop began: if it was consumed since, it must have been given a new value,
+   and if it had already been consumed, it must not have one.
+
+A branch of an `if` or `case` which ends in `break` or `continue` does not go on
+to the code after it, so it need not consume the same variables as the other
+branches.
+
+A loop containing a `break` or `continue` which applies to it does not count as
+a `return` at the end of a function.
+
 ## Borrow Statement {#stmt-borrow}
 
 If `X` is a variable of a linear type `T`, `X'` is an identifier, `R` is an

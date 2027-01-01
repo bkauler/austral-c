@@ -87,6 +87,8 @@ austral-c uses a lighter syntax than the original:
   line may be split anywhere between two words or symbols.
 - A value on its own is not a statement; calls and borrows are.
 - `n-1` subtracts, with or without spaces.
+- `break` and `continue` work in `while` and `for` loops, and take a number as
+  in a shell: `break 2` leaves two nested loops.
 
 The original syntax is still accepted for now, and will be removed later.
 To convert your own files (`.aum`, `.aui`, or ` ```ada ` blocks in `.md`),

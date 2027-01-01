@@ -25,7 +25,7 @@ LIBRARY = "Buffer ByteString StringBuilder Text Table Regex Utf8 Process IO/IO I
 
 KEYWORDS = """and as body borrow case constant do else end false for foreign from
 function generic if import in instance method module nil not of or pragma
-reborrow record return skip then to true typeclass union var let when while""".split()
+break continue reborrow record return skip then to true typeclass union var let when while""".split()
 TYPES = """Free Linear Type Region Unit Bool Nat8 Nat16 Nat32 Nat64 Int8 Int16 Int32
 Int64 Index ByteSize Float32 Float64 Span Address Pointer RootCapability ExitCode
 Option""".split()

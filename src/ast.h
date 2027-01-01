@@ -15,7 +15,7 @@
  X(AND) X(OR) X(NOT) X(MODULE) X(IS) X(BODY) X(IMPORT) X(AS) X(END) X(CONSTANT) X(TYPE) \
  X(FUNCTION) X(GENERIC) X(RECORD) X(UNION) X(CASE) X(OF) X(WHEN) X(TYPECLASS) X(INSTANCE) \
  X(METHOD) X(IF) X(THEN) X(ELSE) X(LET) X(VAR) X(WHILE) X(FOR) X(DO) X(FROM) X(TO) \
- X(BORROW) X(RETURN) X(SKIP) X(FREE) X(LINEAR) X(UTYPE) X(REGION) X(PRAGMA) X(SIZEOF) \
+ X(BORROW) X(RETURN) X(BREAK) X(CONTINUE) X(SKIP) X(FREE) X(LINEAR) X(UTYPE) X(REGION) X(PRAGMA) X(SIZEOF) \
  X(NIL) X(TRUE) X(FALSE)
 
 typedef enum {
@@ -40,6 +40,10 @@ typedef struct Node {
     struct Type *base;     /* path head type, sizeof operand, fn pointer called */
     struct Use *use;       /* global declaration referred to */
     const char *fold;      /* folded constant arithmetic */
+    /* loops: `jumps` 1 if a `break` aims here, 2 if a `continue` does, and
+     * `label` numbers it. `break`, `continue`: `level` loops out, at `target`. */
+    int jumps, label, level;
+    struct Node *target;
 } Node;
 
 void die(const char *file, int line, const char *fmt, ...);

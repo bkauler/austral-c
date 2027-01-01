@@ -241,5 +241,191 @@ if "$bin" check "$tmp/w.aum" 2>&1 | grep -q 'w.aum:7: A `' ; then pass=$((pass +
 else fail=$((fail + 1)); echo "failed: space after a backslash"; fi
 report join $pass $fail
 
+# `break n` and `continue n`.
+pass=0 fail=0
+cat >"$tmp/Jump.aum" <<'EOF'
+record Token: Linear
+    n: Int32
+end Token
+
+function use(t: Token): Unit
+    let { n: Int32 } := t
+    return nil
+end use
+
+union Colour: Free
+    case Red
+    case Green
+end Colour
+
+-- The first loop only returns, but `break` gets out of it.
+function first(limit: Index): Index
+    var i: Index := 0
+    while true do
+        if i = limit then
+            break
+        end if
+        i := i + 1
+    end while
+    return i
+end first
+
+function main(): ExitCode
+    -- break 2, as in the shell
+    for i from 1 to 2 do
+        for j from 1 to 3 do
+            if j = 2 then
+                break 2
+            end if
+            printLn((i * 10) + j)
+        end for
+    end for
+    -- continue in a `for` still counts up; continue 2 goes to the outer loop
+    for i from 1 to 3 do
+        for j from 1 to 3 do
+            if i = 2 then
+                continue 2
+            end if
+            if j = 2 then
+                continue
+            end if
+            printLn((i * 10) + j)
+        end for
+    end for
+    -- `continue` re-tests a `while`, and both work inside `case`
+    var k: Index := 0
+    while k < 10 do
+        k := k + 1
+        let c: Colour := if_red(k)
+        case c of
+            when Red do
+                continue
+            when Green do
+                if k > 5 then
+                    break
+                end if
+        end case
+        printLn(k)
+    end while
+    -- a branch which jumps may use up a value which the other keeps
+    var m: Index := 0
+    while m < 4 do
+        m := m + 1
+        let t: Token := Token(n => 1)
+        if m = 2 then
+            use(t)
+            continue
+        else
+            if m = 3 then
+                use(t)
+                break
+            end if
+        end if
+        use(t)
+        printLn(m + 100)
+    end while
+    printLn(first(7))
+    return ExitSuccess()
+end main
+
+function if_red(k: Index): Colour
+    if k = 2 then
+        return Red()
+    else
+        return Green()
+    end if
+end if_red
+EOF
+want="11 11 13 31 33 1 3 4 5 101 7 "
+for flags in "" "--keep-c"; do
+    if "$bin" compile "$tmp/Jump.aum" --entrypoint=Jump:main --output="$tmp/jump" $flags &&
+            [ "$("$tmp/jump" | tr '\n' ' ')" = "$want" ]; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "failed: break and continue $flags"; fi
+done
+# each of these must be refused, with this message
+refuse() {
+    cat >"$tmp/Bad.aum" <<EOF
+record Token: Linear
+    n: Int32
+end Token
+
+function use(t: Token): Unit
+    let { n: Int32 } := t
+    return nil
+end use
+
+function f(b: Bool): Unit
+$1
+    return nil
+end f
+EOF
+    if "$bin" check "$tmp/Bad.aum" 2>&1 | grep -q "$2"; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "not refused: $2"; "$bin" check "$tmp/Bad.aum"; fi
+}
+refuse 'break' 'not inside a loop'
+refuse 'while b do
+break 2
+end while' 'needs 2 loops'
+refuse 'while b do
+continue 0
+end while' 'from 1 upwards'
+refuse 'while b do
+break
+skip
+end while' 'Nothing can follow'
+refuse 'while b do
+let t: Token := Token(n => 1)
+if b then
+break
+end if
+use(t)
+end while' 'not consumed before this break'
+refuse 'while b do
+let t: Token := Token(n => 1)
+while b do
+continue 2
+end while
+use(t)
+end while' 'not consumed before this continue'
+refuse 'var t: Token := Token(n => 1)
+while b do
+use(t)
+if b then
+break
+end if
+t := Token(n => 2)
+end while
+use(t)' 'without being reassigned before this break'
+refuse 'let t: Token := Token(n => 1)
+while b do
+if b then
+use(t)
+break
+end if
+end while
+use(t)' 'without being reassigned'
+refuse 'let t: Token := Token(n => 1)
+while b do
+if b then
+use(t)
+continue
+end if
+end while
+use(t)' 'without being reassigned'
+refuse 'var t: Token := Token(n => 1)
+use(t)
+while b do
+t := Token(n => 2)
+end while' 'given a new value inside it'
+refuse 'var t: Token := Token(n => 1)
+use(t)
+while b do
+if b then
+t := Token(n => 2)
+break
+end if
+end while' 'given a new value before this break'
+report break $pass $fail
+
 rm -rf "$tmp"
 exit $status

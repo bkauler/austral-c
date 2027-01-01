@@ -603,7 +603,9 @@ static void statement(Gen *g, const Node *n) {
     } else if (is(n, "while")) {
         put(o, "while (%s) {\n", expr(g, n->kid[0]));
         block(g, n->kid[1]);
+        if (n->jumps & 2) put(o, "au_continue%d:;\n", n->label);
         put(o, "}\n");
+        if (n->jumps & 1) put(o, "au_break%d:;\n", n->label);
     } else if (is(n, "for")) { /* bounds are evaluated once, inclusive */
         int tmp = ++g->tmp;
         const char *i = ident(n->text);
@@ -611,7 +613,10 @@ static void statement(Gen *g, const Node *n) {
         put(o, "au_index_t au_to%d = %s;\n", tmp, expr(g, n->kid[1]));
         put(o, "for (au_index_t %s = au_from%d; %s <= au_to%d; %s++) {\n", i, tmp, i, tmp, i);
         block(g, n->kid[2]);
-        put(o, "} }\n");
+        if (n->jumps & 2) put(o, "au_continue%d:;\n", n->label);
+        put(o, "}\n");
+        if (n->jumps & 1) put(o, "au_break%d:;\n", n->label);
+        put(o, "}\n");
     } else if (is(n, "case")) {
         Type *t = mono(g, n, n->ty);
         int ref = t->kind == TY_READ_REF || t->kind == TY_WRITE_REF;
@@ -640,6 +645,9 @@ static void statement(Gen *g, const Node *n) {
         put(o, "{ %s %s = %s%s;\n", t, ident(n->text), again ? "" : "&", ident(n->kid[3]->text));
         block(g, n->kid[4]);
         put(o, "}\n");
+    } else if (is(n, "break") || is(n, "continue")) {
+        /* `goto`, because C's `break` would only leave a `switch` */
+        put(o, "goto au_%s%d;\n", n->kind, n->target->label);
     } else if (!is(n, "skip")) {
         unsupported(g, n, n->kind);
     }

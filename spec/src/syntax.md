@@ -137,7 +137,7 @@ universe = "Free" | "Linear" | "Type" | "Region" ;
 block = statement {statement} ;
 
 statement = let | destructure | assignment | if | case | while | for
-          | borrow | call statement | return | skip ;
+          | borrow | call statement | return | break | continue | skip ;
 
 let = ("let" | "var") identifier ":" type ":=" expression eos ;
 
@@ -170,6 +170,10 @@ call statement = expression eos ;
                  (* only a call, a borrow expression or @embed *)
 
 return = "return" expression eos ;
+
+break = "break" [decimal literal] eos ;      (* the number is on the same line *)
+
+continue = "continue" [decimal literal] eos ;
 
 skip = "skip" eos ;
 ```

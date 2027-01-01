@@ -7,7 +7,10 @@
 #include <string.h>
 #include "ast.h"
 
-typedef struct { const char *file; Token *t; } P;
+typedef struct {
+    const char *file; Token *t;
+    Node *loop[64]; int loops;     /* the loops around the current statement */
+} P;
 
 static Node *expr(P *p);
 static Node *atom(P *p);
@@ -354,6 +357,17 @@ static Node *if_tail(P *p) {
     return n;
 }
 
+/* The block of the loop `loop`, which `break` and `continue` in it can name. */
+static Node *loop_block(P *p, Node *loop) {
+    static int labels;
+    if (p->loops == 64) die(p->file, loop->line, "Loops are nested too deeply.");
+    loop->label = ++labels;
+    p->loop[p->loops++] = loop;
+    Node *b = block(p);
+    p->loops--;
+    return b;
+}
+
 static Node *statement(P *p) {
     Node *n;
     switch (peek(p)) {
@@ -394,7 +408,7 @@ static Node *statement(P *p) {
         next(p);
         add(n, expr(p));
         expect(p, T_DO, "'do'");
-        add(n, block(p));
+        add(n, loop_block(p, n));
         end_kw(p, T_WHILE, "'while'");
         return n;
     case T_FOR:
@@ -406,7 +420,7 @@ static Node *statement(P *p) {
         expect(p, T_TO, "'to'");
         add(n, expr(p));
         expect(p, T_DO, "'do'");
-        add(n, block(p));
+        add(n, loop_block(p, n));
         end_kw(p, T_FOR, "'for'");
         return n;
     case T_BORROW: {
@@ -450,6 +464,27 @@ static Node *statement(P *p) {
             if (peek(p) == T_BORROW && SAME_LINE(p)) next(p);
             SEMI();
         }
+        return n;
+    }
+    case T_BREAK:
+    case T_CONTINUE: {
+        int brk = peek(p) == T_BREAK, level = 1;
+        const char *word = brk ? "break" : "continue";
+        n = node(p, word, NULL);
+        next(p);
+        if (peek(p) == T_DEC && SAME_LINE(p)) { /* how many loops out */
+            const char *s = next(p)->text;
+            if (s[strspn(s, "0123456789")] || (level = atoi(s)) < 1)
+                die(p->file, n->line, "`%s` takes a number from 1 upwards.", word);
+        }
+        if (!p->loops) die(p->file, n->line, "`%s` is not inside a loop.", word);
+        if (level > p->loops)
+            die(p->file, n->line, "`%s %d` needs %d loops around it, not %d.", word, level, level,
+                p->loops);
+        n->level = level;
+        n->target = p->loop[p->loops - level];
+        n->target->jumps |= brk ? 1 : 2;
+        SEMI();
         return n;
     }
     case T_RETURN:
@@ -713,7 +748,7 @@ static const char *name_from_file(const char *file) {
 #define MODULE_PRAGMA(p) (peek(p) == T_PRAGMA && !strcmp((p)->t[1].text, "Unsafe_Module"))
 
 Node *parse(const char *file, Token *toks, int is_body) {
-    P s = { file, toks }, *p = &s;
+    P s = { .file = file, .t = toks }, *p = &s;
     Node *d = doc(p), *m = node(p, is_body ? "module-body" : "module-interface", NULL);
     while (is_body && MODULE_PRAGMA(p)) add(m, pragma(p));
     while (peek(p) == T_IMPORT) {

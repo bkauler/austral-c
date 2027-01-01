@@ -141,6 +141,8 @@
           <li><a href="#stmt-while" id="toc-stmt-while">While
           Loop</a></li>
           <li><a href="#stmt-for" id="toc-stmt-for">For Loop</a></li>
+          <li><a href="#stmt-break" id="toc-stmt-break">Break and
+          Continue Statements</a></li>
           <li><a href="#stmt-borrow" id="toc-stmt-borrow">Borrow
           Statement</a></li>
           <li><a href="#stmt-discard" id="toc-stmt-discard">Discarding
@@ -2726,7 +2728,7 @@ universe = &quot;Free&quot; | &quot;Linear&quot; | &quot;Type&quot; | &quot;Regi
 <pre><code>block = statement {statement} ;
 
 statement = let | destructure | assignment | if | case | while | for
-          | borrow | call statement | return | skip ;
+          | borrow | call statement | return | break | continue | skip ;
 
 let = (&quot;let&quot; | &quot;var&quot;) identifier &quot;:&quot; type &quot;:=&quot; expression eos ;
 
@@ -2759,6 +2761,10 @@ call statement = expression eos ;
                  (* only a call, a borrow expression or @embed *)
 
 return = &quot;return&quot; expression eos ;
+
+break = &quot;break&quot; [decimal literal] eos ;      (* the number is on the same line *)
+
+continue = &quot;continue&quot; [decimal literal] eos ;
 
 skip = &quot;skip&quot; eos ;</code></pre>
 <p>The older borrow statement is also accepted:</p>
@@ -3832,6 +3838,49 @@ end for</code></pre>
 <pre class="austral"><code>for i from 0 to n do
     doSomething(i)
 end for</code></pre>
+<h2 id="stmt-break">Break and Continue Statements</h2>
+<p>These are austral-c’s additions to the language.</p>
+<p><code>break</code> leaves the innermost <code>while</code> or
+<code>for</code> loop. <code>continue</code> goes on to the next turn of
+it: a <code>while</code> loop tests its condition again, and a
+<code>for</code> loop moves to the next value of its variable.</p>
+<p>Either may be followed, on the same line, by a number <code>n</code>
+of 1 or more: the statement then applies to the <code>n</code>th loop
+counting outwards from where it is, as in a shell. <code>break</code>
+means <code>break 1</code>. It is an error if there are fewer than
+<code>n</code> loops around the statement. <code>case</code>,
+<code>if</code> and <code>borrow</code> are not loops, and are not
+counted.</p>
+<pre class="austral"><code>for i from 1 to 9 do
+    while more() do
+        if finished() then
+            break 2       -- leaves both loops
+        end if
+        if not wanted() then
+            continue 2    -- the next value of i
+        end if
+        work(i)
+    end while
+end for</code></pre>
+<p>Nothing may follow <code>break</code> or <code>continue</code> in its
+block.</p>
+<p>They may not skip over what has to be done with linear values. Where
+one of them stands:</p>
+<ol type="1">
+<li><p>Every linear variable defined inside the loops being left, or
+inside the loop being continued, must have been consumed.</p></li>
+<li><p>Every linear variable defined outside those loops must be as it
+was when the loop began: if it was consumed since, it must have been
+given a new value, and if it had already been consumed, it must not have
+one.</p></li>
+</ol>
+<p>A branch of an <code>if</code> or <code>case</code> which ends in
+<code>break</code> or <code>continue</code> does not go on to the code
+after it, so it need not consume the same variables as the other
+branches.</p>
+<p>A loop containing a <code>break</code> or <code>continue</code> which
+applies to it does not count as a <code>return</code> at the end of a
+function.</p>
 <h2 id="stmt-borrow">Borrow Statement</h2>
 <p>If <code>X</code> is a variable of a linear type <code>T</code>,
 <code>X'</code> is an identifier, <code>R</code> is an identifier, and
@@ -4145,7 +4194,10 @@ must not appear in the statement.</p></li>
 <li><p>If the scope includes a loop, the variable may not appear in the
 loop body or the loop start/end/conditions (because it would be used
 once for each iteration). Linear variables can be <em>defined</em>
-inside loop bodies, however.</p></li>
+inside loop bodies, however. A variable may be consumed in a loop if it
+is given a new value before the turn ends. A variable already consumed
+when the loop begins may not be given one inside it. See also <a
+href="#stmt-break">break and continue</a>.</p></li>
 <li><p>A borrow statement does not count as using the variable.</p></li>
 <li><p>Neither does a path that ends in a free value (this is the one
 concession to programmer ergonomics).</p></li>

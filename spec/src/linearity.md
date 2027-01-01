@@ -23,6 +23,9 @@ The rules for linear types:
    4. If the scope includes a loop, the variable may not appear in the loop body
       or the loop start/end/conditions (because it would be used once for each
       iteration). Linear variables can be _defined_ inside loop bodies, however.
+      A variable may be consumed in a loop if it is given a new value before the
+      turn ends. A variable already consumed when the loop begins may not be
+      given one inside it. See also [break and continue](#stmt-break).
 
    5. A borrow statement does not count as using the variable.
 

@@ -22,6 +22,14 @@ typedef struct {
 } Var;
 typedef struct { Type *t; int lit; const char *text; } Val; /* lit: 1 int, 2 float */
 
+/* A loop being checked: the variables which were there when it began. */
+typedef struct Loop {
+    int nvar;
+    const char *pending;    /* by variable: was it pending already */
+    const char *gone;       /* by variable: had it been consumed */
+    struct Loop *up;
+} Loop;
+
 typedef struct {
     Module *m;
     const char *file;
@@ -30,6 +38,7 @@ typedef struct {
     Type *ret;
     Type *asserted;         /* type expected of the next call, if known */
     int depth;              /* loop depth */
+    Loop *loop;             /* the innermost loop */
 } Ctx;
 
 static Val expr(Ctx *c, const Node *n);
@@ -232,18 +241,35 @@ static void consistent(Ctx *c, const Var *first, int line) {
 
 static void condition(Ctx *c, const Node *n);
 
+/* Was it used up when `loop` began, and not now? */
+static int revived(const Var *v, int i, const Loop *loop) {
+    return linear(v->type) && v->state != CONSUMED && loop->gone[i];
+}
+
 static void loop_body(Ctx *c, const Node *body, const Node *again, int line) {
     int n = c->nvar;
     char *before = xrealloc(NULL, n + 1);
-    for (int i = 0; i < n; i++) before[i] = (char)c->var[i].pending;
+    char *gone = xrealloc(NULL, n + 1);
+    for (int i = 0; i < n; i++) {
+        before[i] = (char)c->var[i].pending;
+        gone[i] = c->var[i].state == CONSUMED;
+    }
     c->depth++;
+    Loop loop = { n, before, gone, c->loop };
+    c->loop = &loop;
     block(c, body);
     if (again) condition(c, again);
+    c->loop = loop.up;
     c->depth--;
     for (int i = 0; i < n; i++)
         if (c->var[i].pending && !before[i])
             die(c->file, line, "`%s` is consumed in the loop without being reassigned.",
                 c->var[i].name);
+    /* the loop may run any number of times, including none */
+    for (int i = 0; i < n; i++)
+        if (revived(&c->var[i], i, &loop))
+            die(c->file, line, "`%s` was consumed before the loop, and is given a new value "
+                "inside it.", c->var[i].name);
 }
 
 static Var *local(const Ctx *c, const char *name);
@@ -896,6 +922,53 @@ static void bound(Ctx *c, const Node *n) {
         die(c->file, n->line, "A `for` bound must be Index, not %s.", show(v.t));
 }
 
+/* How control can leave `n` other than by reaching its end: bit 1 by `return`
+ * (or abort), bit 2 by `break` or `continue`. 0 if it may reach the end. */
+static int leaves(const Node *n) {
+    if (is(n, "block")) return n->n ? leaves(n->kid[n->n - 1]) : 0;
+    if (is(n, "return")) return 1;
+    if (is(n, "break") || is(n, "continue")) return 2;
+    if (is(n, "discard"))
+        return is(n->kid[0], "call") && !strcmp(n->kid[0]->text, "abort");
+    if (is(n, "if")) {
+        int a = leaves(n->kid[1]), b = leaves(n->kid[2]);
+        return a && b ? a | b : 0;
+    }
+    if (is(n, "case")) {
+        int all = 0;
+        for (int i = 1; i < n->n; i++) {
+            int one = leaves(n->kid[i]->kid[n->kid[i]->n - 1]);
+            if (!one) return 0;
+            all |= one;
+        }
+        return all;
+    }
+    if (is(n, "borrow")) return leaves(n->kid[4]);
+    return 0;
+}
+
+/* A branch which ends in `break` or `continue` does not go on to what follows,
+ * so it need not agree with the other branches; the jump is checked by itself. */
+static int jumps_away(const Node *n) { return leaves(n) & 2; }
+
+/* A `break` or `continue` must not skip past what has to be done. */
+static void jump(Ctx *c, const Node *n) {
+    const Loop *loop = c->loop;
+    for (int i = 1; i < n->level; i++) loop = loop->up;
+    for (int i = 0; i < c->nvar; i++) {
+        const Var *v = &c->var[i];
+        if (i < loop->nvar) { /* from outside the loop */
+            if (v->pending && !loop->pending[i])
+                die(c->file, n->line, "`%s` is consumed in the loop without being reassigned "
+                    "before this %s.", v->name, n->kind);
+            if (revived(v, i, loop))
+                die(c->file, n->line, "`%s` was consumed before the loop, and is given a new "
+                    "value before this %s.", v->name, n->kind);
+        } else if (must_consume(v->type) && v->state != CONSUMED) /* from inside */
+            die(c->file, n->line, "`%s` is not consumed before this %s.", v->name, n->kind);
+    }
+}
+
 static void statement(Ctx *c, const Node *n) {
     if (is(n, "let") || is(n, "var-decl")) {
         if (local(c, n->text))
@@ -983,7 +1056,8 @@ static void statement(Ctx *c, const Node *n) {
         restore(c, before, count);
         if (is(n->kid[2], "block")) block(c, n->kid[2]);
         else if (is(n->kid[2], "if")) statement(c, n->kid[2]);
-        consistent(c, taken, n->line);
+        if (jumps_away(n->kid[1])) return; /* go on from the other branch */
+        if (!jumps_away(n->kid[2])) consistent(c, taken, n->line);
         restore(c, taken, count);
     } else if (is(n, "while")) {
         condition(c, n->kid[0]);
@@ -1047,10 +1121,13 @@ static void statement(Ctx *c, const Node *n) {
             }
             block(c, w->kid[w->n - 1]);
             leave(c, mark, w->line);
+            if (jumps_away(w->kid[w->n - 1])) continue;
             if (first) consistent(c, first, n->line);
             else first = snapshot(c);
         }
         if (first) restore(c, first, mark);
+    } else if (is(n, "break") || is(n, "continue")) {
+        jump(c, n);
     } else if (is(n, "borrow")) {
         /* kids: type, region, mode, original, block[, written mode] */
         const Node *orig = n->kid[3];
@@ -1086,7 +1163,12 @@ static void statement(Ctx *c, const Node *n) {
 
 static void block(Ctx *c, const Node *n) {
     int mark = c->nvar;
-    for (int i = 0; i < n->n; i++) statement(c, n->kid[i]);
+    for (int i = 0; i < n->n; i++) {
+        const Node *s = n->kid[i];
+        if (i + 1 < n->n && (is(s, "break") || is(s, "continue")))
+            die(c->file, n->kid[i + 1]->line, "Nothing can follow `%s` in its block.", s->kind);
+        statement(c, s);
+    }
     leave(c, mark, n->line);
 }
 
@@ -1107,8 +1189,9 @@ static int ends_in_return(const Node *n) {
             if (!ends_in_return(n->kid[i]->kid[n->kid[i]->n - 1])) return 0;
         return 1;
     }
-    if (is(n, "while")) return ends_in_return(n->kid[1]);
-    if (is(n, "for")) return ends_in_return(n->kid[2]);
+    /* a `break` or `continue` can get out of a loop without returning */
+    if (is(n, "while")) return !n->jumps && ends_in_return(n->kid[1]);
+    if (is(n, "for")) return !n->jumps && ends_in_return(n->kid[2]);
     if (is(n, "borrow")) return ends_in_return(n->kid[4]);
     return 0;
 }
@@ -1138,7 +1221,7 @@ static void use_typarams(Ctx *c, const Node *list) {
 }
 
 void check_bodies(Module *m) {
-    Ctx c = { m, m->body_file, { .kind = "typarams" }, NULL, 0, 0, NULL, NULL, 0 };
+    Ctx c = { m, m->body_file, { .kind = "typarams" }, NULL, 0, 0, NULL, NULL, 0, NULL };
     for (int i = 0; i < m->body->n; i++) {
         const Node *d = m->body->kid[i];
         c.typarams.n = c.nvar = 0;
