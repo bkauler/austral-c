@@ -1,0 +1,22 @@
+import Standard.Regex (Regex, compileRegex, destroyRegex, fullMatch)
+
+function main(): ExitCode
+    case compileRegex("\\d\\d\\d\\d-\\d\\d-\\d\\d") of
+        when Some(value as date: Regex) do
+            var i: Index := 1
+            while i < argumentCount() do
+                print(nthArgument(i))
+                if fullMatch(&date, nthArgument(i)) then
+                    printLn(" is a date")
+                else
+                    printLn(" is not a date")
+                end if
+                i := i + 1
+            end while
+            destroyRegex(date)
+            return ExitSuccess()
+        when None do
+            printLn("bad pattern")
+            return ExitFailure()
+    end case
+end main

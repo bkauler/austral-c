@@ -1,0 +1,27 @@
+import Standard.Regex (Regex, Match, compileRegex, destroyRegex, search)
+import Standard.Text (slice)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function main(): ExitCode
+    let text: Span[Nat8, Static] := "Order 4071 has 12 items"
+
+    case compileRegex("\\d+") of
+        when Some(value as number: Regex) do
+            case search(&number, text) of
+                when Some(value as m: Match) do
+                    let found: ByteString := slice(text, m.start, m.stop)
+                    print("found ")
+                    print(asSpan(&found))
+                    print(" at position ")
+                    print(m.start)
+                    printLn("")
+                    destroyByteString(found)
+                when None do
+                    printLn("no number")
+            end case
+            destroyRegex(number)
+        when None do
+            printLn("bad pattern")
+    end case
+    return ExitSuccess()
+end main

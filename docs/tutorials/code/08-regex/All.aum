@@ -1,0 +1,28 @@
+import Standard.Regex (Regex, Match, compileRegex, destroyRegex, searchFrom)
+import Standard.Text (slice)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function main(): ExitCode
+    let text: Span[Nat8, Static] := "mail ann@example.com or bob@test.org today"
+
+    case compileRegex("\\w+@\\w+\\.\\w+") of
+        when Some(value as address: Regex) do
+            var at: Index := 0
+            var searching: Bool := true
+            while searching do
+                case searchFrom(&address, text, at) of
+                    when Some(value as m: Match) do
+                        let found: ByteString := slice(text, m.start, m.stop)
+                        printLn(asSpan(&found))
+                        destroyByteString(found)
+                        at := m.stop
+                    when None do
+                        searching := false
+                end case
+            end while
+            destroyRegex(address)
+        when None do
+            printLn("bad pattern")
+    end case
+    return ExitSuccess()
+end main

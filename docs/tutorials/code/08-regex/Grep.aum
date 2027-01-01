@@ -1,0 +1,65 @@
+import Standard.Regex (Regex, compileRegex, destroyRegex, hasMatch)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    closeInput,
+    readLine
+)
+
+generic [R: Region, F: Region]
+function grep(regex: &[Regex, R], file: &![InputFile, F]): Unit
+    var number: Index := 0
+    var reading: Bool := true
+    while reading do
+        case readLine(&~file) of
+            when Some(value as line: ByteString) do
+                number := number + 1
+                if hasMatch(regex, asSpan(&line)) then
+                    print(number)
+                    print(": ")
+                    printLn(asSpan(&line))
+                end if
+                destroyByteString(line)
+            when None do
+                reading := false
+        end case
+    end while
+    return nil
+end grep
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    if argumentCount() = 3 then
+        case compileRegex(nthArgument(1)) of
+            when Some(value as regex: Regex) do
+                case openRead(&!fs, nthArgument(2)) of
+                    when Some(value as opened: InputFile) do
+                        var file: InputFile := opened
+                        grep(&regex, &!file)
+                        ok := closeInput(file)
+                    when None do
+                        printLn("cannot open the file")
+                end case
+                destroyRegex(regex)
+            when None do
+                printLn("bad pattern")
+        end case
+    else
+        printLn("usage: grep PATTERN FILE")
+    end if
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main
