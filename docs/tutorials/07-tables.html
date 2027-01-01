@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lookup tables</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Lookup tables</h1>
+<p>This tutorial follows <a href="06-text.html">Working with text</a>. It uses the standard
+library module <code>Standard.Table</code>: a hashtable, like an associative array in
+bash or <code>Table</code> in Nim.</p>
+<h2>1. The ideas</h2>
+<table>
+<thead>
+<tr>
+<th>In bash</th>
+<th>In <code>Standard.Table</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>declare -A t</code></td>
+<td><code>makeTable</code></td>
+</tr>
+<tr>
+<td><code>t[apple]=3</code></td>
+<td><code>put</code></td>
+</tr>
+<tr>
+<td><code>${t[apple]}</code></td>
+<td><code>get</code>, <code>getOr</code></td>
+</tr>
+<tr>
+<td><code>[[ -v t[apple] ]]</code></td>
+<td><code>hasKey</code></td>
+</tr>
+<tr>
+<td><code>unset 't[apple]'</code></td>
+<td><code>remove</code></td>
+</tr>
+<tr>
+<td><code>${#t[@]}</code></td>
+<td><code>entryCount</code></td>
+</tr>
+<tr>
+<td><code>for k in "${!t[@]}"</code></td>
+<td><code>keyAt</code>, <code>valueAt</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Keys are text</strong>: any span of bytes, as in the text tutorial. The table
+  keeps its own copy, so you may destroy yours.</li>
+<li><strong>Values can be any one type</strong>, which you state when declaring the table:
+  <code>Table[Int64]</code> holds numbers.</li>
+<li><strong>A table is linear.</strong> You must destroy it, exactly once.</li>
+<li><strong>To change a table, pass <code>&amp;!t</code></strong>. To only read it, pass <code>&amp;t</code>.</li>
+</ul>
+<h2>2. How to build the examples</h2>
+<p>In the <code>austral-c</code> directory:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/Text.aui,$S/Text.aum
+      $S/Table.aui,$S/Table.aum"
+</code></pre>
+<p>Then, for a program saved as <code>Stock.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS Stock.aum --entrypoint=Stock:main --output=stock
+./stock
+</code></pre>
+<h2>3. Put and get</h2>
+<p>Save as <code>Stock.aum</code>.</p>
+<!-- file: Stock.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Table</span> <span class="p">(</span><span class="n">Table</span><span class="p">,</span> <span class="n">makeTable</span><span class="p">,</span> <span class="n">destroyTable</span><span class="p">,</span> <span class="n">put</span><span class="p">,</span> <span class="n">get</span><span class="p">,</span> <span class="n">getOr</span><span class="p">,</span> <span class="n">hasKey</span><span class="p">,</span> <span class="n">entryCount</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">stock</span><span class="p">:</span> <span class="n">Table</span><span class="p">[</span><span class="kt">Int64</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">makeTable</span><span class="p">()</span>
+    <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">stock</span><span class="p">,</span> <span class="s">"apple"</span><span class="p">,</span> <span class="m">3</span><span class="p">)</span>
+    <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">stock</span><span class="p">,</span> <span class="s">"bread"</span><span class="p">,</span> <span class="m">1</span><span class="p">)</span>
+    <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">stock</span><span class="p">,</span> <span class="s">"apple"</span><span class="p">,</span> <span class="m">5</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="nf">get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stock</span><span class="p">,</span> <span class="s">"apple"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">n</span><span class="p">:</span> <span class="kt">Int64</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"apples: "</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"no apples"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">print</span><span class="p">(</span><span class="s">"milk: "</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="nf">getOr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stock</span><span class="p">,</span> <span class="s">"milk"</span><span class="p">,</span> <span class="m">0</span><span class="p">))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nf">hasKey</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stock</span><span class="p">,</span> <span class="s">"bread"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"we have bread"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="nf">print</span><span class="p">(</span><span class="s">"entries: "</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="nf">entryCount</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stock</span><span class="p">))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+
+    <span class="nf">destroyTable</span><span class="p">(</span><span class="n">stock</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>apples: 5
+milk: 0
+we have bread
+entries: 2
+</code></pre>
+<p>Putting <code>apple</code> a second time replaced its value. A key might be missing, so
+<code>get</code> returns an <code>Option</code>. When there is a sensible default, <code>getOr</code> is
+shorter.</p>
+<h2>4. Count words</h2>
+<p>A table is a natural way to count things. To go through it, ask for entry 0, 1,
+2 and so on, up to <code>entryCount</code>. Save as <code>Count.aum</code>.</p>
+<!-- file: Count.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Table</span> <span class="p">(</span><span class="n">Table</span><span class="p">,</span> <span class="n">makeTable</span><span class="p">,</span> <span class="n">destroyTable</span><span class="p">,</span> <span class="n">put</span><span class="p">,</span> <span class="n">getOr</span><span class="p">,</span> <span class="n">entryCount</span><span class="p">,</span> <span class="n">keyAt</span><span class="p">,</span> <span class="n">valueAt</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">counts</span><span class="p">:</span> <span class="n">Table</span><span class="p">[</span><span class="kt">Int64</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">makeTable</span><span class="p">()</span>
+
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">word</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">let</span> <span class="n">before</span><span class="p">:</span> <span class="kt">Int64</span> <span class="o">:=</span> <span class="nf">getOr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counts</span><span class="p">,</span> <span class="n">word</span><span class="p">,</span> <span class="m">0</span><span class="p">)</span>
+        <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">counts</span><span class="p">,</span> <span class="n">word</span><span class="p">,</span> <span class="n">before</span> <span class="o">+</span> <span class="m">1</span><span class="p">)</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+
+    <span class="k">var</span> <span class="n">n</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="nf">entryCount</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counts</span><span class="p">)</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">word</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">keyAt</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counts</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">word</span><span class="p">))</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">": "</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="nf">valueAt</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counts</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">:=</span> <span class="n">n</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+
+    <span class="nf">destroyTable</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p><code>./count the cat saw the other cat the end</code> prints:</p>
+<pre><code>the: 3
+cat: 2
+saw: 1
+other: 1
+end: 1
+</code></pre>
+<p>Entries come out in the order their keys were first added. <code>keyAt</code> returns a
+new <code>ByteString</code>, so destroy it.</p>
+<h2>5. Remove</h2>
+<p><code>remove</code> takes a key out and returns its value, or <code>None</code> if the key was not
+there. Save as <code>Remove.aum</code>.</p>
+<!-- file: Remove.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Table</span> <span class="p">(</span><span class="n">Table</span><span class="p">,</span> <span class="n">makeTable</span><span class="p">,</span> <span class="n">destroyTable</span><span class="p">,</span> <span class="n">put</span><span class="p">,</span> <span class="n">remove</span><span class="p">,</span> <span class="n">entryCount</span><span class="p">,</span> <span class="n">keyAt</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">list</span><span class="p">(</span><span class="n">table</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Table</span><span class="p">[</span><span class="kt">Int64</span><span class="p">],</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">var</span> <span class="n">n</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="nf">entryCount</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">key</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">keyAt</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">key</span><span class="p">))</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">" "</span><span class="p">)</span>
+        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">:=</span> <span class="n">n</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">list</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">ages</span><span class="p">:</span> <span class="n">Table</span><span class="p">[</span><span class="kt">Int64</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">makeTable</span><span class="p">()</span>
+    <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">ages</span><span class="p">,</span> <span class="s">"ann"</span><span class="p">,</span> <span class="m">31</span><span class="p">)</span>
+    <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">ages</span><span class="p">,</span> <span class="s">"bob"</span><span class="p">,</span> <span class="m">44</span><span class="p">)</span>
+    <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">ages</span><span class="p">,</span> <span class="s">"cat"</span><span class="p">,</span> <span class="m">7</span><span class="p">)</span>
+    <span class="nf">put</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">ages</span><span class="p">,</span> <span class="s">"dan"</span><span class="p">,</span> <span class="m">60</span><span class="p">)</span>
+    <span class="nf">list</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ages</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="nf">remove</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">ages</span><span class="p">,</span> <span class="s">"ann"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">age</span><span class="p">:</span> <span class="kt">Int64</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"removed ann, aged "</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">age</span><span class="p">)</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"there is no ann"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="nf">list</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ages</span><span class="p">)</span>
+
+    <span class="nf">destroyTable</span><span class="p">(</span><span class="n">ages</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>ann bob cat dan
+removed ann, aged 31
+dan bob cat
+</code></pre>
+<p>Removing moves the last entry into the gap, so the order changes. When removing
+inside a loop over the entries, go <strong>backwards</strong>, from <code>entryCount - 1</code> down,
+so that no entry is skipped.</p>
+<h2>6. Linear values</h2>
+<p>A value can itself be linear, such as a <code>ByteString</code>. The table then will not
+copy or silently throw away a value:</p>
+<ul>
+<li>Use <code>insert</code> instead of <code>put</code>. It returns the old value, if there was one,
+  and you destroy it.</li>
+<li><code>get</code>, <code>getOr</code> and <code>valueAt</code> are not available, because they make copies.
+  To look at a value, <code>remove</code> it, use it, and <code>insert</code> it again.</li>
+<li>Empty the table with <code>remove</code>, then call <code>destroyEmptyTable</code>.</li>
+</ul>
+<p>Save as <code>Colours.aum</code>.</p>
+<!-- file: Colours.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Table</span> <span class="p">(</span>
+    <span class="n">Table</span><span class="p">,</span>
+    <span class="n">makeTable</span><span class="p">,</span>
+    <span class="n">destroyEmptyTable</span><span class="p">,</span>
+    <span class="n">insert</span><span class="p">,</span>
+    <span class="n">remove</span><span class="p">,</span>
+    <span class="n">entryCount</span><span class="p">,</span>
+    <span class="n">keyAt</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">,</span> <span class="n">fromLiteral</span><span class="p">)</span>
+
+<span class="c1">-- Destroy a value that came out of the table, if there was one.</span>
+<span class="k">function</span> <span class="nf">discard</span><span class="p">(</span><span class="n">old</span><span class="p">:</span> <span class="kt">Option</span><span class="p">[</span><span class="n">ByteString</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="n">old</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">text</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="k">skip</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">discard</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">colours</span><span class="p">:</span> <span class="n">Table</span><span class="p">[</span><span class="n">ByteString</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">makeTable</span><span class="p">()</span>
+    <span class="nf">discard</span><span class="p">(</span><span class="nf">insert</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">colours</span><span class="p">,</span> <span class="s">"sky"</span><span class="p">,</span> <span class="nf">fromLiteral</span><span class="p">(</span><span class="s">"grey"</span><span class="p">)))</span>
+    <span class="nf">discard</span><span class="p">(</span><span class="nf">insert</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">colours</span><span class="p">,</span> <span class="s">"sky"</span><span class="p">,</span> <span class="nf">fromLiteral</span><span class="p">(</span><span class="s">"blue"</span><span class="p">)))</span>
+    <span class="nf">discard</span><span class="p">(</span><span class="nf">insert</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">colours</span><span class="p">,</span> <span class="s">"grass"</span><span class="p">,</span> <span class="nf">fromLiteral</span><span class="p">(</span><span class="s">"green"</span><span class="p">)))</span>
+
+    <span class="c1">-- Take entries out from the end until none are left.</span>
+    <span class="k">while</span> <span class="nf">entryCount</span><span class="p">(</span><span class="o">&amp;</span><span class="n">colours</span><span class="p">)</span> <span class="o">&gt;</span> <span class="m">0</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">key</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">keyAt</span><span class="p">(</span><span class="o">&amp;</span><span class="n">colours</span><span class="p">,</span> <span class="nf">entryCount</span><span class="p">(</span><span class="o">&amp;</span><span class="n">colours</span><span class="p">)</span> <span class="o">-</span> <span class="m">1</span><span class="p">)</span>
+        <span class="k">case</span> <span class="nf">remove</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">colours</span><span class="p">,</span> <span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">key</span><span class="p">))</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">colour</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+                <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">key</span><span class="p">))</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">" is "</span><span class="p">)</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">colour</span><span class="p">))</span>
+                <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">colour</span><span class="p">)</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="k">skip</span>
+        <span class="k">end</span> <span class="k">case</span>
+        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">while</span>
+
+    <span class="nf">destroyEmptyTable</span><span class="p">(</span><span class="n">colours</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>grass is green
+sky is blue
+</code></pre>
+<h2>7. Try breaking it</h2>
+<ul>
+<li>In <code>Stock.aum</code>, delete <code>destroyTable(stock)</code>. The program will not compile.</li>
+<li>In <code>Colours.aum</code>, write <code>insert(...)</code> without <code>discard</code> around it. It will
+  not compile either, because the old value would be lost.</li>
+</ul>
+<h2>8. What the module cannot do yet</h2>
+<p>Keys can only be text. There is no sorting of keys, and no way to change a
+linear value where it sits.</p>
+</body></html>

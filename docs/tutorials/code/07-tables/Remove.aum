@@ -1,0 +1,38 @@
+import Standard.Table (Table, makeTable, destroyTable, put, remove, entryCount, keyAt)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+generic [R: Region]
+function list(table: &[Table[Int64], R]): Unit
+    var n: Index := 0
+    while n < entryCount(table) do
+        let key: ByteString := keyAt(table, n)
+        print(asSpan(&key))
+        print(" ")
+        destroyByteString(key)
+        n := n + 1
+    end while
+    printLn("")
+    return nil
+end list
+
+function main(): ExitCode
+    var ages: Table[Int64] := makeTable()
+    put(&!ages, "ann", 31)
+    put(&!ages, "bob", 44)
+    put(&!ages, "cat", 7)
+    put(&!ages, "dan", 60)
+    list(&ages)
+
+    case remove(&!ages, "ann") of
+        when Some(value as age: Int64) do
+            print("removed ann, aged ")
+            print(age)
+            printLn("")
+        when None do
+            printLn("there is no ann")
+    end case
+    list(&ages)
+
+    destroyTable(ages)
+    return ExitSuccess()
+end main

@@ -1,0 +1,46 @@
+import Standard.Table (
+    Table,
+    makeTable,
+    destroyEmptyTable,
+    insert,
+    remove,
+    entryCount,
+    keyAt
+)
+import Standard.ByteString (ByteString, destroyByteString, asSpan, fromLiteral)
+
+-- Destroy a value that came out of the table, if there was one.
+function discard(old: Option[ByteString]): Unit
+    case old of
+        when Some(value as text: ByteString) do
+            destroyByteString(text)
+        when None do
+            skip
+    end case
+    return nil
+end discard
+
+function main(): ExitCode
+    var colours: Table[ByteString] := makeTable()
+    discard(insert(&!colours, "sky", fromLiteral("grey")))
+    discard(insert(&!colours, "sky", fromLiteral("blue")))
+    discard(insert(&!colours, "grass", fromLiteral("green")))
+
+    -- Take entries out from the end until none are left.
+    while entryCount(&colours) > 0 do
+        let key: ByteString := keyAt(&colours, entryCount(&colours) - 1)
+        case remove(&!colours, asSpan(&key)) of
+            when Some(value as colour: ByteString) do
+                print(asSpan(&key))
+                print(" is ")
+                printLn(asSpan(&colour))
+                destroyByteString(colour)
+            when None do
+                skip
+        end case
+        destroyByteString(key)
+    end while
+
+    destroyEmptyTable(colours)
+    return ExitSuccess()
+end main

@@ -1,0 +1,32 @@
+import Standard.Table (Table, makeTable, destroyTable, put, get, getOr, hasKey, entryCount)
+
+function main(): ExitCode
+    var stock: Table[Int64] := makeTable()
+    put(&!stock, "apple", 3)
+    put(&!stock, "bread", 1)
+    put(&!stock, "apple", 5)
+
+    case get(&stock, "apple") of
+        when Some(value as n: Int64) do
+            print("apples: ")
+            print(n)
+            printLn("")
+        when None do
+            printLn("no apples")
+    end case
+
+    print("milk: ")
+    print(getOr(&stock, "milk", 0))
+    printLn("")
+
+    if hasKey(&stock, "bread") then
+        printLn("we have bread")
+    end if
+
+    print("entries: ")
+    print(entryCount(&stock))
+    printLn("")
+
+    destroyTable(stock)
+    return ExitSuccess()
+end main
