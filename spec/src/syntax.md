@@ -225,7 +225,8 @@ module name = identifier {"." identifier} ;
 identifier = letter {letter | digit | "_"} ;
 ```
 
-Keywords cannot be used as identifiers.
+Keywords cannot be used as identifiers. This includes `break` and `continue`,
+which austral-c adds to those of the original Austral.
 
 ## Comments and Documentation {#syntax-comments}
 

@@ -2801,7 +2801,9 @@ path element = &quot;.&quot; identifier | &quot;-&gt;&quot; identifier | &quot;[
 <pre><code>module name = identifier {&quot;.&quot; identifier} ;
 
 identifier = letter {letter | digit | &quot;_&quot;} ;</code></pre>
-<p>Keywords cannot be used as identifiers.</p>
+<p>Keywords cannot be used as identifiers. This includes
+<code>break</code> and <code>continue</code>, which austral-c adds to
+those of the original Austral.</p>
 <h2 id="syntax-comments">Comments and Documentation</h2>
 <pre><code>comment = &quot;--&quot; {any character} end of line ;
 
