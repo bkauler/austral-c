@@ -62,3 +62,10 @@ equalled its size, but `insert` only grows when size + 1 equals capacity, so
 the next `insertBack` wrote past the end. Found with AddressSanitizer in this
 project's copy; the code came from upstream, but it was not run against the
 original compiler. Fixed here.
+
+## 12. `Index` does not convert to `Int8`, `Int16` or `Int64`
+`toInt8`, `toInt16` and `toInt64` of an `Index` always returned `None`. The
+lower bound was checked by comparing the unsigned value with a negative
+constant, which C converts to a huge unsigned number. The text came from the
+original compiler's built-in module (not run against that compiler). Fixed
+here: only the upper bound is checked. test/suites/012-numbers covers it.

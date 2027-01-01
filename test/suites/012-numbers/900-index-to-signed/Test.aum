@@ -1,0 +1,44 @@
+pragma Unsafe_Module
+
+function show8(i: Index): Unit
+    case toInt8(i) of
+        when Some(value as n: Int8) do
+            printLn(n)
+        when None do
+            printLn("None")
+    end case
+    return nil
+end show8
+
+function show16(i: Index): Unit
+    case toInt16(i) of
+        when Some(value as n: Int16) do
+            printLn(n)
+        when None do
+            printLn("None")
+    end case
+    return nil
+end show16
+
+function show64(i: Index): Unit
+    case toInt64(i) of
+        when Some(value as n: Int64) do
+            printLn(n)
+        when None do
+            printLn("None")
+    end case
+    return nil
+end show64
+
+function main(): ExitCode
+    show8(0)
+    show8(127)
+    show8(128)
+    show16(5000)
+    show16(32768)
+    show64(0)
+    show64(5000)
+    show64(@embed(Index, "INT64_MAX"))
+    show64(@embed(Index, "SIZE_MAX"))
+    return ExitSuccess()
+end main
