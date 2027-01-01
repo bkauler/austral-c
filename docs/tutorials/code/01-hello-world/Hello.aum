@@ -1,0 +1,4 @@
+function main(): ExitCode
+    printLn("Hello, world!")
+    return ExitSuccess()
+end main
