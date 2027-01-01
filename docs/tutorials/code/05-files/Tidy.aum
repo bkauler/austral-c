@@ -1,0 +1,80 @@
+import Standard.IO (
+    readByte,
+    writeByte
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    openWrite,
+    closeInput,
+    closeOutput,
+    renameFile,
+    removeFile
+)
+
+generic [R: Region, S: Region]
+function copyBytes(source: &![InputFile, R], target: &![OutputFile, S]): Unit
+    var reading: Bool := true
+    while reading do
+        case readByte(&~source) of
+            when Some(value as byte: Nat8) do
+                writeByte(&~target, byte)
+            when None do
+                reading := false
+        end case
+    end while
+    return nil
+end copyBytes
+
+generic [R: Region]
+function copyFile(fs: &![FilesystemCapability, R], oldPath: Span[Nat8, Static], newPath: Span[Nat8, Static]): Bool
+    var ok: Bool := false
+    case openRead(&~fs, oldPath) of
+        when Some(value as opened: InputFile) do
+            var source: InputFile := opened
+            case openWrite(&~fs, newPath) of
+                when Some(value as created: OutputFile) do
+                    var target: OutputFile := created
+                    copyBytes(&!source, &!target)
+                    ok := closeOutput(target)
+                when None do
+                    skip
+            end case
+            if not closeInput(source) then
+                ok := false
+            end if
+        when None do
+            skip
+    end case
+    return ok
+end copyFile
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    if copyFile(&!fs, "shopping.txt", "backup.tmp") then
+        if renameFile(&!fs, "backup.tmp", "shopping.bak") then
+            printLn("made shopping.bak")
+            ok := removeFile(&!fs, "shopping.txt")
+            if ok then
+                printLn("removed shopping.txt")
+            end if
+        end if
+    else
+        printLn("could not copy shopping.txt")
+    end if
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

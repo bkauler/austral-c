@@ -1,0 +1,81 @@
+generic [R: Region]
+function same(a: Span[Nat8, R], b: Span[Nat8, Static]): Bool
+    if spanLength(a) /= spanLength(b) then
+        return false
+    end if
+    var i: Index := 0
+    while i < spanLength(a) do
+        if a[i] /= b[i] then
+            return false
+        end if
+        i := i + 1
+    end while
+    return true
+end same
+
+function parseNumber(s: Span[Nat8, Static]): Option[Index]
+    if spanLength(s) = 0 then
+        return None()
+    end if
+    var total: Index := 0
+    var i: Index := 0
+    while i < spanLength(s) do
+        let byte: Nat8 := s[i]
+        if (byte < '0') or (byte > '9') then
+            return None()
+        end if
+        case toIndex(byte - '0') of
+            when Some(value as digit: Index) do
+                total := (total * 10) + digit
+            when None do
+                return None()
+        end case
+        i := i + 1
+    end while
+    return Some(value => total)
+end parseNumber
+
+function usage(): Unit
+    printLn("usage: hail [--help] [--times N] [NAME]")
+    return nil
+end usage
+
+function main(): ExitCode
+    var times: Index := 1
+    var name: Span[Nat8, Static] := "world"
+    var i: Index := 1
+
+    while i < argumentCount() do
+        let arg: Span[Nat8, Static] := nthArgument(i)
+        if same(arg, "--help") then
+            usage()
+            return ExitSuccess()
+        else if same(arg, "--times") then
+            i := i + 1
+            if i = argumentCount() then
+                usage()
+                return ExitFailure()
+            end if
+            case parseNumber(nthArgument(i)) of
+                when Some(value as n: Index) do
+                    times := n
+                when None do
+                    usage()
+                    return ExitFailure()
+            end case
+        else
+            name := arg
+        end if
+        i := i + 1
+    end while
+
+    var done: Index := 0
+    while done < times do
+        print("Hello, ")
+        print(name)
+        printLn("!")
+        done := done + 1
+    end while
+
+    return ExitSuccess()
+end main

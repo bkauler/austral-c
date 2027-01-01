@@ -1,0 +1,36 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openAppend,
+    closeOutput,
+    writeLine
+)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    if argumentCount() = 2 then
+        case openAppend(&!fs, "log.txt") of
+            when Some(value as opened: OutputFile) do
+                var file: OutputFile := opened
+                writeLine(&!file, nthArgument(1))
+                ok := closeOutput(file)
+            when None do
+                printLn("cannot open log.txt")
+        end case
+    else
+        printLn("usage: addlog MESSAGE")
+    end if
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

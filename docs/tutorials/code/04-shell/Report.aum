@@ -1,0 +1,41 @@
+import Shell (
+    ShellCapability,
+    acquireShell,
+    releaseShell,
+    run,
+    capture,
+    setVariable
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    getSpan,
+    length
+)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var shell: ShellCapability := acquireShell(&!myRoot)
+
+    printLn("Kernel:")
+    run(&!shell, "uname -s")
+
+    let count: ByteString := capture(&!shell, "printf 'a\\nb\\nc\\n' | wc -l")
+    let size: Index := length(&count)
+    if size > 0 then
+        print("Lines counted: ")
+        print(getSpan(&count, 0, size - 1))
+    end if
+    destroyByteString(count)
+
+    if argumentCount() = 2 then
+        setVariable(&!shell, "TARGET", nthArgument(1))
+        let status: Int32 := run(&!shell, "ls -d -- \"$TARGET\"")
+        print("ls exit status: ")
+        printLn(status)
+    end if
+
+    releaseShell(shell)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

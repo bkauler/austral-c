@@ -1,0 +1,62 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    closeInput,
+    readLine
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    getSpan,
+    length
+)
+
+-- Print a ByteString. An empty one has no span to take.
+generic [R: Region]
+function show(text: &[ByteString, R]): Unit
+    let size: Index := length(text)
+    if size > 0 then
+        print(getSpan(text, 0, size - 1))
+    end if
+    return nil
+end show
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    case openRead(&!fs, "shopping.txt") of
+        when Some(value as opened: InputFile) do
+            var file: InputFile := opened
+            var number: Index := 0
+            var reading: Bool := true
+            while reading do
+                case readLine(&!file) of
+                    when Some(value as line: ByteString) do
+                        number := number + 1
+                        print(number)
+                        print(": ")
+                        show(&line)
+                        printLn("")
+                        destroyByteString(line)
+                    when None do
+                        reading := false
+                end case
+            end while
+            ok := closeInput(file)
+        when None do
+            printLn("cannot open shopping.txt")
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

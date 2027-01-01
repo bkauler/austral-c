@@ -1,0 +1,70 @@
+import Standard.IO (
+    readByte
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    closeInput
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    getSpan,
+    length
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+
+-- Read everything that is left in the file.
+generic [R: Region]
+function readAll(file: &![InputFile, R]): ByteString
+    var builder: StringBuilder := makeStringBuilder()
+    var reading: Bool := true
+    while reading do
+        case readByte(&~file) of
+            when Some(value as byte: Nat8) do
+                writeByte(&!builder, byte)
+            when None do
+                reading := false
+        end case
+    end while
+    return finalize(builder)
+end readAll
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    case openRead(&!fs, "shopping.txt") of
+        when Some(value as opened: InputFile) do
+            var file: InputFile := opened
+            let contents: ByteString := readAll(&!file)
+            ok := closeInput(file)
+
+            let size: Index := length(&contents)
+            if size > 0 then
+                print(getSpan(&contents, 0, size - 1))
+            end if
+            print("Bytes read: ")
+            printLn(size)
+            destroyByteString(contents)
+        when None do
+            printLn("cannot open shopping.txt")
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

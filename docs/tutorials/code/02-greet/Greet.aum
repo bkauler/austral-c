@@ -1,0 +1,41 @@
+import Standard.IO (
+    TerminalCapability,
+    acquireTerminal,
+    releaseTerminal
+)
+import Standard.IO.Terminal (
+    StandardInput,
+    acquireInput,
+    releaseInput,
+    readLine
+)
+import Standard.ByteString (
+    ByteString,
+    destroyByteString,
+    getSpan,
+    length
+)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var terminal: TerminalCapability := acquireTerminal(&!myRoot)
+    var input: StandardInput := acquireInput(&!terminal)
+
+    print("What is your name? ")
+    let line: ByteString := readLine(&!input)
+    let size: Index := length(&line)
+
+    if size > 0 then
+        print("Hello, ")
+        print(getSpan(&line, 0, size - 1))
+        printLn("!")
+    else
+        printLn("Hello, stranger!")
+    end if
+
+    destroyByteString(line)
+    releaseInput(input)
+    releaseTerminal(terminal)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

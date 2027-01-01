@@ -1,0 +1,101 @@
+pragma Unsafe_Module
+
+import Austral.Memory (
+    Address,
+    Pointer,
+    nullCheck
+)
+import Standard.ByteString (
+    ByteString
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+
+record ShellCapability: Linear
+end ShellCapability
+
+pragma Foreign_Import(External_Name => "system")
+function c_system(command: Span[Nat8, Static]): Int32
+end c_system
+
+pragma Foreign_Import(External_Name => "popen")
+function c_popen(command: Span[Nat8, Static], mode: Span[Nat8, Static]): Address[Nat8]
+end c_popen
+
+pragma Foreign_Import(External_Name => "pclose")
+function c_pclose(stream: Address[Nat8]): Int32
+end c_pclose
+
+pragma Foreign_Import(External_Name => "fgetc")
+function c_fgetc(stream: Address[Nat8]): Int32
+end c_fgetc
+
+pragma Foreign_Import(External_Name => "setenv")
+function c_setenv(name: Span[Nat8, Static], value: Span[Nat8, Static], overwrite: Int32): Int32
+end c_setenv
+
+-- Write out anything we have printed, so it appears before the
+-- command's own output.
+function flush(): Unit
+    -- fflush(0) is C for "flush every output stream".
+    let ignored: Int32 := @embed(Int32, "fflush(0)")
+    return nil
+end flush
+
+generic [R: Region]
+function acquireShell(root: &![RootCapability, R]): ShellCapability
+    return ShellCapability()
+end acquireShell
+
+function releaseShell(shell: ShellCapability): Unit
+    let {} := shell
+    return nil
+end releaseShell
+
+generic [R: Region]
+function run(shell: &![ShellCapability, R], command: Span[Nat8, Static]): Int32
+    flush()
+    let status: Int32 := c_system(command)
+    -- On Linux the exit status is in the second byte.
+    let code: Int32 := status / 256
+    -- Anything else non-zero means it was killed, or never started.
+    if (status /= 0) and (code = 0) then
+        return 255
+    end if
+    return code
+end run
+
+generic [R: Region]
+function capture(shell: &![ShellCapability, R], command: Span[Nat8, Static]): ByteString
+    flush()
+    var sb: StringBuilder := makeStringBuilder()
+    let pipe: Address[Nat8] := c_popen(command, "r")
+    case nullCheck(pipe) of
+        when Some(value as ok: Pointer[Nat8]) do
+            var reading: Bool := true
+            while reading do
+                let c: Int32 := c_fgetc(pipe)
+                case toNat8(c) of
+                    when Some(value as byte: Nat8) do
+                        writeByte(&!sb, byte)
+                    when None do
+                        -- End of file is -1, which is not a byte.
+                        reading := false
+                end case
+            end while
+            c_pclose(pipe)
+        when None do
+            skip
+    end case
+    return finalize(sb)
+end capture
+
+generic [R: Region]
+function setVariable(shell: &![ShellCapability, R], name: Span[Nat8, Static], value: Span[Nat8, Static]): Unit
+    c_setenv(name, value, 1)
+    return nil
+end setVariable

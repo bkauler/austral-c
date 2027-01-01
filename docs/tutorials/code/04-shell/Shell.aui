@@ -1,0 +1,19 @@
+import Standard.ByteString (
+    ByteString
+)
+
+type ShellCapability: Linear
+
+generic [R: Region]
+function acquireShell(root: &![RootCapability, R]): ShellCapability
+
+function releaseShell(shell: ShellCapability): Unit
+
+generic [R: Region]
+function run(shell: &![ShellCapability, R], command: Span[Nat8, Static]): Int32
+
+generic [R: Region]
+function capture(shell: &![ShellCapability, R], command: Span[Nat8, Static]): ByteString
+
+generic [R: Region]
+function setVariable(shell: &![ShellCapability, R], name: Span[Nat8, Static], value: Span[Nat8, Static]): Unit

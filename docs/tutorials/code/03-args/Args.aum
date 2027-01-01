@@ -1,0 +1,9 @@
+function main(): ExitCode
+    let count: Index := argumentCount()
+    for i from 0 to count - 1 do
+        print(i)
+        print(": ")
+        printLn(nthArgument(i))
+    end for
+    return ExitSuccess()
+end main

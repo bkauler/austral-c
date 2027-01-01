@@ -1,0 +1,25 @@
+record Ticket: Linear
+    number: Int32
+end Ticket
+
+generic [R: Region]
+function look(ticket: &[Ticket, R]): Unit
+    print("Looking at ticket ")
+    printLn(ticket->number)
+    return nil
+end look
+
+function redeem(ticket: Ticket): Unit
+    let { number: Int32 } := ticket
+    print("Redeemed ticket ")
+    printLn(number)
+    return nil
+end redeem
+
+function main(): ExitCode
+    let t: Ticket := Ticket(number => 7)
+    look(&t)
+    look(&t)
+    redeem(t)
+    return ExitSuccess()
+end main

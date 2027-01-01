@@ -1,0 +1,34 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openWrite,
+    closeOutput,
+    writeLine
+)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    case openWrite(&!fs, "shopping.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeLine(&!file, "apples")
+            writeLine(&!file, "bread")
+            writeLine(&!file, "coffee")
+            ok := closeOutput(file)
+        when None do
+            printLn("cannot create shopping.txt")
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

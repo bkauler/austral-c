@@ -1,0 +1,52 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    openNew,
+    closeInput,
+    closeOutput,
+    writeLine
+)
+
+generic [R: Region, P: Region]
+function canRead(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
+    case openRead(fs, path) of
+        when Some(value as opened: InputFile) do
+            closeInput(opened)
+            return true
+        when None do
+            return false
+    end case
+end canRead
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    var ok: Bool := false
+
+    case openNew(&!fs, "settings.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeLine(&!file, "colour=blue")
+            ok := closeOutput(file)
+            printLn("created settings.txt")
+        when None do
+            if canRead(&!fs, "settings.txt") then
+                printLn("settings.txt is already there, leaving it alone")
+                ok := true
+            else
+                printLn("cannot create settings.txt")
+            end if
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    if ok then
+        return ExitSuccess()
+    else
+        return ExitFailure()
+    end if
+end main

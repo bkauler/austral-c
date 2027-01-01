@@ -1,0 +1,11 @@
+pragma Unsafe_Module
+
+pragma Foreign_Import(External_Name => "system")
+function system(command: Span[Nat8, Static]): Int32
+end system
+
+function main(): ExitCode
+    system("uname -s")
+    system("printf 'one two\\nthree four\\n' | awk '{print $2}' | sed 's/^/> /'")
+    return ExitSuccess()
+end main

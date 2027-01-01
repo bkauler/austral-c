@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Rebuild the tutorial HTML pages, and check that their programs compile.
+"""Rebuild the tutorial HTML pages and code files, and check the programs compile.
 
 Edit only the .md files. Then, from the top of the repository:
 
-    python3 docs/tutorials/build.py            # rewrite the .html files
+    python3 docs/tutorials/build.py            # rewrite the .html files and code/
     python3 docs/tutorials/build.py --check    # also compile every program
 
 The HTML needs the Python packages "markdown" and "pygments"
@@ -83,6 +83,19 @@ def build_html(source):
         f"<style>{CSS}</style></head><body>\n{body}\n</body></html>\n")
 
 
+def write_code(source):
+    """Save each marked block of NN-name.md under code/NN-name/."""
+    folder = HERE / "code" / source.stem
+    seen = set()
+    blocks = re.findall(r"(?ms)^<!-- file: (\w+\.au[mi]) -->\n```ada\n(.*?)^```$", source.read_text())
+    for name, code in blocks:
+        # a later program with the same file name goes in a folder of its own
+        target = folder / "second" / name if name in seen else folder / name
+        seen.add(name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(code)
+
+
 def check(sources):
     """Compile each complete program (an ada block marked with its file name)."""
     failures = count = 0
@@ -124,6 +137,7 @@ def check(sources):
 sources = sorted(HERE.glob("[0-9][0-9]-*.md"))
 for source in sources:
     build_html(source)
+    write_code(source)
     print("wrote", source.with_suffix(".html").name)
 if "--check" in sys.argv[1:]:
     sys.exit(1 if check(sources) else 0)

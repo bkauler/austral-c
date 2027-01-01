@@ -1,0 +1,24 @@
+-- A comment starts with two dashes and runs to the end of the line.
+
+function greet(): Unit
+    print("Hello, ")
+    printLn("world!")
+    return nil
+end greet
+
+function main(): ExitCode
+    let answer: Int32 := 6 * 7
+    var count: Index := 1
+
+    greet()
+
+    print("The answer is ")
+    printLn(answer)
+
+    count := count + 2
+    for i from 1 to count do
+        printLn(i)
+    end for
+
+    return ExitSuccess()
+end main
