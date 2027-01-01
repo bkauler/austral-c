@@ -9,6 +9,7 @@ MODULES := \
 		src/StringBuilder.aui,src/StringBuilder.aum \
 		src/Text.aui,src/Text.aum \
 		src/Table.aui,src/Table.aum \
+		src/Regex.aui,src/Regex.aum \
 		src/IO/IO.aui,src/IO/IO.aum \
 		src/IO/Terminal.aui,src/IO/Terminal.aum \
 		src/IO/File.aui,src/IO/File.aum \
@@ -23,6 +24,7 @@ MODULES := \
 		test/StringBuilder.aui,test/StringBuilder.aum \
 		test/Text.aui,test/Text.aum \
 		test/Table.aui,test/Table.aum \
+		test/Regex.aui,test/Regex.aum \
 		test/IO/Terminal.aui,test/IO/Terminal.aum \
 		test/IO/File.aui,test/IO/File.aum \
 		test/Main.aui,test/Main.aum

@@ -1,0 +1,450 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Buffer (
+    Buffer,
+    allocateEmpty,
+    initialize,
+    destroyFree,
+    length,
+    nth,
+    storeNth,
+    swapNth,
+    fill,
+    insertBack
+)
+
+module Standard.Regex
+
+-- A pattern is a list of items. Each item is a set of bytes, held as 256
+-- flags in `sets`, and how many times it may be used, held in `counts`.
+record Regex: Linear
+    sets: Buffer[Bool]
+    counts: Buffer[Nat8]
+    atStart: Bool
+    atEnd: Bool
+end Regex
+
+constant exactly_one: Nat8 := 1
+constant zero_or_one: Nat8 := 2
+constant zero_or_more: Nat8 := 3
+constant one_or_more: Nat8 := 4
+
+constant byte_values: Index := 256
+constant zero: Index := 0
+
+---
+--- Sets of bytes
+---
+
+function byteIndex(byte: Nat8): Index
+    case toIndex(byte) of
+        when Some(value: Index) do
+            return value
+        when None do
+            return 0
+    end case
+end byteIndex
+
+-- Add the bytes `low` to `high` to the set that starts at `base`.
+generic [R: Region]
+function addRange(sets: &![Buffer[Bool], R], base: Index, low: Nat8, high: Nat8): Unit
+    var i: Index := byteIndex(low)
+    let last: Index := byteIndex(high)
+    while i <= last do
+        storeNth(&~sets, base + i, true)
+        i := i + 1
+    end while
+    return nil
+end addRange
+
+-- Is `byte` in the class named by `\d`, `\w` or `\s` (given as `name`)?
+function inClass(name: Nat8, byte: Nat8): Bool
+    if name = 'd' then
+        return (byte >= '0') and (byte <= '9')
+    end if
+    if name = 'w' then
+        if (byte >= 'a') and (byte <= 'z') then
+            return true
+        end if
+        if (byte >= 'A') and (byte <= 'Z') then
+            return true
+        end if
+        if (byte >= '0') and (byte <= '9') then
+            return true
+        end if
+        return byte = '_'
+    end if
+    -- Space, tab, newline, vertical tab, form feed, carriage return.
+    return (byte = ' ') or ((byte >= 9) and (byte <= 13))
+end inClass
+
+-- Add what the byte after a backslash stands for.
+generic [R: Region]
+function addEscape(sets: &![Buffer[Bool], R], base: Index, name: Nat8): Unit
+    var lower: Nat8 := name
+    var opposite: Bool := false
+    if name = 'D' then
+        lower := 'd'
+        opposite := true
+    end if
+    if name = 'W' then
+        lower := 'w'
+        opposite := true
+    end if
+    if name = 'S' then
+        lower := 's'
+        opposite := true
+    end if
+    if (lower = 'd') or ((lower = 'w') or (lower = 's')) then
+        var i: Index := 0
+        var byte: Nat8 := 0
+        while i < byte_values do
+            if inClass(lower, byte) /= opposite then
+                storeNth(&~sets, base + i, true)
+            end if
+            i := i + 1
+            if i < byte_values then
+                byte := byte + 1
+            end if
+        end while
+    else
+        let one: Nat8 := literal(name)
+        addRange(&~sets, base, one, one)
+    end if
+    return nil
+end addEscape
+
+function literal(name: Nat8): Nat8
+    if name = 't' then
+        return 9
+    end if
+    if name = 'n' then
+        return 10
+    end if
+    if name = 'r' then
+        return 13
+    end if
+    return name
+end literal
+
+function isClassName(name: Nat8): Bool
+    if (name = 'd') or ((name = 'w') or (name = 's')) then
+        return true
+    end if
+    return (name = 'D') or ((name = 'W') or (name = 'S'))
+end isClassName
+
+---
+--- Compiling
+---
+
+-- Read the `[...]` that starts at `open` into the set at `base`. Returns the
+-- position after the `]`, or 0 if the set is not valid.
+generic [R: Region, P: Region]
+function readSet(sets: &![Buffer[Bool], R], base: Index, pattern: Span[Nat8, P], open: Index): Index
+    let size: Index := spanLength(pattern)
+    var pos: Index := open + 1
+    var negated: Bool := false
+    if pos < size then
+        if pattern[pos] = '^' then
+            negated := true
+            pos := pos + 1
+        end if
+    end if
+    -- A `]` that comes first is a member of the set, not the end of it.
+    let first: Index := pos
+    while pos < size do
+        if (pattern[pos] = ']') and (pos > first) then
+            if negated then
+                var i: Index := 0
+                while i < byte_values do
+                    let old: Bool := swapNth(&~sets, base + i, true)
+                    if old then
+                        storeNth(&~sets, base + i, false)
+                    end if
+                    i := i + 1
+                end while
+            end if
+            return pos + 1
+        end if
+        var low: Nat8 := pattern[pos]
+        var isClass: Bool := false
+        if low = '\\' then
+            pos := pos + 1
+            if pos = size then
+                return 0
+            end if
+            if isClassName(pattern[pos]) then
+                isClass := true
+                addEscape(&~sets, base, pattern[pos])
+            else
+                low := literal(pattern[pos])
+            end if
+        end if
+        pos := pos + 1
+        if not isClass then
+            var high: Nat8 := low
+            -- A range, unless the `-` is the last thing in the set.
+            if (pos + 1) < size then
+                if (pattern[pos] = '-') and (pattern[pos + 1] /= ']') then
+                    pos := pos + 1
+                    high := pattern[pos]
+                    if high = '\\' then
+                        pos := pos + 1
+                        if pos = size then
+                            return 0
+                        end if
+                        if isClassName(pattern[pos]) then
+                            return 0
+                        end if
+                        high := literal(pattern[pos])
+                    end if
+                    pos := pos + 1
+                    if high < low then
+                        return 0
+                    end if
+                end if
+            end if
+            addRange(&~sets, base, low, high)
+        end if
+    end while
+    return 0
+end readSet
+
+function countFor(byte: Nat8): Nat8
+    if byte = '?' then
+        return zero_or_one
+    end if
+    if byte = '*' then
+        return zero_or_more
+    end if
+    if byte = '+' then
+        return one_or_more
+    end if
+    return exactly_one
+end countFor
+
+generic [P: Region]
+function compileRegex(pattern: Span[Nat8, P]): Option[Regex]
+    var sets: Buffer[Bool] := allocateEmpty()
+    var counts: Buffer[Nat8] := allocateEmpty()
+    var atStart: Bool := false
+    var atEnd: Bool := false
+    var valid: Bool := true
+    let size: Index := spanLength(pattern)
+    var pos: Index := 0
+    if size > 0 then
+        if pattern[0] = '^' then
+            atStart := true
+            pos := 1
+        end if
+    end if
+    while valid and (pos < size) do
+        let byte: Nat8 := pattern[pos]
+        if (byte = '$') and ((pos + 1) = size) then
+            atEnd := true
+            pos := size
+        else if (countFor(byte) /= exactly_one) or ((byte = '(') or ((byte = ')') or ((byte = '|') or (byte = '{')))) then
+            -- Nothing to repeat, or something this module does not have.
+            valid := false
+        else
+            let base: Index := length(&sets)
+            var i: Index := 0
+            while i < byte_values do
+                insertBack(&!sets, false)
+                i := i + 1
+            end while
+            if byte = '.' then
+                addRange(&!sets, base, 0, 255)
+                pos := pos + 1
+            else if byte = '[' then
+                pos := readSet(&!sets, base, pattern, pos)
+                if pos = 0 then
+                    valid := false
+                end if
+            else if byte = '\\' then
+                if (pos + 1) = size then
+                    valid := false
+                else
+                    addEscape(&!sets, base, pattern[pos + 1])
+                    pos := pos + 2
+                end if
+            else
+                addRange(&!sets, base, byte, byte)
+                pos := pos + 1
+            end if
+            var count: Nat8 := exactly_one
+            if valid and (pos < size) then
+                count := countFor(pattern[pos])
+                if count /= exactly_one then
+                    pos := pos + 1
+                end if
+            end if
+            insertBack(&!counts, count)
+        end if
+    end while
+    if valid then
+        let regex: Regex := Regex(
+            sets => sets,
+            counts => counts,
+            atStart => atStart,
+            atEnd => atEnd
+        )
+        return Some(value => regex)
+    else
+        destroyFree(sets)
+        destroyFree(counts)
+        return None()
+    end if
+end compileRegex
+
+function destroyRegex(regex: Regex): Unit
+    let {
+        sets: Buffer[Bool],
+        counts: Buffer[Nat8],
+        atStart: Bool,
+        atEnd: Bool
+    } := regex
+    destroyFree(sets)
+    destroyFree(counts)
+    return nil
+end destroyRegex
+
+---
+--- Matching
+---
+
+-- The matcher reads the text once, keeping track of every place in the
+-- pattern it could be. `states` has one slot for each item, and one more
+-- for "matched". A slot holds 0, or one more than the position where the
+-- earliest match that has got this far began.
+
+-- Record that a match which began at `began` has reached `state`.
+generic [R: Region]
+function reach(states: &![Buffer[Index], R], state: Index, began: Index): Unit
+    let old: Index := swapNth(&~states, state, began)
+    if (old /= 0) and (old < began) then
+        storeNth(&~states, state, old)
+    end if
+    return nil
+end reach
+
+-- Find the best match starting at or after `at`. With `whole`, only a
+-- match of the whole text counts.
+generic [R: Region, T: Region]
+function run(regex: &[Regex, R], text: Span[Nat8, T], at: Index, whole: Bool): Option[Match]
+    let items: Index := length(&(regex->counts))
+    let size: Index := spanLength(text)
+    let anchored: Bool := (regex->atStart) or whole
+    var now: Buffer[Index] := initialize(items + 1, zero)
+    var next: Buffer[Index] := initialize(items + 1, zero)
+    var found: Bool := false
+    var start: Index := 0
+    var stop: Index := 0
+    var pos: Index := at
+    var going: Bool := pos <= size
+    while going do
+        -- A match can begin here.
+        if (not found) and ((not anchored) or (pos = 0)) then
+            reach(&!now, 0, pos + 1)
+        end if
+        -- Step over the items that may be left out.
+        var k: Index := 0
+        while k < items do
+            let began: Index := nth(&now, k)
+            let count: Nat8 := nth(&(regex->counts), k)
+            if (began > 0) and ((count = zero_or_one) or (count = zero_or_more)) then
+                reach(&!now, k + 1, began)
+            end if
+            k := k + 1
+        end while
+        let done: Index := nth(&now, items)
+        if (done > 0) and ((pos = size) or (not ((regex->atEnd) or whole))) then
+            let began: Index := done - 1
+            if (not found) or (began <= start) then
+                found := true
+                start := began
+                stop := pos
+            end if
+        end if
+        if pos = size then
+            going := false
+        else
+            let byte: Index := byteIndex(text[pos])
+            var alive: Bool := false
+            fill(&!next, zero)
+            var j: Index := 0
+            while j < items do
+                let began: Index := nth(&now, j)
+                if began > 0 then
+                    -- A match that began later than the one found is no use.
+                    if (not found) or ((began - 1) <= start) then
+                        if nth(&(regex->sets), (j * byte_values) + byte) then
+                            alive := true
+                            let count: Nat8 := nth(&(regex->counts), j)
+                            if (count = zero_or_more) or (count = one_or_more) then
+                                reach(&!next, j, began)
+                            end if
+                            if count /= zero_or_more then
+                                reach(&!next, j + 1, began)
+                            end if
+                        end if
+                    end if
+                end if
+                j := j + 1
+            end while
+            var m: Index := 0
+            while m <= items do
+                storeNth(&!now, m, nth(&next, m))
+                m := m + 1
+            end while
+            pos := pos + 1
+            -- Stop early if no further match is possible.
+            if (not alive) and (found or anchored) then
+                going := false
+            end if
+        end if
+    end while
+    destroyFree(now)
+    destroyFree(next)
+    if found then
+        let result: Match := Match(start => start, stop => stop)
+        return Some(value => result)
+    else
+        return None()
+    end if
+end run
+
+generic [R: Region, T: Region]
+function search(regex: &[Regex, R], text: Span[Nat8, T]): Option[Match]
+    return run(regex, text, 0, false)
+end search
+
+generic [R: Region, T: Region]
+function searchFrom(regex: &[Regex, R], text: Span[Nat8, T], at: Index): Option[Match]
+    return run(regex, text, at, false)
+end searchFrom
+
+generic [R: Region, T: Region]
+function hasMatch(regex: &[Regex, R], text: Span[Nat8, T]): Bool
+    case run(regex, text, 0, false) of
+        when Some(value: Match) do
+            return true
+        when None do
+            return false
+    end case
+end hasMatch
+
+generic [R: Region, T: Region]
+function fullMatch(regex: &[Regex, R], text: Span[Nat8, T]): Bool
+    case run(regex, text, 0, true) of
+        when Some(value: Match) do
+            return true
+        when None do
+            return false
+    end case
+end fullMatch

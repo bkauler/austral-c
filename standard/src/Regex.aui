@@ -1,0 +1,73 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+Regular expressions over bytes. The pattern syntax follows tiny-regex-c
+(https://github.com/kokke/tiny-regex-c); the code is new.
+
+    .            any byte
+    ^            at the start of the pattern: the start of the text
+    $            at the end of the pattern: the end of the text
+    x* x+ x?     zero or more, one or more, zero or one of the item x
+    [abc] [a-z]  one byte from the set
+    [^abc]       one byte not in the set
+    \\d \\w \\s     a digit; a letter, digit or _; a blank
+    \\D \\W \\S     the opposites
+    \\t \\n \\r     tab, newline, carriage return
+    \\.           a real `.`, and the same for other punctuation
+
+There are no groups or alternatives: `(`, `)`, `|` and `{` must be escaped.
+
+A search finds the match that starts first and, of those, the longest. It
+takes time in proportion to the text times the pattern, whatever the pattern.
+"""
+module Standard.Regex
+
+"""
+A compiled pattern. It is linear: destroy it with destroyRegex.
+"""
+type Regex: Linear
+
+"""
+Where a match is: from `start` up to, but not including, `stop`.
+"""
+record Match: Free
+    start: Index
+    stop: Index
+end Match
+
+"""
+Compile a pattern. None if it is not a valid pattern.
+"""
+generic [P: Region]
+function compileRegex(pattern: Span[Nat8, P]): Option[Regex]
+
+function destroyRegex(regex: Regex): Unit
+
+"""
+The first match in the text.
+"""
+generic [R: Region, T: Region]
+function search(regex: &[Regex, R], text: Span[Nat8, T]): Option[Match]
+
+"""
+The first match that starts at or after `at`. `^` still means the start of
+the whole text.
+"""
+generic [R: Region, T: Region]
+function searchFrom(regex: &[Regex, R], text: Span[Nat8, T], at: Index): Option[Match]
+
+"""
+Is there a match anywhere in the text?
+"""
+generic [R: Region, T: Region]
+function hasMatch(regex: &[Regex, R], text: Span[Nat8, T]): Bool
+
+"""
+Does the pattern match the whole text?
+"""
+generic [R: Region, T: Region]
+function fullMatch(regex: &[Regex, R], text: Span[Nat8, T]): Bool

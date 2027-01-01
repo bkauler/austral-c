@@ -1,0 +1,139 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    assertTrue,
+    suiteHeading,
+    testHeading
+)
+import Standard.Regex (
+    Regex,
+    Match,
+    compileRegex,
+    destroyRegex,
+    search,
+    searchFrom,
+    hasMatch,
+    fullMatch
+)
+
+module Standard.Test.Regex
+function regexTestSuite(): Unit
+    suiteHeading("Standard.Regex")
+    searchTest()
+    invalidTest()
+    otherTest()
+    return nil
+end regexTestSuite
+
+function searchTest(): Unit
+    testHeading("search")
+    assertMatch("abc", "xxabcx", 2, 5, "abc")
+    assertMatch("a.c", "abbc abc", 5, 8, "a.c")
+    assertMatch("a.c", "a\tc", 0, 3, "a.c")
+    assertNoMatch("^ab", "cab", "^ab: no match")
+    assertMatch("^ab", "abab", 0, 2, "^ab")
+    assertMatch("ab$", "abab", 2, 4, "ab$")
+    assertMatch("a*", "baaa", 0, 0, "a*")
+    assertMatch("a+", "baaa", 1, 4, "a+")
+    assertMatch("colou?r", "color colour", 0, 5, "colou?r")
+    assertMatch("[0-9]+", "id 4071 ok", 3, 7, "[0-9]+")
+    assertMatch("[^a-z]+", "abc42!def", 3, 6, "[^a-z]+")
+    assertMatch("\\d+\\.\\d+", "pi is 3.14", 6, 10, "\\d+\\.\\d+")
+    assertMatch("\\w+@\\w+\\.com", "to bob@example.com now", 3, 18, "\\w+@\\w+\\.com")
+    assertMatch("\\s\\S", "ab cd", 2, 4, "\\s\\S")
+    assertNoMatch("a*a*a*a*a*a*b", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "a*a*a*a*a*a*b: no match")
+    assertMatch("", "abc", 0, 0, "")
+    assertMatch("$", "abc", 3, 3, "$")
+    assertMatch("a$b", "xa$b", 1, 4, "a$b")
+    assertMatch("[]-]+", "x]-]y", 1, 4, "[]-]+")
+    return nil
+end searchTest
+
+function invalidTest(): Unit
+    testHeading("invalid patterns")
+    assertInvalid("*a", "*a is invalid")
+    assertInvalid("a**", "a** is invalid")
+    assertInvalid("(a)", "(a) is invalid")
+    assertInvalid("a|b", "a|b is invalid")
+    assertInvalid("[abc", "[abc is invalid")
+    assertInvalid("[z-a]", "[z-a] is invalid")
+    assertInvalid("a\\", "a\\ is invalid")
+    return nil
+end invalidTest
+
+function otherTest(): Unit
+    testHeading("whole text, and searching onwards")
+    case compileRegex("[0-9]+") of
+        when Some(value as digits: Regex) do
+            assertTrue(fullMatch(&digits, "123"), "all digits")
+            assertTrue(not fullMatch(&digits, "12a"), "not all digits")
+            assertTrue(hasMatch(&digits, "ab1"), "has a digit")
+            assertTrue(not hasMatch(&digits, "abc"), "has no digit")
+            var at: Index := 0
+            var count: Index := 0
+            var going: Bool := true
+            while going do
+                case searchFrom(&digits, "1, 22, 333", at) of
+                    when Some(value as m: Match) do
+                        count := count + 1
+                        at := m.stop
+                    when None do
+                        going := false
+                end case
+            end while
+            assertTrue(count = 3, "three numbers")
+            destroyRegex(digits)
+        when None do
+            assertTrue(false, "compile")
+    end case
+    return nil
+end otherTest
+
+---
+--- Utilities
+---
+
+generic [P: Region, T: Region]
+function assertMatch(pattern: Span[Nat8, P], text: Span[Nat8, T], start: Index, stop: Index, message: Span[Nat8, Static]): Unit
+    case compileRegex(pattern) of
+        when Some(value as re: Regex) do
+            case search(&re, text) of
+                when Some(value as m: Match) do
+                    assertTrue((m.start = start) and (m.stop = stop), message)
+                when None do
+                    assertTrue(false, message)
+            end case
+            destroyRegex(re)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertMatch
+
+generic [P: Region, T: Region]
+function assertNoMatch(pattern: Span[Nat8, P], text: Span[Nat8, T], message: Span[Nat8, Static]): Unit
+    case compileRegex(pattern) of
+        when Some(value as re: Regex) do
+            assertTrue(not hasMatch(&re, text), message)
+            destroyRegex(re)
+        when None do
+            assertTrue(false, message)
+    end case
+    return nil
+end assertNoMatch
+
+generic [P: Region]
+function assertInvalid(pattern: Span[Nat8, P], message: Span[Nat8, Static]): Unit
+    case compileRegex(pattern) of
+        when Some(value as re: Regex) do
+            destroyRegex(re)
+            assertTrue(false, message)
+        when None do
+            assertTrue(true, message)
+    end case
+    return nil
+end assertInvalid
