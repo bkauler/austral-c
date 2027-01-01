@@ -1,0 +1,56 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    OutputFile,
+    SeekFrom,
+    FromEnd,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    openWrite,
+    closeInput,
+    closeOutput,
+    writeText,
+    readLine,
+    seekInput
+)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+
+    case openWrite(&!fs, "jump.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeText(&!file, "the quick brown fox")
+            if not closeOutput(file) then
+                printLn("could not write")
+            end if
+        when None do
+            printLn("cannot create jump.txt")
+    end case
+
+    case openRead(&!fs, "jump.txt") of
+        when Some(value as opened: InputFile) do
+            var file: InputFile := opened
+            if seekInput(&!file, FromEnd(), -5) then
+                case readLine(&!file) of
+                    when Some(value as line: ByteString) do
+                        printLn(asSpan(&line))
+                        destroyByteString(line)
+                    when None do
+                        printLn("nothing there")
+                end case
+            end if
+            if not closeInput(file) then
+                printLn("could not read")
+            end if
+        when None do
+            printLn("cannot open jump.txt")
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

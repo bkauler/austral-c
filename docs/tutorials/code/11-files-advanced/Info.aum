@@ -1,0 +1,42 @@
+import Standard.IO.File (FilesystemCapability, acquireFilesystem, releaseFilesystem)
+import Standard.IO.Filesystem (
+    FileInfo,
+    fileInfo,
+    setPermissions,
+    resizeFile
+)
+
+generic [R: Region]
+function show(fs: &![FilesystemCapability, R]): Unit
+    case fileInfo(fs, "jump.txt") of
+        when Some(value as info: FileInfo) do
+            print("size ")
+            print(info.size)
+            if info.permissions = #o600 then
+                print(", private")
+            end if
+            printLn("")
+        when None do
+            printLn("no jump.txt")
+    end case
+    return nil
+end show
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+
+    show(&!fs)
+    -- Readable and writable by the owner only.
+    if not setPermissions(&!fs, "jump.txt", #o600) then
+        printLn("cannot set permissions")
+    end if
+    if not resizeFile(&!fs, "jump.txt", 9) then
+        printLn("cannot resize")
+    end if
+    show(&!fs)
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

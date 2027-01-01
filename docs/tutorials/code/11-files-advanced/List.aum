@@ -1,0 +1,47 @@
+import Standard.IO.File (FilesystemCapability, acquireFilesystem, releaseFilesystem)
+import Standard.IO.Filesystem (
+    Directory,
+    makeDirectory,
+    openDirectory,
+    readEntry,
+    closeDirectory
+)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+
+    if makeDirectory(&!fs, "shed") then
+        printLn("made shed")
+    else
+        printLn("shed is already there, or cannot be made")
+    end if
+    if makeDirectory(&!fs, "shed/tools") then
+        printLn("made shed/tools")
+    end if
+
+    case openDirectory(&!fs, "shed") of
+        when Some(value as opened: Directory) do
+            var directory: Directory := opened
+            var reading: Bool := true
+            while reading do
+                case readEntry(&!directory) of
+                    when Some(value as name: ByteString) do
+                        printLn(asSpan(&name))
+                        destroyByteString(name)
+                    when None do
+                        reading := false
+                end case
+            end while
+            if not closeDirectory(directory) then
+                printLn("could not close")
+            end if
+        when None do
+            printLn("cannot open shed")
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

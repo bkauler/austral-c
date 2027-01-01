@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>More about files</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>More about files</h1>
+<p>This tutorial follows <a href="10-programs.html">Running other programs</a>, and builds on
+<a href="05-files.html">Working with files</a>. It covers jumping within a file,
+directories, file details, and finding out why something failed. These work on
+Unix-like systems such as Linux.</p>
+<h2>1. The ideas</h2>
+<table>
+<thead>
+<tr>
+<th>In the shell</th>
+<th>In Austral</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tail -c 5</code></td>
+<td><code>seekInput</code></td>
+<td><code>Standard.IO.File</code></td>
+</tr>
+<tr>
+<td><code>mkdir</code>, <code>rmdir</code></td>
+<td><code>makeDirectory</code>, <code>removeDirectory</code></td>
+<td><code>Standard.IO.Filesystem</code></td>
+</tr>
+<tr>
+<td><code>ls</code></td>
+<td><code>openDirectory</code>, <code>readEntry</code></td>
+<td><code>Standard.IO.Filesystem</code></td>
+</tr>
+<tr>
+<td><code>stat</code></td>
+<td><code>fileInfo</code></td>
+<td><code>Standard.IO.Filesystem</code></td>
+</tr>
+<tr>
+<td><code>chmod</code>, <code>chown</code></td>
+<td><code>setPermissions</code>, <code>changeOwner</code></td>
+<td><code>Standard.IO.Filesystem</code></td>
+</tr>
+<tr>
+<td><code>truncate</code></td>
+<td><code>resizeFile</code></td>
+<td><code>Standard.IO.Filesystem</code></td>
+</tr>
+<tr>
+<td>the error message</td>
+<td><code>lastError</code>, <code>errorMessage</code></td>
+<td><code>Standard.IO.Filesystem</code></td>
+</tr>
+</tbody>
+</table>
+<p>All of them need the <code>FilesystemCapability</code> that you met in the files tutorial.</p>
+<p>Importing a type such as <code>SeekFrom</code> does not import its cases: name
+<code>FromStart</code>, <code>FromCurrent</code> and <code>FromEnd</code> in the <code>import</code> too.</p>
+<h2>2. How to build the examples</h2>
+<p>In the <code>austral-c</code> directory:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/IO/IO.aui,$S/IO/IO.aum
+      $S/IO/File.aui,$S/IO/File.aum
+      $S/IO/Filesystem.aui,$S/IO/Filesystem.aum"
+</code></pre>
+<p>Then, for a program saved as <code>Jump.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS Jump.aum --entrypoint=Jump:main --output=jump
+./jump
+</code></pre>
+<p>The examples create files in the current directory.</p>
+<h2>3. Jump within a file</h2>
+<p><code>seekInput</code> takes a starting point and a number of bytes. A negative number
+goes backwards. This program writes a file, then reads its last five bytes.
+Save as <code>Jump.aum</code>.</p>
+<!-- file: Jump.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">InputFile</span><span class="p">,</span>
+    <span class="n">OutputFile</span><span class="p">,</span>
+    <span class="n">SeekFrom</span><span class="p">,</span>
+    <span class="n">FromEnd</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span><span class="p">,</span>
+    <span class="n">openRead</span><span class="p">,</span>
+    <span class="n">openWrite</span><span class="p">,</span>
+    <span class="n">closeInput</span><span class="p">,</span>
+    <span class="n">closeOutput</span><span class="p">,</span>
+    <span class="n">writeText</span><span class="p">,</span>
+    <span class="n">readLine</span><span class="p">,</span>
+    <span class="n">seekInput</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="nf">openWrite</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"jump.txt"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">OutputFile</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+            <span class="nf">writeText</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"the quick brown fox"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="k">not</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">then</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"could not write"</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot create jump.txt"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="k">case</span> <span class="nf">openRead</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"jump.txt"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">InputFile</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">InputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+            <span class="k">if</span> <span class="nf">seekInput</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="nf">FromEnd</span><span class="p">(),</span> <span class="o">-</span><span class="m">5</span><span class="p">)</span> <span class="k">then</span>
+                <span class="k">case</span> <span class="nf">readLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">)</span> <span class="k">of</span>
+                    <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">line</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+                        <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">))</span>
+                        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                    <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                        <span class="nf">printLn</span><span class="p">(</span><span class="s">"nothing there"</span><span class="p">)</span>
+                <span class="k">end</span> <span class="k">case</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">if</span> <span class="k">not</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">then</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"could not read"</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open jump.txt"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>n fox
+</code></pre>
+<p><code>positionInput</code> tells you where you are. For a file being written, use
+<code>seekOutput</code> and <code>positionOutput</code>.</p>
+<h2>4. Why did it fail?</h2>
+<p>Functions report failure with <code>false</code> or <code>None</code>. To find out why, call
+<code>lastError</code> <strong>straight away</strong>, before anything else can change it, and turn the
+number into words with <code>errorMessage</code>. Save as <code>Why.aum</code>.</p>
+<!-- file: Why.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">InputFile</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span><span class="p">,</span>
+    <span class="n">openRead</span><span class="p">,</span>
+    <span class="n">closeInput</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">Filesystem</span> <span class="p">(</span><span class="n">lastError</span><span class="p">,</span> <span class="n">errorMessage</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">explain</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="n">message</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">errorMessage</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">message</span><span class="p">))</span>
+    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">explain</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="nf">openRead</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"no-such-file"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">InputFile</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">if</span> <span class="nf">closeInput</span><span class="p">(</span><span class="n">opened</span><span class="p">)</span> <span class="k">then</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"it opened"</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">explain</span><span class="p">(</span><span class="nf">lastError</span><span class="p">())</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>No such file or directory
+</code></pre>
+<h2>5. Directories</h2>
+<p>A directory is read one name at a time, like the lines of a file. <code>readEntry</code>
+leaves out <code>.</code> and <code>..</code>, and the names come in no particular order. A
+<code>Directory</code> is linear, so close it. Save as <code>List.aum</code>.</p>
+<!-- file: List.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">acquireFilesystem</span><span class="p">,</span> <span class="n">releaseFilesystem</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">Filesystem</span> <span class="p">(</span>
+    <span class="n">Directory</span><span class="p">,</span>
+    <span class="n">makeDirectory</span><span class="p">,</span>
+    <span class="n">openDirectory</span><span class="p">,</span>
+    <span class="n">readEntry</span><span class="p">,</span>
+    <span class="n">closeDirectory</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nf">makeDirectory</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shed"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"made shed"</span><span class="p">)</span>
+    <span class="k">else</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"shed is already there, or cannot be made"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="nf">makeDirectory</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shed/tools"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"made shed/tools"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="k">case</span> <span class="nf">openDirectory</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"shed"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">Directory</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">var</span> <span class="n">directory</span><span class="p">:</span> <span class="n">Directory</span> <span class="o">:=</span> <span class="n">opened</span>
+            <span class="k">var</span> <span class="n">reading</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+            <span class="k">while</span> <span class="n">reading</span> <span class="k">do</span>
+                <span class="k">case</span> <span class="nf">readEntry</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">directory</span><span class="p">)</span> <span class="k">of</span>
+                    <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">name</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+                        <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">name</span><span class="p">))</span>
+                        <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+                    <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                        <span class="n">reading</span> <span class="o">:=</span> <span class="k">false</span>
+                <span class="k">end</span> <span class="k">case</span>
+            <span class="k">end</span> <span class="k">while</span>
+            <span class="k">if</span> <span class="k">not</span> <span class="nf">closeDirectory</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="k">then</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"could not close"</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot open shed"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output, the first time:</p>
+<pre><code>made shed
+made shed/tools
+tools
+</code></pre>
+<p><code>removeDirectory</code> removes a directory, but only when it is empty.</p>
+<h2>6. Details, permissions and size</h2>
+<p><code>fileInfo</code> returns an <code>Option[FileInfo]</code>, a record with these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>RegularFile</code>, <code>DirectoryFile</code> or <code>OtherFile</code></td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>bytes</td>
+</tr>
+<tr>
+<td><code>modified</code></td>
+<td>last change, in seconds since the start of 1970</td>
+</tr>
+<tr>
+<td><code>permissions</code></td>
+<td>the bits that <code>chmod</code> sets, such as <code>#o644</code></td>
+</tr>
+<tr>
+<td><code>owner</code>, <code>group</code></td>
+<td>user and group numbers</td>
+</tr>
+</tbody>
+</table>
+<p><code>#o644</code> is how you write an octal number. Run <code>Jump</code> first, so that <code>jump.txt</code>
+exists, then save this as <code>Info.aum</code>.</p>
+<!-- file: Info.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">acquireFilesystem</span><span class="p">,</span> <span class="n">releaseFilesystem</span><span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">Filesystem</span> <span class="p">(</span>
+    <span class="n">FileInfo</span><span class="p">,</span>
+    <span class="n">fileInfo</span><span class="p">,</span>
+    <span class="n">setPermissions</span><span class="p">,</span>
+    <span class="n">resizeFile</span>
+<span class="p">)</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="nf">fileInfo</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="s">"jump.txt"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">info</span><span class="p">:</span> <span class="n">FileInfo</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">"size "</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">info</span><span class="p">.</span><span class="n">size</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">info</span><span class="p">.</span><span class="n">permissions</span> <span class="o">=</span> <span class="err">#</span><span class="n">o600</span> <span class="k">then</span>
+                <span class="nf">print</span><span class="p">(</span><span class="s">", private"</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"no jump.txt"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">show</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="nf">show</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">)</span>
+    <span class="c1">-- Readable and writable by the owner only.</span>
+    <span class="k">if</span> <span class="k">not</span> <span class="nf">setPermissions</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"jump.txt"</span><span class="p">,</span> <span class="err">#</span><span class="n">o600</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot set permissions"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="k">not</span> <span class="nf">resizeFile</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"jump.txt"</span><span class="p">,</span> <span class="m">9</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"cannot resize"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="nf">show</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">)</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>size 19
+size 9, private
+</code></pre>
+<p><code>resizeFile</code> cuts a file short, or extends it with zero bytes.</p>
+<p><code>changeOwner(&amp;!fs, path, owner, group)</code> takes numbers, and <code>-1</code> leaves one of
+them as it is. Giving a file to another user normally needs root.</p>
+<h2>7. Try breaking it</h2>
+<ul>
+<li>In <code>List.aum</code>, delete the <code>closeDirectory</code> check. The program will not
+  compile.</li>
+<li>Run <code>List</code> a second time. <code>shed</code> is already there.</li>
+</ul>
+<h2>8. What the modules cannot do yet</h2>
+<p>There is no removing a directory that has things in it, no symbolic links, no
+changing a file's times, and no looking up a user's name from the number.</p>
+</body></html>

@@ -1,0 +1,35 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    InputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openRead,
+    closeInput
+)
+import Standard.IO.Filesystem (lastError, errorMessage)
+import Standard.ByteString (ByteString, destroyByteString, asSpan)
+
+function explain(code: Int32): Unit
+    let message: ByteString := errorMessage(code)
+    printLn(asSpan(&message))
+    destroyByteString(message)
+    return nil
+end explain
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+
+    case openRead(&!fs, "no-such-file") of
+        when Some(value as opened: InputFile) do
+            if closeInput(opened) then
+                printLn("it opened")
+            end if
+        when None do
+            explain(lastError())
+    end case
+
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main
