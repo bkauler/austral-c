@@ -60,6 +60,26 @@ generic [A: Region, B: Region]
 function contains(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool
 
 ---
+--- Patterns
+---
+
+"""
+Does the whole text match the glob pattern?
+
+    *         any run of bytes, including none
+    ?         any one byte
+    [abc]     one of these bytes
+    [a-z]     one byte in this range
+    [!0-9]    one byte not in the set ([^0-9] is the same)
+    \\*        a real `*`, and the same for any other byte
+
+A `[` with no closing `]` is an ordinary byte. `/` and a leading `.` are not
+treated specially.
+"""
+generic [A: Region, B: Region]
+function matches(text: Span[Nat8, A], pattern: Span[Nat8, B]): Bool
+
+---
 --- Take apart
 ---
 

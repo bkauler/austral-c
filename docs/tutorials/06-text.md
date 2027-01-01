@@ -1,7 +1,7 @@
 # Working with text
 
 This tutorial follows [Working with files](05-files.md). It uses the standard
-library module `Standard.Text` to compare, search, split and change text, and
+library module `Standard.Text` to compare, search, match, split and change text, and
 to turn text into numbers.
 
 ## 1. The ideas
@@ -12,6 +12,7 @@ to turn text into numbers.
 | `[[ $a < $b ]]` | `compare` |
 | `[[ $a == pre* ]]`, `*suf` | `startsWith`, `endsWith` |
 | `[[ $a == *word* ]]` | `contains`, `find`, `findFrom` |
+| `[[ $a == *.txt ]]` | `matches` |
 | `cut -d, -f2` | `field`, `fieldCount` |
 | `${a:1:3}` | `slice` |
 | `${a//old/new}` | `replace` |
@@ -128,7 +129,52 @@ Output:
     fish at 14
     fish at 24
 
-## 5. Split
+## 5. Patterns
+
+`matches(text, pattern)` is true if the **whole** text fits a glob pattern, as
+used for file names in the shell.
+
+| Pattern | Matches |
+|---|---|
+| `*` | any run of bytes, including none |
+| `?` | exactly one byte |
+| `[abc]`, `[a-z]` | one byte from the set or range |
+| `[!0-9]` | one byte not in the set |
+| `\*` | a real `*` |
+
+This program shows which of its arguments are C source or header files.
+Save as `Glob.aum`.
+
+<!-- file: Glob.aum -->
+```ada
+import Standard.Text (matches)
+
+function main(): ExitCode
+    var i: Index := 1
+    while i < argumentCount() do
+        let name: Span[Nat8, Static] := nthArgument(i)
+        if matches(name, "*.[ch]") then
+            printLn(name)
+        end if
+        i := i + 1
+    end while
+    return ExitSuccess()
+end main
+```
+
+`./glob main.c notes.txt gen.h c.py` prints:
+
+    main.c
+    gen.h
+
+The shell expands `*` before your program sees it, so put quotes around a
+pattern that you type as an argument.
+
+Unlike file name expansion in the shell, `matches` treats `/` and a leading `.`
+like any other byte, and it does not look for files. To write a `\` in a
+string literal, type it twice: the pattern `\*` is written `"\\*"`.
+
+## 6. Split
 
 `field(text, separator, n)` copies field number `n`, counting from zero, or
 returns `None` if there is no such field. `fieldCount` says how many there
@@ -173,7 +219,7 @@ Output:
 endings at either end. That is a second `ByteString`, so there are two to
 destroy.
 
-## 6. Slice and replace
+## 7. Slice and replace
 
 `slice(text, start, stop)` copies from `start` up to, but **not including**,
 `stop`. It stops the program if either is past the end. `replace` changes every
@@ -219,7 +265,7 @@ Output:
 Passing a `ByteString` to `show` hands it over, so `main` has nothing left to
 destroy.
 
-## 7. Numbers
+## 8. Numbers
 
 `parseInt` returns `None` unless the whole text is a number that fits in an
 `Int64`. `formatInt` goes the other way. This program adds up its arguments.
@@ -264,7 +310,7 @@ and `./sum 10 ten` prints:
 Spaces are not allowed, so `" 5"` is not a number. Use `trim` first if the text
 came from a person or a file.
 
-## 8. Putting it together: a shopping bill
+## 9. Putting it together: a shopping bill
 
 Each line of `prices.csv` is an item, a quantity and a price in cents. Make the
 file:
@@ -372,15 +418,15 @@ Output:
     skipped: coffee,two,900
     total cents: 930
 
-## 9. Try breaking it
+## 10. Try breaking it
 
 * In `Split.aum`, delete `destroyByteString(tidy)`. The program will not
   compile.
 * In `Change.aum`, change `slice(text, 0, 6)` to `slice(text, 0, 60)`. It
   compiles, then stops with a message when run.
 
-## 10. What the module cannot do yet
+## 11. What the module cannot do yet
 
-There are no patterns or wildcards, no changing between capital and small
+There are no regular expressions, no changing between capital and small
 letters, and no numbers with a decimal point. Text is treated as bytes, not as
 Unicode characters.

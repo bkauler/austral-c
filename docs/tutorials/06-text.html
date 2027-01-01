@@ -86,7 +86,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
 <h1>Working with text</h1>
 <p>This tutorial follows <a href="05-files.html">Working with files</a>. It uses the standard
-library module <code>Standard.Text</code> to compare, search, split and change text, and
+library module <code>Standard.Text</code> to compare, search, match, split and change text, and
 to turn text into numbers.</p>
 <h2>1. The ideas</h2>
 <table>
@@ -112,6 +112,10 @@ to turn text into numbers.</p>
 <tr>
 <td><code>[[ $a == *word* ]]</code></td>
 <td><code>contains</code>, <code>find</code>, <code>findFrom</code></td>
+</tr>
+<tr>
+<td><code>[[ $a == *.txt ]]</code></td>
+<td><code>matches</code></td>
 </tr>
 <tr>
 <td><code>cut -d, -f2</code></td>
@@ -226,7 +230,67 @@ fish at 4
 fish at 14
 fish at 24
 </code></pre>
-<h2>5. Split</h2>
+<h2>5. Patterns</h2>
+<p><code>matches(text, pattern)</code> is true if the <strong>whole</strong> text fits a glob pattern, as
+used for file names in the shell.</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td>any run of bytes, including none</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>exactly one byte</td>
+</tr>
+<tr>
+<td><code>[abc]</code>, <code>[a-z]</code></td>
+<td>one byte from the set or range</td>
+</tr>
+<tr>
+<td><code>[!0-9]</code></td>
+<td>one byte not in the set</td>
+</tr>
+<tr>
+<td><code>\*</code></td>
+<td>a real <code>*</code></td>
+</tr>
+</tbody>
+</table>
+<p>This program shows which of its arguments are C source or header files.
+Save as <code>Glob.aum</code>.</p>
+<!-- file: Glob.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Text</span> <span class="p">(</span><span class="n">matches</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nf">matches</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s">"*.[ch]"</span><span class="p">)</span> <span class="k">then</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p><code>./glob main.c notes.txt gen.h c.py</code> prints:</p>
+<pre><code>main.c
+gen.h
+</code></pre>
+<p>The shell expands <code>*</code> before your program sees it, so put quotes around a
+pattern that you type as an argument.</p>
+<p>Unlike file name expansion in the shell, <code>matches</code> treats <code>/</code> and a leading <code>.</code>
+like any other byte, and it does not look for files. To write a <code>\</code> in a
+string literal, type it twice: the pattern <code>\*</code> is written <code>"\\*"</code>.</p>
+<h2>6. Split</h2>
 <p><code>field(text, separator, n)</code> copies field number <code>n</code>, counting from zero, or
 returns <code>None</code> if there is no such field. <code>fieldCount</code> says how many there
 are. Two separators together make an empty field. Save as <code>Split.aum</code>.</p>
@@ -266,7 +330,7 @@ are. Two separators together make an empty field. Save as <code>Split.aum</code>
 <p><code>field</code> keeps the spaces. <code>trim</code> makes a copy without the spaces, tabs and line
 endings at either end. That is a second <code>ByteString</code>, so there are two to
 destroy.</p>
-<h2>6. Slice and replace</h2>
+<h2>7. Slice and replace</h2>
 <p><code>slice(text, start, stop)</code> copies from <code>start</code> up to, but <strong>not including</strong>,
 <code>stop</code>. It stops the program if either is past the end. <code>replace</code> changes every
 occurrence. Save as <code>Change.aum</code>.</p>
@@ -307,7 +371,7 @@ blue
 </code></pre>
 <p>Passing a <code>ByteString</code> to <code>show</code> hands it over, so <code>main</code> has nothing left to
 destroy.</p>
-<h2>7. Numbers</h2>
+<h2>8. Numbers</h2>
 <p><code>parseInt</code> returns <code>None</code> unless the whole text is a number that fits in an
 <code>Int64</code>. <code>formatInt</code> goes the other way. This program adds up its arguments.
 Save as <code>Sum.aum</code>.</p>
@@ -346,7 +410,7 @@ Save as <code>Sum.aum</code>.</p>
 </code></pre>
 <p>Spaces are not allowed, so <code>" 5"</code> is not a number. Use <code>trim</code> first if the text
 came from a person or a file.</p>
-<h2>8. Putting it together: a shopping bill</h2>
+<h2>9. Putting it together: a shopping bill</h2>
 <p>Each line of <code>prices.csv</code> is an item, a quantity and a price in cents. Make the
 file:</p>
 <pre><code>printf 'apple,3,50\nbread,1,420\ncoffee,two,900\nmilk,2,180\n' &gt; prices.csv
@@ -448,15 +512,15 @@ file:</p>
 <pre><code>skipped: coffee,two,900
 total cents: 930
 </code></pre>
-<h2>9. Try breaking it</h2>
+<h2>10. Try breaking it</h2>
 <ul>
 <li>In <code>Split.aum</code>, delete <code>destroyByteString(tidy)</code>. The program will not
   compile.</li>
 <li>In <code>Change.aum</code>, change <code>slice(text, 0, 6)</code> to <code>slice(text, 0, 60)</code>. It
   compiles, then stops with a message when run.</li>
 </ul>
-<h2>10. What the module cannot do yet</h2>
-<p>There are no patterns or wildcards, no changing between capital and small
+<h2>11. What the module cannot do yet</h2>
+<p>There are no regular expressions, no changing between capital and small
 letters, and no numbers with a decimal point. Text is treated as bytes, not as
 Unicode characters.</p>
 </body></html>

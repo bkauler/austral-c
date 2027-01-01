@@ -28,6 +28,7 @@ import Standard.Text (
     fieldCount,
     field,
     replace,
+    matches,
     parseInt,
     formatInt
 )
@@ -39,6 +40,7 @@ function textTestSuite(): Unit
     findTest()
     takeApartTest()
     replaceTest()
+    globTest()
     numberTest()
     return nil
 end textTestSuite
@@ -102,6 +104,49 @@ function replaceTest(): Unit
     assertText(replace("", "a", "x"), "", "empty text")
     return nil
 end replaceTest
+
+function globTest(): Unit
+    testHeading("glob")
+    assertTrue(matches("abc", "abc"), "abc matches abc")
+    assertTrue(not matches("abc", "abd"), "abd does not match abc")
+    assertTrue(not matches("abc", "ab"), "ab does not match abc")
+    assertTrue(not matches("ab", "abc"), "abc does not match ab")
+    assertTrue(matches("", ""), " matches ")
+    assertTrue(matches("", "*"), "* matches ")
+    assertTrue(not matches("", "?"), "? does not match ")
+    assertTrue(not matches("a", ""), " does not match a")
+    assertTrue(matches("report-1.txt", "report-*.txt"), "report-*.txt matches report-1.txt")
+    assertTrue(matches("report-.txt", "report-*.txt"), "report-*.txt matches report-.txt")
+    assertTrue(not matches("report.txt", "report-*.txt"), "report-*.txt does not match report.txt")
+    assertTrue(matches("abc", "a?c"), "a?c matches abc")
+    assertTrue(not matches("ac", "a?c"), "a?c does not match ac")
+    assertTrue(matches("banana", "*na"), "*na matches banana")
+    assertTrue(matches("banana", "b*n*a"), "b*n*a matches banana")
+    assertTrue(not matches("banana", "*x*"), "*x* does not match banana")
+    assertTrue(matches("abc", "**"), "** matches abc")
+    assertTrue(matches("aaab", "*aab"), "*aab matches aaab")
+    assertTrue(matches("dir/file", "dir*"), "dir* matches dir/file")
+    assertTrue(matches(".profile", "*"), "* matches .profile")
+    assertTrue(matches("b", "[abc]"), "[abc] matches b")
+    assertTrue(not matches("d", "[abc]"), "[abc] does not match d")
+    assertTrue(matches("m", "[a-z]"), "[a-z] matches m")
+    assertTrue(not matches("M", "[a-z]"), "[a-z] does not match M")
+    assertTrue(not matches("5", "[!0-9]"), "[!0-9] does not match 5")
+    assertTrue(matches("x", "[!0-9]"), "[!0-9] matches x")
+    assertTrue(matches("x", "[^0-9]"), "[^0-9] matches x")
+    assertTrue(matches("]", "[]]"), "[]] matches ]")
+    assertTrue(matches("-", "[a-]"), "[a-] matches -")
+    assertTrue(matches("a[", "a["), "a[ matches a[")
+    assertTrue(matches("[ab", "[ab"), "[ab matches [ab")
+    assertTrue(matches("x7.c", "x[0-9].c"), "x[0-9].c matches x7.c")
+    assertTrue(matches("*", "\\*"), "\\* matches *")
+    assertTrue(not matches("a", "\\*"), "\\* does not match a")
+    assertTrue(matches("a*b", "a\\*b"), "a\\*b matches a*b")
+    assertTrue(not matches("axb", "a\\*b"), "a\\*b does not match axb")
+    assertTrue(matches("]", "[\\]]"), "[\\]] matches ]")
+    assertTrue(matches("a\\", "a\\"), "a\\ matches a\\")
+    return nil
+end globTest
 
 function numberTest(): Unit
     testHeading("numbers")

@@ -1,0 +1,13 @@
+import Standard.Text (matches)
+
+function main(): ExitCode
+    var i: Index := 1
+    while i < argumentCount() do
+        let name: Span[Nat8, Static] := nthArgument(i)
+        if matches(name, "*.[ch]") then
+            printLn(name)
+        end if
+        i := i + 1
+    end while
+    return ExitSuccess()
+end main
