@@ -111,6 +111,10 @@ devices. It works on Unix-like systems such as Linux.</p>
 <td><code>sendText</code></td>
 </tr>
 <tr>
+<td>send one byte</td>
+<td><code>sendByte</code></td>
+</tr>
+<tr>
 <td>read one line of the reply</td>
 <td><code>receiveLine</code></td>
 </tr>
@@ -362,7 +366,7 @@ the modem is there
 <p>Some commands, such as the one for sending a text message, answer with a prompt
 like <code>&gt;</code> and wait for you to type. A prompt has no end of line, so it arrives
 as <code>Partial</code>. A message is usually finished with Ctrl-Z, which is byte number
-26. You cannot type it in a string, so make it with a <code>StringBuilder</code>.
+26. You cannot type it in a string, so send it with <code>sendByte</code>.
 Save as <code>Note.aum</code>.</p>
 <!-- file: Note.aum -->
 <div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">Serial</span> <span class="p">(</span>
@@ -378,15 +382,10 @@ Save as <code>Note.aum</code>.</p>
     <span class="n">openSerial</span><span class="p">,</span>
     <span class="n">closeSerial</span><span class="p">,</span>
     <span class="n">sendText</span><span class="p">,</span>
+    <span class="n">sendByte</span><span class="p">,</span>
     <span class="n">receiveLine</span>
 <span class="p">)</span>
 <span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span><span class="n">ByteString</span><span class="p">,</span> <span class="n">destroyByteString</span><span class="p">,</span> <span class="n">asSpan</span><span class="p">)</span>
-<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">StringBuilder</span> <span class="p">(</span>
-    <span class="n">StringBuilder</span><span class="p">,</span>
-    <span class="n">makeStringBuilder</span><span class="p">,</span>
-    <span class="n">writeByte</span><span class="p">,</span>
-    <span class="n">finalize</span>
-<span class="p">)</span>
 
 <span class="c1">-- Print whatever arrives until the device is quiet.</span>
 <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
@@ -424,15 +423,12 @@ Save as <code>Note.aum</code>.</p>
                 <span class="nf">listen</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">port</span><span class="p">)</span>
             <span class="k">end</span> <span class="k">if</span>
 
-            <span class="k">var</span> <span class="n">builder</span><span class="p">:</span> <span class="n">StringBuilder</span> <span class="o">:=</span> <span class="nf">makeStringBuilder</span><span class="p">()</span>
-            <span class="nf">writeByte</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">builder</span><span class="p">,</span> <span class="m">26</span><span class="p">)</span>
-            <span class="k">let</span> <span class="n">controlZ</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">finalize</span><span class="p">(</span><span class="n">builder</span><span class="p">)</span>
             <span class="k">if</span> <span class="nf">sendText</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">port</span><span class="p">,</span> <span class="s">"Feed the chickens"</span><span class="p">)</span> <span class="k">then</span>
-                <span class="k">if</span> <span class="nf">sendText</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">port</span><span class="p">,</span> <span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">controlZ</span><span class="p">))</span> <span class="k">then</span>
+                <span class="c1">-- Ctrl-Z ends the note.</span>
+                <span class="k">if</span> <span class="nf">sendByte</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">port</span><span class="p">,</span> <span class="m">26</span><span class="p">)</span> <span class="k">then</span>
                     <span class="nf">listen</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">port</span><span class="p">)</span>
                 <span class="k">end</span> <span class="k">if</span>
             <span class="k">end</span> <span class="k">if</span>
-            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">controlZ</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="k">not</span> <span class="nf">closeSerial</span><span class="p">(</span><span class="n">port</span><span class="p">)</span> <span class="k">then</span>
                 <span class="nf">printLn</span><span class="p">(</span><span class="s">"could not close"</span><span class="p">)</span>

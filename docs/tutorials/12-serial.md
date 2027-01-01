@@ -12,6 +12,7 @@ devices. It works on Unix-like systems such as Linux.
 | permission to use ports | `acquireSerial`, `releaseSerial` |
 | open and close a port | `openSerial`, `closeSerial` |
 | send a command | `sendText` |
+| send one byte | `sendByte` |
 | read one line of the reply | `receiveLine` |
 | read one byte | `receiveByte` |
 | forget old input | `discardInput` |
@@ -255,7 +256,7 @@ Things to notice:
 Some commands, such as the one for sending a text message, answer with a prompt
 like `> ` and wait for you to type. A prompt has no end of line, so it arrives
 as `Partial`. A message is usually finished with Ctrl-Z, which is byte number
-26. You cannot type it in a string, so make it with a `StringBuilder`.
+26. You cannot type it in a string, so send it with `sendByte`.
 Save as `Note.aum`.
 
 <!-- file: Note.aum -->
@@ -273,15 +274,10 @@ import Standard.IO.Serial (
     openSerial,
     closeSerial,
     sendText,
+    sendByte,
     receiveLine
 )
 import Standard.ByteString (ByteString, destroyByteString, asSpan)
-import Standard.StringBuilder (
-    StringBuilder,
-    makeStringBuilder,
-    writeByte,
-    finalize
-)
 
 -- Print whatever arrives until the device is quiet.
 generic [R: Region]
@@ -319,15 +315,12 @@ function main(root: RootCapability): ExitCode
                 listen(&!port)
             end if
 
-            var builder: StringBuilder := makeStringBuilder()
-            writeByte(&!builder, 26)
-            let controlZ: ByteString := finalize(builder)
             if sendText(&!port, "Feed the chickens") then
-                if sendText(&!port, asSpan(&controlZ)) then
+                -- Ctrl-Z ends the note.
+                if sendByte(&!port, 26) then
                     listen(&!port)
                 end if
             end if
-            destroyByteString(controlZ)
 
             if not closeSerial(port) then
                 printLn("could not close")

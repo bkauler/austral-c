@@ -63,6 +63,11 @@ function sendText(port: &![SerialPort, R], text: Span[Nat8, S]): Bool
 end sendText
 
 generic [R: Region]
+function sendByte(port: &![SerialPort, R], byte: Nat8): Bool
+    return c_write_byte(port->handle, byte) = 0
+end sendByte
+
+generic [R: Region]
 function receiveByte(port: &![SerialPort, R], milliseconds: Int32): Option[Nat8]
     -- A negative result is not a byte, so it becomes None.
     return toNat8(c_read(port->handle, milliseconds))
@@ -131,6 +136,10 @@ pragma Foreign_Import(External_Name => "au_os_serial_write")
 generic [S: Region]
 function c_write(handle: Address[Nat8], data: Span[Nat8, S], length: Index): Int32
 end c_write
+
+pragma Foreign_Import(External_Name => "au_os_serial_write_byte")
+function c_write_byte(handle: Address[Nat8], byte: Nat8): Int32
+end c_write_byte
 
 pragma Foreign_Import(External_Name => "au_os_serial_read")
 function c_read(handle: Address[Nat8], milliseconds: Int32): Int32

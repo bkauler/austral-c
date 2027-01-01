@@ -11,15 +11,10 @@ import Standard.IO.Serial (
     openSerial,
     closeSerial,
     sendText,
+    sendByte,
     receiveLine
 )
 import Standard.ByteString (ByteString, destroyByteString, asSpan)
-import Standard.StringBuilder (
-    StringBuilder,
-    makeStringBuilder,
-    writeByte,
-    finalize
-)
 
 -- Print whatever arrives until the device is quiet.
 generic [R: Region]
@@ -57,15 +52,12 @@ function main(root: RootCapability): ExitCode
                 listen(&!port)
             end if
 
-            var builder: StringBuilder := makeStringBuilder()
-            writeByte(&!builder, 26)
-            let controlZ: ByteString := finalize(builder)
             if sendText(&!port, "Feed the chickens") then
-                if sendText(&!port, asSpan(&controlZ)) then
+                -- Ctrl-Z ends the note.
+                if sendByte(&!port, 26) then
                     listen(&!port)
                 end if
             end if
-            destroyByteString(controlZ)
 
             if not closeSerial(port) then
                 printLn("could not close")

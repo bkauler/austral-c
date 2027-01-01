@@ -58,6 +58,12 @@ generic [R: Region, S: Region]
 function sendText(port: &![SerialPort, R], text: Span[Nat8, S]): Bool
 
 """
+Send one byte, such as 26 for Ctrl-Z. False if it could not be sent.
+"""
+generic [R: Region]
+function sendByte(port: &![SerialPort, R], byte: Nat8): Bool
+
+"""
 The next byte, or None if none arrives within `milliseconds`, or the port has
 failed.
 """
