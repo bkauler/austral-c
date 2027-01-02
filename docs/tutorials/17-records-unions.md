@@ -235,3 +235,5 @@ The last message means "you are trying to change something declared with `let`".
 The examples here are `Free`. If a record or a union holds a linear value, it
 must be `Linear` too, and then it must be used exactly once. See
 [Linear types, gently](15-linear-types.md).
+
+Next: [Handling errors](18-errors.md).

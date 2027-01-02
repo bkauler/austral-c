@@ -1,0 +1,42 @@
+record Ticket: Linear
+    seat: Int32
+end Ticket
+
+function handIn(ticket: Ticket): Unit
+    let { seat: Int32 } := ticket
+    print("Handed in ticket for seat ")
+    printLn(seat)
+    return nil
+end handIn
+
+function buy(seat: Int32): Either[Span[Nat8, Static], Ticket]
+    if seat > 100 then
+        return Left(left => "No such seat.")
+    end if
+    return Right(right => Ticket(seat => seat))
+end buy
+
+-- Two seats together, or none at all.
+function buyPair(first: Int32): Unit
+    case buy(first) of
+        when Left(left as why: Span[Nat8, Static]) do
+            printLn(why)
+        when Right(right as one: Ticket) do
+            case buy(first + 1) of
+                when Left(left as why: Span[Nat8, Static]) do
+                    printLn(why)
+                    printLn("So the first seat goes back.")
+                    handIn(one)
+                when Right(right as two: Ticket) do
+                    handIn(one)
+                    handIn(two)
+            end case
+    end case
+    return nil
+end buyPair
+
+function main(): ExitCode
+    buyPair(7)
+    buyPair(100)
+    return ExitSuccess()
+end main

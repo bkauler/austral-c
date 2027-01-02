@@ -1,0 +1,28 @@
+record Ticket: Linear
+    seat: Int32
+end Ticket
+
+function handIn(ticket: Ticket): Unit
+    let { seat: Int32 } := ticket
+    print("Handed in ticket for seat ")
+    printLn(seat)
+    return nil
+end handIn
+
+function enter(age: Int32): Unit
+    let ticket: Ticket := Ticket(seat => 12)
+    if age < 15 then
+        printLn("Too young for this film.")
+        handIn(ticket)
+    else
+        printLn("Enjoy the film.")
+        handIn(ticket)
+    end if
+    return nil
+end enter
+
+function main(): ExitCode
+    enter(10)
+    enter(30)
+    return ExitSuccess()
+end main

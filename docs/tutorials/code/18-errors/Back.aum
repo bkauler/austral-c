@@ -1,0 +1,38 @@
+record Ticket: Linear
+    seat: Int32
+end Ticket
+
+function handIn(ticket: Ticket): Unit
+    let { seat: Int32 } := ticket
+    print("Handed in ticket for seat ")
+    printLn(seat)
+    return nil
+end handIn
+
+-- Only a front row ticket can be upgraded. If it cannot, the caller gets the
+-- old ticket back in Left.
+function upgrade(ticket: Ticket): Either[Ticket, Ticket]
+    let { seat: Int32 } := ticket
+    if seat > 10 then
+        return Left(left => Ticket(seat => seat))
+    end if
+    return Right(right => Ticket(seat => 1))
+end upgrade
+
+function attempt(seat: Int32): Unit
+    case upgrade(Ticket(seat => seat)) of
+        when Left(left as old: Ticket) do
+            printLn("No upgrade.")
+            handIn(old)
+        when Right(right as new: Ticket) do
+            printLn("Upgraded!")
+            handIn(new)
+    end case
+    return nil
+end attempt
+
+function main(): ExitCode
+    attempt(5)
+    attempt(50)
+    return ExitSuccess()
+end main

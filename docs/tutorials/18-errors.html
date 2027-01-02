@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Handling errors</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Handling errors</h1>
+<p>This tutorial follows <a href="17-records-unions.html">Your own types</a>. It uses linear
+types, so read <a href="15-linear-types.html">Linear types, gently</a> first. It needs no
+libraries.</p>
+<h2>1. No exceptions</h2>
+<p>Python and many other languages have <strong>exceptions</strong>: something goes wrong, and
+the program jumps out of the function to a handler somewhere else.</p>
+<p>Austral has none, and linear types are one reason. A linear value must be used
+exactly once. If any line could jump away, the lines which were going to use up
+your ticket, or close your file, might never run.</p>
+<p>So in Austral you can see every way out of a function. There are two kinds of
+trouble, and each has its own answer:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Examples</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Something which can happen to a correct program</td>
+<td>no such seat, file not found</td>
+<td>return it: <code>Option</code> or <code>Either</code></td>
+</tr>
+<tr>
+<td>A mistake in the program itself</td>
+<td>negative number of children, overflow</td>
+<td>stop the program</td>
+</tr>
+</tbody>
+</table>
+<h2>2. The rule to remember</h2>
+<p><strong>Every path through a function must use up every linear value it holds.</strong> An
+error is just another path.</p>
+<h2>3. Check first, or use if and else</h2>
+<p>Here a ticket must be handed in whether or not the visitor is old enough. Save
+this as <code>Early.aum</code>:</p>
+<!-- file: Early.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span>
+    <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Ticket</span>
+
+<span class="k">function</span> <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"Handed in ticket for seat "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">handIn</span>
+
+<span class="k">function</span> <span class="nf">enter</span><span class="p">(</span><span class="n">age</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span> <span class="o">:=</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">seat</span> <span class="o">=&gt;</span> <span class="m">12</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">age</span> <span class="o">&lt;</span> <span class="m">15</span> <span class="k">then</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Too young for this film."</span><span class="p">)</span>
+        <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
+    <span class="k">else</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Enjoy the film."</span><span class="p">)</span>
+        <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">enter</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">enter</span><span class="p">(</span><span class="m">10</span><span class="p">)</span>
+    <span class="nf">enter</span><span class="p">(</span><span class="m">30</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Early.aum --entrypoint=Early:main --output=early
+./early
+</code></pre>
+<p>Output:</p>
+<pre><code>Too young for this film.
+Handed in ticket for seat 12
+Enjoy the film.
+Handed in ticket for seat 12
+</code></pre>
+<p>Both branches hand in the ticket. Delete the first <code>handIn(ticket)</code>:</p>
+<pre><code>`ticket` is used inconsistently between branches.
+</code></pre>
+<p>In other languages you might write <code>return nil</code> inside the first branch and
+leave out the <code>else</code>. austral-c refuses that while a linear value is still in
+use:</p>
+<div class="code"><pre><span></span>    <span class="k">if</span> <span class="n">age</span> <span class="o">&lt;</span> <span class="m">15</span> <span class="k">then</span>
+        <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
+</pre></div>
+
+<p>It gives the same message.</p>
+<p>So either use <code>else</code>, or do your checks <strong>before</strong> you create the linear value.
+A <code>return</code> at that point is no trouble, because there is nothing to use up yet.</p>
+<h2>4. Returning the problem</h2>
+<p>This is the most common shape. The function returns <code>Either</code>: a reason in
+<code>Left</code>, or the thing you asked for in <code>Right</code>. Save this as <code>Buy.aum</code>:</p>
+<!-- file: Buy.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span>
+    <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Ticket</span>
+
+<span class="k">function</span> <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"Handed in ticket for seat "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">handIn</span>
+
+<span class="k">function</span> <span class="nf">buy</span><span class="p">(</span><span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="n">Either</span><span class="p">[</span><span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">Ticket</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">seat</span> <span class="o">&gt;</span> <span class="m">100</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="o">=&gt;</span> <span class="s">"No such seat."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="o">=&gt;</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">seat</span> <span class="o">=&gt;</span> <span class="n">seat</span><span class="p">))</span>
+<span class="k">end</span> <span class="n">buy</span>
+
+<span class="k">function</span> <span class="nf">attempt</span><span class="p">(</span><span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="nf">buy</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="k">as</span> <span class="n">why</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">])</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">why</span><span class="p">)</span>
+        <span class="k">when</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="k">as</span> <span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">attempt</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">attempt</span><span class="p">(</span><span class="m">7</span><span class="p">)</span>
+    <span class="nf">attempt</span><span class="p">(</span><span class="m">700</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Buy.aum --entrypoint=Buy:main --output=buy
+./buy
+</code></pre>
+<p>Output:</p>
+<pre><code>Handed in ticket for seat 7
+No such seat.
+</code></pre>
+<p>When <code>buy</code> fails, no ticket is made, so the <code>Left</code> branch has nothing to use up.
+The <code>Right</code> branch holds a ticket, and must use it.</p>
+<p>The whole <code>Either</code> is linear, because it might hold a ticket. You cannot ignore
+it. Writing <code>buy(7)</code> on a line by itself gives:</p>
+<pre><code>Cannot discard a value of the linear type Either[Span[Nat8, Static], Ticket].
+</code></pre>
+<p>So you cannot forget to look for the error.</p>
+<h2>5. Two things, and the second one fails</h2>
+<p>You have one ticket, and the second cannot be had. The first is still yours, and
+you must deal with it. Save this as <code>Pair.aum</code>:</p>
+<!-- file: Pair.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span>
+    <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Ticket</span>
+
+<span class="k">function</span> <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"Handed in ticket for seat "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">handIn</span>
+
+<span class="k">function</span> <span class="nf">buy</span><span class="p">(</span><span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="n">Either</span><span class="p">[</span><span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="n">Ticket</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">seat</span> <span class="o">&gt;</span> <span class="m">100</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="o">=&gt;</span> <span class="s">"No such seat."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="o">=&gt;</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">seat</span> <span class="o">=&gt;</span> <span class="n">seat</span><span class="p">))</span>
+<span class="k">end</span> <span class="n">buy</span>
+
+<span class="c1">-- Two seats together, or none at all.</span>
+<span class="k">function</span> <span class="nf">buyPair</span><span class="p">(</span><span class="n">first</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="nf">buy</span><span class="p">(</span><span class="n">first</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="k">as</span> <span class="n">why</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">])</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">why</span><span class="p">)</span>
+        <span class="k">when</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="k">as</span> <span class="n">one</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">case</span> <span class="nf">buy</span><span class="p">(</span><span class="n">first</span> <span class="o">+</span> <span class="m">1</span><span class="p">)</span> <span class="k">of</span>
+                <span class="k">when</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="k">as</span> <span class="n">why</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">])</span> <span class="k">do</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="n">why</span><span class="p">)</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"So the first seat goes back."</span><span class="p">)</span>
+                    <span class="nf">handIn</span><span class="p">(</span><span class="n">one</span><span class="p">)</span>
+                <span class="k">when</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="k">as</span> <span class="n">two</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">)</span> <span class="k">do</span>
+                    <span class="nf">handIn</span><span class="p">(</span><span class="n">one</span><span class="p">)</span>
+                    <span class="nf">handIn</span><span class="p">(</span><span class="n">two</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">case</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">buyPair</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">buyPair</span><span class="p">(</span><span class="m">7</span><span class="p">)</span>
+    <span class="nf">buyPair</span><span class="p">(</span><span class="m">100</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Pair.aum --entrypoint=Pair:main --output=pair
+./pair
+</code></pre>
+<p>Output:</p>
+<pre><code>Handed in ticket for seat 7
+Handed in ticket for seat 8
+No such seat.
+So the first seat goes back.
+Handed in ticket for seat 100
+</code></pre>
+<p>The nesting follows what you own: inside the first <code>Right</code> you hold <code>one</code>, so
+every branch below it must use <code>one</code> up.</p>
+<h2>6. Giving it back</h2>
+<p>Sometimes a function is handed a linear value and cannot do its job. It must not
+just lose the value. It can return it to the caller. Save this as <code>Back.aum</code>:</p>
+<!-- file: Back.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Ticket</span><span class="p">:</span> <span class="kt">Linear</span>
+    <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Ticket</span>
+
+<span class="k">function</span> <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"Handed in ticket for seat "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">handIn</span>
+
+<span class="c1">-- Only a front row ticket can be upgraded. If it cannot, the caller gets the</span>
+<span class="c1">-- old ticket back in Left.</span>
+<span class="k">function</span> <span class="nf">upgrade</span><span class="p">(</span><span class="n">ticket</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">):</span> <span class="n">Either</span><span class="p">[</span><span class="n">Ticket</span><span class="p">,</span> <span class="n">Ticket</span><span class="p">]</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">ticket</span>
+    <span class="k">if</span> <span class="n">seat</span> <span class="o">&gt;</span> <span class="m">10</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="o">=&gt;</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">seat</span> <span class="o">=&gt;</span> <span class="n">seat</span><span class="p">))</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="o">=&gt;</span> <span class="nf">Ticket</span><span class="p">(</span><span class="n">seat</span> <span class="o">=&gt;</span> <span class="m">1</span><span class="p">))</span>
+<span class="k">end</span> <span class="n">upgrade</span>
+
+<span class="k">function</span> <span class="nf">attempt</span><span class="p">(</span><span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="nf">upgrade</span><span class="p">(</span><span class="nf">Ticket</span><span class="p">(</span><span class="n">seat</span> <span class="o">=&gt;</span> <span class="n">seat</span><span class="p">))</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="k">as</span> <span class="n">old</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"No upgrade."</span><span class="p">)</span>
+            <span class="nf">handIn</span><span class="p">(</span><span class="n">old</span><span class="p">)</span>
+        <span class="k">when</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="k">as</span> <span class="n">new</span><span class="p">:</span> <span class="n">Ticket</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Upgraded!"</span><span class="p">)</span>
+            <span class="nf">handIn</span><span class="p">(</span><span class="n">new</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">attempt</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">attempt</span><span class="p">(</span><span class="m">5</span><span class="p">)</span>
+    <span class="nf">attempt</span><span class="p">(</span><span class="m">50</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Back.aum --entrypoint=Back:main --output=back
+./back
+</code></pre>
+<p>Output:</p>
+<pre><code>Upgraded!
+Handed in ticket for seat 1
+No upgrade.
+Handed in ticket for seat 50
+</code></pre>
+<p>If a function only needs to <em>look</em> at a value, or change it, lend it instead
+(<code>&amp;</code> or <code>&amp;!</code>). Then you keep it, whatever happens, and none of this is needed.</p>
+<h2>7. Stopping the program</h2>
+<p>Some things should never happen. If they do, the program is wrong, and carrying
+on could do harm. <code>abort</code> prints a message and stops at once. Save this as
+<code>Stop.aum</code>:</p>
+<!-- file: Stop.aum -->
+<div class="code"><pre><span></span><span class="k">function</span> <span class="nf">share</span><span class="p">(</span><span class="n">sweets</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">,</span> <span class="n">children</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span>
+    <span class="k">if</span> <span class="n">children</span> <span class="o">&lt;</span> <span class="m">0</span> <span class="k">then</span>
+        <span class="nf">abort</span><span class="p">(</span><span class="s">"A number of children cannot be negative."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> <span class="n">children</span> <span class="o">=</span> <span class="m">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="m">0</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="n">sweets</span> <span class="o">/</span> <span class="n">children</span>
+<span class="k">end</span> <span class="n">share</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">share</span><span class="p">(</span><span class="m">12</span><span class="p">,</span> <span class="m">4</span><span class="p">))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">share</span><span class="p">(</span><span class="m">12</span><span class="p">,</span> <span class="o">-</span><span class="m">1</span><span class="p">))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"This line is never reached."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Stop.aum --entrypoint=Stop:main --output=stop
+./stop
+</code></pre>
+<p>Output:</p>
+<pre><code>3
+A number of children cannot be negative.
+</code></pre>
+<p>Nothing else runs after <code>abort</code>, so a branch which ends in it does not have to
+use up linear values. Anything not yet closed or saved may be lost. If you send
+the output to a file or pipe, what was printed just before may be lost too.</p>
+<h2>8. Overflow</h2>
+<p>An <code>Int32</code> holds numbers up to about two thousand million. Going past that is a
+mistake, and <code>+</code>, <code>-</code> and <code>*</code> stop the program when it happens. If you really
+want the number to wrap around, as it does in C, say so with <code>modularAdd</code>. Save
+this as <code>Over.aum</code>:</p>
+<!-- file: Over.aum -->
+<div class="code"><pre><span></span><span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">big</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">2000000000</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">modularAdd</span><span class="p">(</span><span class="n">big</span><span class="p">,</span> <span class="n">big</span><span class="p">))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">big</span> <span class="o">+</span> <span class="n">big</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Over.aum --entrypoint=Over:main --output=over
+./over
+</code></pre>
+<p>Output:</p>
+<pre><code>-294967296
+Overflow in trappingAdd (Int32)
+</code></pre>
+<p>Dividing by zero, and reading past the end of a span, also stop the program.</p>
+<h2>9. Which to choose</h2>
+<ul>
+<li>Could this happen although your code is right? Return <code>Either</code>, or <code>Option</code> if
+  there is nothing useful to say about why.</li>
+<li>Can it only happen because of a bug? <code>abort</code>.</li>
+<li>In doubt, return it. The caller can still choose to stop.</li>
+</ul>
+<p>Some functions in the standard library return <code>Bool</code>, such as <code>closeOutput</code>.
+Check it: a full disk may only be noticed when the file is closed.</p>
+</body></html>

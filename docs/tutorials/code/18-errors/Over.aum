@@ -1,0 +1,6 @@
+function main(): ExitCode
+    var big: Int32 := 2000000000
+    printLn(modularAdd(big, big))
+    printLn(big + big)
+    return ExitSuccess()
+end main

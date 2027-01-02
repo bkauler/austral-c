@@ -1,0 +1,16 @@
+function share(sweets: Int32, children: Int32): Int32
+    if children < 0 then
+        abort("A number of children cannot be negative.")
+    end if
+    if children = 0 then
+        return 0
+    end if
+    return sweets / children
+end share
+
+function main(): ExitCode
+    printLn(share(12, 4))
+    printLn(share(12, -1))
+    printLn("This line is never reached.")
+    return ExitSuccess()
+end main
