@@ -3,9 +3,18 @@
 Notes for carrying on the work in a new conversation with an AI assistant, or
 for anyone else who joins.
 
+## Earlier conversations
+
+Saved as PDF in `docs/ai-chats/`. Search them for the topic you need rather
+than reading them all.
+
+- `claude-ai-chat-20261230.pdf`: porting the compiler from OCaml to C.
+- `claude-ai-chat-20270103.pdf`: syntax changes, standard library, GUI,
+  tutorials and threads.
+
 ## How we work
 
-- The assistant sends numbered `git format-patch` files (next: 0058). Apply with
+- The assistant sends numbered `git format-patch` files (next: 0059). Apply with
   `git am 00NN-Name.patch`, then `make` if the compiler changed, then push.
 - Keep each step small, and deliver something to push as soon as it works.
 - Prefer pure Austral to C, except where the operating system needs C.
