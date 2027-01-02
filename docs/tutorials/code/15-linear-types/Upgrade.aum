@@ -1,0 +1,26 @@
+record Ticket: Linear
+    seat: Span[Nat8, Static]
+end Ticket
+
+-- Handing in a ticket uses it up.
+function handIn(ticket: Ticket): Unit
+    let { seat: Span[Nat8, Static] } := ticket
+    print("Seat taken: ")
+    printLn(seat)
+    return nil
+end handIn
+
+-- Takes the ticket, and gives one back.
+function upgrade(ticket: Ticket): Ticket
+    let { seat: Span[Nat8, Static] } := ticket
+    print("Leaving seat ")
+    printLn(seat)
+    return Ticket(seat => "Front row")
+end upgrade
+
+function main(): ExitCode
+    var ticket: Ticket := Ticket(seat => "A1")
+    ticket := upgrade(ticket)
+    handIn(ticket)
+    return ExitSuccess()
+end main
