@@ -1,0 +1,60 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+Threads and mutexes, over the C library's pthreads.
+
+A Thread is linear, so it has to be joined. A value given to a thread is moved
+into it. Do not give a thread a mutable reference, a Span or a Pointer: nothing
+stops the rest of the program using the same memory at the same time.
+"""
+module Standard.Thread
+
+"""
+A running thread which takes a T and returns a U. It must be joined.
+"""
+type Thread[T: Type, U: Type]: Linear
+
+"""
+Run `action(arg)` in a new thread.
+"""
+generic [T: Type, U: Type]
+function start(action: Fn[T, U], arg: T): Thread[T, U]
+
+"""
+Wait for the thread to finish, and take what it returned.
+"""
+generic [T: Type, U: Type]
+function join(thread: Thread[T, U]): U
+
+"""
+A value which only one thread at a time can change.
+"""
+type Mutex[T: Type]: Linear
+
+"""
+Put a value into a new mutex.
+"""
+generic [T: Type]
+function makeMutex(value: T): Mutex[T]
+
+"""
+Lock, replace the value with `change(value)`, and unlock.
+"""
+generic [T: Type, R: Region]
+function update(mutex: &[Mutex[T], R], change: Fn[T, T]): Unit
+
+"""
+Lock, copy the value, and unlock.
+"""
+generic [T: Free, R: Region]
+function get(mutex: &[Mutex[T], R]): T
+
+"""
+Finish with the mutex, and take the value back.
+"""
+generic [T: Type]
+function destroyMutex(mutex: Mutex[T]): T

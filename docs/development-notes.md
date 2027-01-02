@@ -5,7 +5,7 @@ for anyone else who joins.
 
 ## How we work
 
-- The assistant sends numbered `git format-patch` files (next: 0056). Apply with
+- The assistant sends numbered `git format-patch` files (next: 0057). Apply with
   `git am 00NN-Name.patch`, then `make` if the compiler changed, then push.
 - Keep each step small, and deliver something to push as soon as it works.
 - Prefer pure Austral to C, except where the operating system needs C.
@@ -49,6 +49,12 @@ tracked files.
   includes `pthread.h` instead of assuming its size.
 - A generic function with borrowed state cannot be passed as a value.
 - All GTK calls must come from one thread. A GUI timer needs no threads.
+
+## Standard.Thread
+
+Start, join, and a mutex which owns its data. It declares the pthread functions
+by hand in `os_thread_helpers`. Still open: a tutorial; condition variables; and
+nothing stops a mutable reference, `Span` or `Pointer` being given to a thread.
 
 ## On hold
 

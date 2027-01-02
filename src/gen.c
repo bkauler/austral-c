@@ -13,6 +13,7 @@
 
 static int needs_os_helpers, needs_serial_helpers, needs_gtk_helpers;
 static int needs_threads; /* a pthread_ function is imported */
+static int needs_thread_helpers;
 
 const char *gen_libraries(void) {
     if (needs_gtk_helpers) /* GTK brings the thread library with it */
@@ -690,10 +691,12 @@ static void emit_function(Fn *f) {
     const Node *export = pragma(f->decl, "Foreign_Export");
     if (foreign) {
         const char *ext = external_name(foreign);
-        if (!strncmp(ext, "au_os_", 6)) needs_os_helpers = 1;
+        if (!strncmp(ext, "au_os_", 6) && strncmp(ext, "au_os_thread_", 13)) needs_os_helpers = 1;
         if (!strncmp(ext, "au_os_serial_", 13)) needs_serial_helpers = 1;
         if (!strncmp(ext, "au_os_gtk_", 10)) needs_gtk_helpers = 1;
         if (!strncmp(ext, "pthread_", 8)) needs_threads = 1;
+        int thread_helper = !strncmp(ext, "au_os_thread_", 13);
+        if (thread_helper) needs_threads = needs_thread_helpers = 1;
         /* C sees a span as a pointer to its first element, not as au_span_t. */
         Buf cdecls = {0}, cargs = {0};
         int j = 0;
@@ -710,8 +713,13 @@ static void emit_function(Fn *f) {
                 put(&cargs, "%s%s", sep, name);
             }
         }
-        put(&bodies, "static %s {\n    extern %s %s(%s);\n    return %s(%s);\n}\n\n",
-            head.p, ret, ext, j ? cdecls.p : "void", ext, text(&cargs));
+        /* The thread helpers take any pointer as void *, and are already
+         * declared, so they get no prototype made from the Austral types. */
+        if (thread_helper)
+            put(&bodies, "static %s {\n    return %s(%s);\n}\n\n", head.p, ext, text(&cargs));
+        else
+            put(&bodies, "static %s {\n    extern %s %s(%s);\n    return %s(%s);\n}\n\n",
+                head.p, ret, ext, j ? cdecls.p : "void", ext, text(&cargs));
         return;
     }
     const Node *body = child(f->decl, "block");
@@ -775,6 +783,7 @@ void generate(FILE *out, const char *entry_module, const char *entry_name, int u
     if (needs_os_helpers) fputs(os_helpers, out);
     if (needs_serial_helpers) fputs(os_serial_helpers, out);
     if (needs_gtk_helpers) fputs(os_gtk_helpers, out);
+    if (needs_thread_helpers) fputs(os_thread_helpers, out);
     fputs("#ifdef __dietlibc__\n#define _Exit _exit /* dietlibc has only _exit */\n#endif\n", out);
     fputs((const char *)prelude_c, out);
     fprintf(out, "\n/* --- types --- */\n%s%s", text(&typedefs), text(&structs));

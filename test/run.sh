@@ -471,6 +471,10 @@ for cc in "${CC:-cc}" "diet gcc"; do
     if CC=$cc "$bin" compile test/thread/Thread.aum --entrypoint=Thread:main --output="$tmp/thread" >/dev/null 2>&1 &&
             [ "$("$tmp/thread" | tr '\n' ' ')" = "in the thread 42 " ]; then pass=$((pass + 1))
     else fail=$((fail + 1)); echo "failed: thread with $cc"; fi
+    if CC=$cc "$bin" compile standard/src/Thread.aui,standard/src/Thread.aum examples/threads/Threads.aum \
+            --entrypoint=Threads:main --output="$tmp/threads" >/dev/null 2>&1 &&
+            [ "$("$tmp/threads" | tr '\n' ' ')" = "500500 2001000 20000 " ]; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "failed: Standard.Thread with $cc"; fi
 done
 report thread $pass $fail
 

@@ -38,6 +38,7 @@ close, and what you create you must destroy. The compiler checks this.
 | [Standard.StringBuilder](#Standard-StringBuilder) | Build a ByteString piece by piece: add bytes and strings, then finalize. |
 | [Standard.Table](#Standard-Table) | A hashtable: values of any one type, looked up by a text key. |
 | [Standard.Text](#Standard-Text) | Text functions. |
+| [Standard.Thread](#Standard-Thread) | Threads and mutexes, over the C library's pthreads. |
 | [Standard.Tuples](#Standard-Tuples) | Ready-made records which hold two to six values of any types. |
 | [Standard.Utf8](#Standard-Utf8) | UTF-8 text. |
 
@@ -2774,6 +2775,112 @@ function trim(text: Span[Nat8, A]): ByteString
 
 Copy the text without the spaces, tabs and line endings at either end.
 
+<a id="Standard-Thread"></a>
+
+## Standard.Thread
+
+Threads and mutexes, over the C library's pthreads.
+
+A Thread is linear, so it has to be joined. A value given to a thread is moved
+into it. Do not give a thread a mutable reference, a Span or a Pointer: nothing
+stops the rest of the program using the same memory at the same time.
+
+**Files**, in `standard/src`, in this order:
+
+    Thread.aui,Thread.aum
+
+**Functions:** [destroyMutex](#Standard-Thread-destroyMutex), [get](#Standard-Thread-get), [join](#Standard-Thread-join), [makeMutex](#Standard-Thread-makeMutex), [start](#Standard-Thread-start), [update](#Standard-Thread-update)
+
+### Types in Standard.Thread
+
+<a id="Standard-Thread-Thread"></a>
+
+#### Thread
+
+```austral
+type Thread[T: Type, U: Type]: Linear
+```
+
+A running thread which takes a T and returns a U. It must be joined.
+
+<a id="Standard-Thread-Mutex"></a>
+
+#### Mutex
+
+```austral
+type Mutex[T: Type]: Linear
+```
+
+A value which only one thread at a time can change.
+
+### Functions in Standard.Thread
+
+<a id="Standard-Thread-destroyMutex"></a>
+
+#### destroyMutex
+
+```austral
+generic [T: Type]
+function destroyMutex(mutex: Mutex[T]): T
+```
+
+Finish with the mutex, and take the value back.
+
+<a id="Standard-Thread-get"></a>
+
+#### get
+
+```austral
+generic [T: Free, R: Region]
+function get(mutex: &[Mutex[T], R]): T
+```
+
+Lock, copy the value, and unlock.
+
+<a id="Standard-Thread-join"></a>
+
+#### join
+
+```austral
+generic [T: Type, U: Type]
+function join(thread: Thread[T, U]): U
+```
+
+Wait for the thread to finish, and take what it returned.
+
+<a id="Standard-Thread-makeMutex"></a>
+
+#### makeMutex
+
+```austral
+generic [T: Type]
+function makeMutex(value: T): Mutex[T]
+```
+
+Put a value into a new mutex.
+
+<a id="Standard-Thread-start"></a>
+
+#### start
+
+```austral
+generic [T: Type, U: Type]
+function start(action: Fn[T, U], arg: T): Thread[T, U]
+```
+
+Run `action(arg)` in a new thread.
+
+<a id="Standard-Thread-update"></a>
+
+#### update
+
+```austral
+generic [T: Type, R: Region]
+function update(mutex: &[Mutex[T], R], change: Fn[T, T]): Unit
+```
+
+Lock, replace the value with `change(value)`, and unlock.
+
 <a id="Standard-Tuples"></a>
 
 ## Standard.Tuples
@@ -3028,6 +3135,7 @@ is not valid UTF-8.
 | [destroyEmpty](#Standard-Buffer-destroyEmpty) | Standard.Buffer |
 | [destroyEmptyTable](#Standard-Table-destroyEmptyTable) | Standard.Table |
 | [destroyFree](#Standard-Buffer-destroyFree) | Standard.Buffer |
+| [destroyMutex](#Standard-Thread-destroyMutex) | Standard.Thread |
 | [destroyRegex](#Standard-Regex-destroyRegex) | Standard.Regex |
 | [destroyTable](#Standard-Table-destroyTable) | Standard.Table |
 | [Dialog](#Standard-GUI-Gtkdialog-Dialog) | Standard.GUI.Gtkdialog |
@@ -3057,6 +3165,7 @@ is not valid UTF-8.
 | [fromLiteral](#Standard-ByteString-fromLiteral) | Standard.ByteString |
 | [fullMatch](#Standard-Regex-fullMatch) | Standard.Regex |
 | [get](#Standard-Table-get) | Standard.Table |
+| [get](#Standard-Thread-get) | Standard.Thread |
 | [getEnvironment](#Standard-Process-getEnvironment) | Standard.Process |
 | [getOr](#Standard-Table-getOr) | Standard.Table |
 | [getSpan](#Standard-Buffer-getSpan) | Standard.Buffer |
@@ -3075,6 +3184,7 @@ is not valid UTF-8.
 | [insertFront](#Standard-Buffer-insertFront) | Standard.Buffer |
 | [isChecked](#Standard-GUI-Gtk-isChecked) | Standard.GUI.Gtk |
 | [isValid](#Standard-Utf8-isValid) | Standard.Utf8 |
+| [join](#Standard-Thread-join) | Standard.Thread |
 | [keyAt](#Standard-Table-keyAt) | Standard.Table |
 | [lastError](#Standard-IO-Filesystem-lastError) | Standard.IO.Filesystem |
 | [length](#Standard-Buffer-length) | Standard.Buffer |
@@ -3086,6 +3196,7 @@ is not valid UTF-8.
 | [makeDialogFor](#Standard-GUI-Gtkdialog-makeDialogFor) | Standard.GUI.Gtkdialog |
 | [makeDirectory](#Standard-IO-Filesystem-makeDirectory) | Standard.IO.Filesystem |
 | [makeEmpty](#Standard-ByteString-makeEmpty) | Standard.ByteString |
+| [makeMutex](#Standard-Thread-makeMutex) | Standard.Thread |
 | [makeStringBuilder](#Standard-StringBuilder-makeStringBuilder) | Standard.StringBuilder |
 | [makeTable](#Standard-Table-makeTable) | Standard.Table |
 | [makeTemporaryDirectory](#Standard-IO-Filesystem-makeTemporaryDirectory) | Standard.IO.Filesystem |
@@ -3093,6 +3204,7 @@ is not valid UTF-8.
 | [Match](#Standard-Regex-Match) | Standard.Regex |
 | [matches](#Standard-Text-matches) | Standard.Text |
 | [matchesUtf8](#Standard-Utf8-matchesUtf8) | Standard.Utf8 |
+| [Mutex](#Standard-Thread-Mutex) | Standard.Thread |
 | [nextEvent](#Standard-GUI-Gtk-nextEvent) | Standard.GUI.Gtk |
 | [nth](#Standard-Buffer-nth) | Standard.Buffer |
 | [nth](#Standard-ByteString-nth) | Standard.ByteString |
@@ -3164,6 +3276,7 @@ is not valid UTF-8.
 | [StandardError](#Standard-IO-Terminal-StandardError) | Standard.IO.Terminal |
 | [StandardInput](#Standard-IO-Terminal-StandardInput) | Standard.IO.Terminal |
 | [StandardOutput](#Standard-IO-Terminal-StandardOutput) | Standard.IO.Terminal |
+| [start](#Standard-Thread-start) | Standard.Thread |
 | [startsWith](#Standard-Text-startsWith) | Standard.Text |
 | [startTimer](#Standard-GUI-Gtk-startTimer) | Standard.GUI.Gtk |
 | [stopTimer](#Standard-GUI-Gtk-stopTimer) | Standard.GUI.Gtk |
@@ -3177,6 +3290,7 @@ is not valid UTF-8.
 | [Table](#Standard-Table-Table) | Standard.Table |
 | [TerminalCapability](#Standard-IO-TerminalCapability) | Standard.IO |
 | [textOf](#Standard-GUI-Gtk-textOf) | Standard.GUI.Gtk |
+| [Thread](#Standard-Thread-Thread) | Standard.Thread |
 | [Timer](#Standard-GUI-Gtk-Timer) | Standard.GUI.Gtk |
 | [TotalOrder](#Standard-Order-TotalOrder) | Standard.Order |
 | [trim](#Standard-Text-trim) | Standard.Text |
@@ -3186,6 +3300,7 @@ is not valid UTF-8.
 | [Tuple6](#Standard-Tuples-Tuple6) | Standard.Tuples |
 | [unbox](#Standard-Box-unbox) | Standard.Box |
 | [unboxReadRef](#Standard-Box-unboxReadRef) | Standard.Box |
+| [update](#Standard-Thread-update) | Standard.Thread |
 | [Utf8Char](#Standard-Utf8-Utf8Char) | Standard.Utf8 |
 | [valueAt](#Standard-Table-valueAt) | Standard.Table |
 | [Widget](#Standard-GUI-Gtk-Widget) | Standard.GUI.Gtk |

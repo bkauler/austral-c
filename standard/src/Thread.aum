@@ -1,0 +1,170 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+pragma Unsafe_Module
+
+import Austral.Memory (Pointer, Address, allocate, nullCheck, load, store, deallocate)
+
+module Standard.Thread
+
+pragma Foreign_Import(External_Name => "au_os_thread_start")
+generic [T: Type, U: Type]
+function cStart(action: Fn[Pointer[Job[T, U]], Pointer[Job[T, U]]], job: Pointer[Job[T, U]]): Index
+end cStart
+
+pragma Foreign_Import(External_Name => "au_os_thread_join")
+function cJoin(handle: Index): Bool
+end cJoin
+
+pragma Foreign_Import(External_Name => "au_os_thread_mutex_new")
+function cMutexNew(): Index
+end cMutexNew
+
+pragma Foreign_Import(External_Name => "au_os_thread_mutex_lock")
+function cLock(handle: Index): Bool
+end cLock
+
+pragma Foreign_Import(External_Name => "au_os_thread_mutex_unlock")
+function cUnlock(handle: Index): Bool
+end cUnlock
+
+pragma Foreign_Import(External_Name => "au_os_thread_mutex_free")
+function cMutexFree(handle: Index): Bool
+end cMutexFree
+
+-- What the new thread is given: first the work to do, later the answer.
+union Job[T: Type, U: Type]: Linear
+    case Waiting
+        action: Fn[T, U]
+        arg: T
+    case Finished
+        result: U
+end Job
+
+record Thread[T: Type, U: Type]: Linear
+    handle: Index
+    job: Pointer[Job[T, U]]
+end Thread
+
+record Mutex[T: Type]: Linear
+    handle: Index
+    value: Pointer[T]
+end Mutex
+
+generic [T: Type]
+function box(value: T): Pointer[T]
+    let address: Address[T] := allocate()
+    case nullCheck(address) of
+        when Some(value as pointer: Pointer[T]) do
+            store(pointer, value)
+            return pointer
+        when None do
+            abort("Standard.Thread: out of memory")
+    end case
+end box
+
+generic [T: Type]
+function unbox(pointer: Pointer[T]): T
+    let value: T := load(pointer)
+    deallocate(pointer)
+    return value
+end unbox
+
+-- This is what runs in the new thread.
+generic [T: Type, U: Type]
+function run(job: Pointer[Job[T, U]]): Pointer[Job[T, U]]
+    case load(job) of
+        when Waiting(action: Fn[T, U], arg: T) do
+            let done: Job[T, U] := Finished(result => action(arg))
+            store(job, done)
+        when Finished(result: U) do
+            let again: Job[T, U] := Finished(result => result)
+            store(job, again)
+    end case
+    return job
+end run
+
+generic [T: Type, U: Type]
+function start(action: Fn[T, U], arg: T): Thread[T, U]
+    let work: Job[T, U] := Waiting(action => action, arg => arg)
+    let job: Pointer[Job[T, U]] := box(work)
+    let entry: Fn[Pointer[Job[T, U]], Pointer[Job[T, U]]] := run
+    let handle: Index := cStart(entry, job)
+    if handle = 0 then
+        abort("Standard.Thread: could not start a thread")
+    end if
+    return Thread(handle => handle, job => job)
+end start
+
+generic [T: Type, U: Type]
+function join(thread: Thread[T, U]): U
+    let { handle: Index, job: Pointer[Job[T, U]] } := thread
+    if not cJoin(handle) then
+        abort("Standard.Thread: could not join a thread")
+    end if
+    case load(job) of
+        when Finished(result: U) do
+            deallocate(job)
+            return result
+        when Waiting(action: Fn[T, U], arg: T) do
+            let again: Job[T, U] := Waiting(action => action, arg => arg)
+            store(job, again)
+            abort("Standard.Thread: the thread did not run")
+    end case
+end join
+
+generic [T: Type]
+function makeMutex(value: T): Mutex[T]
+    let handle: Index := cMutexNew()
+    if handle = 0 then
+        abort("Standard.Thread: could not make a mutex")
+    end if
+    return Mutex(handle => handle, value => box(value))
+end makeMutex
+
+function lock(handle: Index): Unit
+    if not cLock(handle) then
+        abort("Standard.Thread: could not lock a mutex")
+    end if
+    return nil
+end lock
+
+function unlock(handle: Index): Unit
+    if not cUnlock(handle) then
+        abort("Standard.Thread: could not unlock a mutex")
+    end if
+    return nil
+end unlock
+
+generic [T: Type, R: Region]
+function update(mutex: &[Mutex[T], R], change: Fn[T, T]): Unit
+    let handle: Index := mutex->handle
+    let value: Pointer[T] := mutex->value
+    lock(handle)
+    let old: T := load(value)
+    store(value, change(old))
+    unlock(handle)
+    return nil
+end update
+
+generic [T: Free, R: Region]
+function get(mutex: &[Mutex[T], R]): T
+    let handle: Index := mutex->handle
+    let value: Pointer[T] := mutex->value
+    lock(handle)
+    let copy: T := load(value)
+    unlock(handle)
+    return copy
+end get
+
+generic [T: Type]
+function destroyMutex(mutex: Mutex[T]): T
+    let { handle: Index, value: Pointer[T] } := mutex
+    if not cMutexFree(handle) then
+        abort("Standard.Thread: could not free a mutex")
+    end if
+    return unbox(value)
+end destroyMutex
