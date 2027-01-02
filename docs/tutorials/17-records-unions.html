@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your own types: records, unions and case</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Your own types: records, unions and case</h1>
+<p>This tutorial follows <a href="16-capabilities.html">Capabilities</a>. It needs no
+libraries, and you only need <a href="01-hello-world.html">Hello World</a> to start.</p>
+<h2>1. The ideas</h2>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Use</th>
+<th>Think of</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>several values kept together</td>
+<td><code>record</code></td>
+<td>a form with several boxes</td>
+</tr>
+<tr>
+<td>one of several possibilities</td>
+<td><code>union</code></td>
+<td>a multiple-choice answer</td>
+</tr>
+<tr>
+<td>to find out which one you have</td>
+<td><code>case</code></td>
+<td>"if it is this one, then..."</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Records</h2>
+<p>A point on a screen has two numbers which belong together. Save this as
+<code>Point.aum</code>:</p>
+<!-- file: Point.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Point</span><span class="p">:</span> <span class="kt">Free</span>
+    <span class="n">x</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="n">y</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Point</span>
+
+<span class="k">function</span> <span class="nf">moveRight</span><span class="p">(</span><span class="n">point</span><span class="p">:</span> <span class="n">Point</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="n">Point</span>
+    <span class="k">return</span> <span class="nf">Point</span><span class="p">(</span><span class="n">x</span> <span class="o">=&gt;</span> <span class="n">point</span><span class="p">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">steps</span><span class="p">,</span> <span class="n">y</span> <span class="o">=&gt;</span> <span class="n">point</span><span class="p">.</span><span class="n">y</span><span class="p">)</span>
+<span class="k">end</span> <span class="n">moveRight</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">start</span><span class="p">:</span> <span class="n">Point</span> <span class="o">:=</span> <span class="nf">Point</span><span class="p">(</span><span class="n">x</span> <span class="o">=&gt;</span> <span class="m">2</span><span class="p">,</span> <span class="n">y</span> <span class="o">=&gt;</span> <span class="m">5</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">now</span><span class="p">:</span> <span class="n">Point</span> <span class="o">:=</span> <span class="nf">moveRight</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="m">10</span><span class="p">)</span>
+    <span class="n">now</span><span class="p">.</span><span class="n">y</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"start: "</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="n">start</span><span class="p">.</span><span class="n">x</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">", "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">start</span><span class="p">.</span><span class="n">y</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">"now: "</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="n">now</span><span class="p">.</span><span class="n">x</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">", "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">now</span><span class="p">.</span><span class="n">y</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Run it from the <code>austral-c</code> directory:</p>
+<pre><code>./austral-c compile Point.aum --entrypoint=Point:main --output=point
+./point
+</code></pre>
+<p>Output:</p>
+<pre><code>start: 2, 5
+now: 12, 0
+</code></pre>
+<ul>
+<li><code>record Point: Free</code> declares the type. Each line inside is a <strong>field</strong>, with a
+  name and a type. <code>Free</code> means it can be copied and ignored like a number.</li>
+<li><code>Point(x =&gt; 2, y =&gt; 5)</code> makes one. Every field must be given.</li>
+<li><code>point.x</code> reads a field.</li>
+<li><code>now.y := 0</code> changes a field. This needs <code>var</code>.</li>
+<li><code>moveRight</code> was given a copy, so <code>start</code> is unchanged.</li>
+</ul>
+<h2>3. Unions</h2>
+<p>A shape is a square, <strong>or</strong> a rectangle, <strong>or</strong> nothing at all. Each choice is
+called a <strong>case</strong>, and each can carry its own fields. Save this as <code>Shape.aum</code>:</p>
+<!-- file: Shape.aum -->
+<div class="code"><pre><span></span><span class="k">union</span> <span class="n">Shape</span><span class="p">:</span> <span class="kt">Free</span>
+    <span class="k">case</span> <span class="n">Square</span>
+        <span class="n">side</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="k">case</span> <span class="n">Rectangle</span>
+        <span class="n">width</span><span class="p">:</span> <span class="kt">Int32</span>
+        <span class="n">height</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="k">case</span> <span class="n">Nothing</span>
+<span class="k">end</span> <span class="n">Shape</span>
+
+<span class="k">function</span> <span class="nf">area</span><span class="p">(</span><span class="n">shape</span><span class="p">:</span> <span class="n">Shape</span><span class="p">):</span> <span class="kt">Int32</span>
+    <span class="k">case</span> <span class="n">shape</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Square</span><span class="p">(</span><span class="n">side</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="n">side</span> <span class="o">*</span> <span class="n">side</span>
+        <span class="k">when</span> <span class="nf">Rectangle</span><span class="p">(</span><span class="n">width</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="n">width</span> <span class="o">*</span> <span class="n">height</span>
+        <span class="k">when</span> <span class="n">Nothing</span> <span class="k">do</span>
+            <span class="k">return</span> <span class="m">0</span>
+    <span class="k">end</span> <span class="k">case</span>
+<span class="k">end</span> <span class="n">area</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">area</span><span class="p">(</span><span class="nf">Square</span><span class="p">(</span><span class="n">side</span> <span class="o">=&gt;</span> <span class="m">3</span><span class="p">)))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">area</span><span class="p">(</span><span class="nf">Rectangle</span><span class="p">(</span><span class="n">width</span> <span class="o">=&gt;</span> <span class="m">4</span><span class="p">,</span> <span class="n">height</span> <span class="o">=&gt;</span> <span class="m">5</span><span class="p">)))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">area</span><span class="p">(</span><span class="nf">Nothing</span><span class="p">()))</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Shape.aum --entrypoint=Shape:main --output=shape
+./shape
+</code></pre>
+<p>Output:</p>
+<pre><code>9
+20
+0
+</code></pre>
+<ul>
+<li><code>Square(side =&gt; 3)</code> makes a <code>Shape</code>. A case with no fields still needs
+  brackets: <code>Nothing()</code>.</li>
+<li><code>case shape of</code> looks at which one it is. Each <code>when</code> names a case and its
+  fields, with their types.</li>
+<li>The fields of a case can only be reached inside its <code>when</code>. So you cannot ask
+  a square for its height by mistake.</li>
+</ul>
+<p>The compiler insists that every case has a <code>when</code>. Delete the two lines for
+<code>Nothing</code>:</p>
+<pre><code>`case` is not exhaustive.
+</code></pre>
+<p>This is a great help later. Add a new shape to the union, and the compiler shows
+you each <code>case</code> which must now deal with it.</p>
+<h2>4. Maybe there is no answer: Option</h2>
+<p>What is 20 divided by 0? There is no answer. Austral has a ready-made union for
+this, <code>Option</code>, with two cases: <code>Some</code>, carrying a value, and <code>None</code>, carrying
+nothing. Save this as <code>Divide.aum</code>:</p>
+<!-- file: Divide.aum -->
+<div class="code"><pre><span></span><span class="k">function</span> <span class="nf">divide</span><span class="p">(</span><span class="n">top</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">,</span> <span class="n">bottom</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Int32</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">bottom</span> <span class="o">=</span> <span class="m">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">None</span><span class="p">()</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="o">=&gt;</span> <span class="n">top</span> <span class="o">/</span> <span class="n">bottom</span><span class="p">)</span>
+<span class="k">end</span> <span class="n">divide</span>
+
+<span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">answer</span><span class="p">:</span> <span class="kt">Option</span><span class="p">[</span><span class="kt">Int32</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="n">answer</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"You cannot divide by zero."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">show</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">show</span><span class="p">(</span><span class="nf">divide</span><span class="p">(</span><span class="m">20</span><span class="p">,</span> <span class="m">4</span><span class="p">))</span>
+    <span class="nf">show</span><span class="p">(</span><span class="nf">divide</span><span class="p">(</span><span class="m">20</span><span class="p">,</span> <span class="m">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Divide.aum --entrypoint=Divide:main --output=divide
+./divide
+</code></pre>
+<p>Output:</p>
+<pre><code>5
+You cannot divide by zero.
+</code></pre>
+<p><code>Option[Int32]</code> means "perhaps an <code>Int32</code>". You cannot use it as a number by
+accident: writing <code>divide(20, 4) + 1</code> gives</p>
+<pre><code>Arithmetic needs numbers, not Option[Int32].
+</code></pre>
+<p>You have to use <code>case</code>, and so you have to say what happens when there is
+nothing.</p>
+<h2>5. Why not: Either</h2>
+<p><code>None</code> does not say what went wrong. <code>Either</code> has two cases, <code>Left</code> and <code>Right</code>,
+which both carry a value. By custom <code>Left</code> is the problem and <code>Right</code> is the
+good answer. Save this as <code>Seat.aum</code>:</p>
+<!-- file: Seat.aum -->
+<div class="code"><pre><span></span><span class="k">union</span> <span class="n">Booking</span><span class="p">:</span> <span class="kt">Free</span>
+    <span class="k">case</span> <span class="n">Seat</span>
+        <span class="n">number</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="k">case</span> <span class="n">Refused</span>
+        <span class="n">reason</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span>
+<span class="k">end</span> <span class="n">Booking</span>
+
+<span class="k">function</span> <span class="nf">book</span><span class="p">(</span><span class="n">wanted</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="n">Either</span><span class="p">[</span><span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">],</span> <span class="kt">Int32</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">wanted</span> <span class="o">&gt;</span> <span class="m">100</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="o">=&gt;</span> <span class="s">"No such seat."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="o">=&gt;</span> <span class="n">wanted</span><span class="p">)</span>
+<span class="k">end</span> <span class="n">book</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">case</span> <span class="nf">book</span><span class="p">(</span><span class="m">7</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="k">as</span> <span class="n">why</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">])</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">why</span><span class="p">)</span>
+        <span class="k">when</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="k">as</span> <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">case</span> <span class="nf">book</span><span class="p">(</span><span class="m">700</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Left</span><span class="p">(</span><span class="n">left</span> <span class="k">as</span> <span class="n">why</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">])</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">why</span><span class="p">)</span>
+        <span class="k">when</span> <span class="nf">Right</span><span class="p">(</span><span class="n">right</span> <span class="k">as</span> <span class="n">seat</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Seat.aum --entrypoint=Seat:main --output=seat
+./seat
+</code></pre>
+<p>Output:</p>
+<pre><code>7
+No such seat.
+</code></pre>
+<p><code>Left(left as why: ...)</code> takes the field called <code>left</code> and gives it the name
+<code>why</code>. Use <code>as</code> whenever a clearer name helps, or when the field's name is
+already taken.</p>
+<h2>6. Try breaking it</h2>
+<p>Make one change to <code>Point.aum</code> at a time.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Write <code>now.z := 0</code></td>
+<td><code>`Point` has no field named `z`.</code></td>
+</tr>
+<tr>
+<td>Make a <code>Point</code> with only <code>x =&gt; 1</code></td>
+<td><code>`Point` expects 2 arguments, got 1.</code></td>
+</tr>
+<tr>
+<td>Write <code>let now</code> instead of <code>var now</code></td>
+<td><code>Cannot borrow the immutable variable `now` mutably.</code></td>
+</tr>
+</tbody>
+</table>
+<p>The last message means "you are trying to change something declared with <code>let</code>".</p>
+<h2>7. Records and unions which are linear</h2>
+<p>The examples here are <code>Free</code>. If a record or a union holds a linear value, it
+must be <code>Linear</code> too, and then it must be used exactly once. See
+<a href="15-linear-types.html">Linear types, gently</a>.</p>
+</body></html>

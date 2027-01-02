@@ -1,0 +1,22 @@
+function divide(top: Int32, bottom: Int32): Option[Int32]
+    if bottom = 0 then
+        return None()
+    end if
+    return Some(value => top / bottom)
+end divide
+
+function show(answer: Option[Int32]): Unit
+    case answer of
+        when Some(value: Int32) do
+            printLn(value)
+        when None do
+            printLn("You cannot divide by zero.")
+    end case
+    return nil
+end show
+
+function main(): ExitCode
+    show(divide(20, 4))
+    show(divide(20, 0))
+    return ExitSuccess()
+end main

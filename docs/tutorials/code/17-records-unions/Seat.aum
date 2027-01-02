@@ -1,0 +1,29 @@
+union Booking: Free
+    case Seat
+        number: Int32
+    case Refused
+        reason: Span[Nat8, Static]
+end Booking
+
+function book(wanted: Int32): Either[Span[Nat8, Static], Int32]
+    if wanted > 100 then
+        return Left(left => "No such seat.")
+    end if
+    return Right(right => wanted)
+end book
+
+function main(): ExitCode
+    case book(7) of
+        when Left(left as why: Span[Nat8, Static]) do
+            printLn(why)
+        when Right(right as seat: Int32) do
+            printLn(seat)
+    end case
+    case book(700) of
+        when Left(left as why: Span[Nat8, Static]) do
+            printLn(why)
+        when Right(right as seat: Int32) do
+            printLn(seat)
+    end case
+    return ExitSuccess()
+end main

@@ -269,3 +269,5 @@ one yourself in `Door.aum`, with `BellKey(unused => nil)` in place of
   the places where it talks to the system.
 * **A key is not a sandbox.** It limits what Austral code can ask for. It does
   not limit what the system lets your program do.
+
+Next: [Your own types](17-records-unions.md).

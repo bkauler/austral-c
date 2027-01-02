@@ -1,0 +1,26 @@
+union Shape: Free
+    case Square
+        side: Int32
+    case Rectangle
+        width: Int32
+        height: Int32
+    case Nothing
+end Shape
+
+function area(shape: Shape): Int32
+    case shape of
+        when Square(side: Int32) do
+            return side * side
+        when Rectangle(width: Int32, height: Int32) do
+            return width * height
+        when Nothing do
+            return 0
+    end case
+end area
+
+function main(): ExitCode
+    printLn(area(Square(side => 3)))
+    printLn(area(Rectangle(width => 4, height => 5)))
+    printLn(area(Nothing()))
+    return ExitSuccess()
+end main

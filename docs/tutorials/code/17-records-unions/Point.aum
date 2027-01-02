@@ -1,0 +1,23 @@
+record Point: Free
+    x: Int32
+    y: Int32
+end Point
+
+function moveRight(point: Point, steps: Int32): Point
+    return Point(x => point.x + steps, y => point.y)
+end moveRight
+
+function main(): ExitCode
+    let start: Point := Point(x => 2, y => 5)
+    var now: Point := moveRight(start, 10)
+    now.y := 0
+    print("start: ")
+    print(start.x)
+    print(", ")
+    printLn(start.y)
+    print("now: ")
+    print(now.x)
+    print(", ")
+    printLn(now.y)
+    return ExitSuccess()
+end main
