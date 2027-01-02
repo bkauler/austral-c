@@ -1,0 +1,26 @@
+import Standard.Thread (Thread, start, join)
+
+record Range: Free
+    first: Int32
+    last: Int32
+end Range
+
+function add(range: Range): Int32
+    let { first: Int32, last: Int32 } := range
+    var total: Int32 := 0
+    var i: Int32 := first
+    while i <= last do
+        total := total + i
+        i := i + 1
+    end while
+    return total
+end add
+
+function main(): ExitCode
+    let low: Thread[Range, Int32] := start(add, Range(first => 1, last => 10))
+    let high: Thread[Range, Int32] := start(add, Range(first => 11, last => 20))
+    let a: Int32 := join(low)
+    let b: Int32 := join(high)
+    printLn(a + b)
+    return ExitSuccess()
+end main

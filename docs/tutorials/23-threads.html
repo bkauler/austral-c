@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Threads</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Threads</h1>
+<p>This tutorial follows <a href="22-borrowing.html">Borrowing and regions</a>. Read
+<a href="15-linear-types.html">Linear types, gently</a> first if you have not.</p>
+<p>A program normally does one thing at a time. A <strong>thread</strong> lets it do another
+thing alongside. The library <code>Standard.Thread</code> uses the threads of your C
+library (glibc, musl or dietlibc).</p>
+<h2>1. Start and join</h2>
+<p><code>start</code> runs a function in a new thread. <code>join</code> waits for the thread to finish
+and gives you what the function returned. Save this as <code>First.aum</code>:</p>
+<!-- file: First.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Thread</span> <span class="p">(</span><span class="n">Thread</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">join</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">square</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span>
+    <span class="k">return</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n</span>
+<span class="k">end</span> <span class="n">square</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">worker</span><span class="p">:</span> <span class="n">Thread</span><span class="p">[</span><span class="kt">Int32</span><span class="p">,</span> <span class="kt">Int32</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">start</span><span class="p">(</span><span class="n">square</span><span class="p">,</span> <span class="m">12</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"The thread is working."</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">join</span><span class="p">(</span><span class="n">worker</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Compile it together with the library, then run it. <code>$S</code> is a short name for the
+folder of the standard library in your copy of austral-c:</p>
+<pre><code>S=standard/src
+./austral-c compile $S/Thread.aui,$S/Thread.aum First.aum --entrypoint=First:main --output=first
+./first
+</code></pre>
+<p>Output:</p>
+<pre><code>The thread is working.
+144
+</code></pre>
+<p>Read <code>Thread[Int32, Int32]</code> as "a thread which takes an <code>Int32</code> and returns an
+<code>Int32</code>".</p>
+<h2>2. Giving a thread more than one value</h2>
+<p>The function a thread runs takes <strong>one</strong> value. If you need more, put them in a
+record. This program also runs two threads at once. Save it as <code>Sums.aum</code>:</p>
+<!-- file: Sums.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Thread</span> <span class="p">(</span><span class="n">Thread</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">join</span><span class="p">)</span>
+
+<span class="k">record</span> <span class="n">Range</span><span class="p">:</span> <span class="kt">Free</span>
+    <span class="n">first</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="n">last</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Range</span>
+
+<span class="k">function</span> <span class="nf">add</span><span class="p">(</span><span class="n">range</span><span class="p">:</span> <span class="n">Range</span><span class="p">):</span> <span class="kt">Int32</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">first</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">,</span> <span class="n">last</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">range</span>
+    <span class="k">var</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="n">first</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">last</span> <span class="k">do</span>
+        <span class="n">total</span> <span class="o">:=</span> <span class="n">total</span> <span class="o">+</span> <span class="n">i</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="n">total</span>
+<span class="k">end</span> <span class="n">add</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">low</span><span class="p">:</span> <span class="n">Thread</span><span class="p">[</span><span class="n">Range</span><span class="p">,</span> <span class="kt">Int32</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">start</span><span class="p">(</span><span class="n">add</span><span class="p">,</span> <span class="nf">Range</span><span class="p">(</span><span class="n">first</span> <span class="o">=&gt;</span> <span class="m">1</span><span class="p">,</span> <span class="n">last</span> <span class="o">=&gt;</span> <span class="m">10</span><span class="p">))</span>
+    <span class="k">let</span> <span class="n">high</span><span class="p">:</span> <span class="n">Thread</span><span class="p">[</span><span class="n">Range</span><span class="p">,</span> <span class="kt">Int32</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">start</span><span class="p">(</span><span class="n">add</span><span class="p">,</span> <span class="nf">Range</span><span class="p">(</span><span class="n">first</span> <span class="o">=&gt;</span> <span class="m">11</span><span class="p">,</span> <span class="n">last</span> <span class="o">=&gt;</span> <span class="m">20</span><span class="p">))</span>
+    <span class="k">let</span> <span class="n">a</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">join</span><span class="p">(</span><span class="n">low</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">b</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">join</span><span class="p">(</span><span class="n">high</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile $S/Thread.aui,$S/Thread.aum Sums.aum --entrypoint=Sums:main --output=sums
+./sums
+</code></pre>
+<p>Output:</p>
+<pre><code>210
+</code></pre>
+<p>The two threads may run in either order, or at the same time. The answers come
+back in the order you <code>join</code> them.</p>
+<h2>3. Sharing a value: the mutex</h2>
+<p>Suppose two threads add to the same counter. If both read 5 at the same moment,
+both write 6, and one addition is lost. A <strong>mutex</strong> stops this: only one thread
+at a time may use the value inside it.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>makeMutex(value)</code></td>
+<td>puts the value inside a new mutex</td>
+</tr>
+<tr>
+<td><code>update(mutex, change)</code></td>
+<td>locks, replaces the value with <code>change(value)</code>, unlocks</td>
+</tr>
+<tr>
+<td><code>get(mutex)</code></td>
+<td>locks, copies the value, unlocks</td>
+</tr>
+<tr>
+<td><code>destroyMutex(mutex)</code></td>
+<td>finishes with the mutex and returns the value</td>
+</tr>
+</tbody>
+</table>
+<p>You never lock or unlock by hand, so you cannot forget to. Save this as
+<code>Counter.aum</code>:</p>
+<!-- file: Counter.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Thread</span> <span class="p">(</span><span class="n">Thread</span><span class="p">,</span> <span class="n">Mutex</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">join</span><span class="p">,</span> <span class="n">makeMutex</span><span class="p">,</span> <span class="n">update</span><span class="p">,</span> <span class="n">get</span><span class="p">,</span> <span class="n">destroyMutex</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">addOne</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span>
+    <span class="k">return</span> <span class="n">n</span> <span class="o">+</span> <span class="m">1</span>
+<span class="k">end</span> <span class="n">addOne</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">count</span><span class="p">(</span><span class="n">counter</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Mutex</span><span class="p">[</span><span class="kt">Int32</span><span class="p">],</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="m">10000</span> <span class="k">do</span>
+        <span class="nf">update</span><span class="p">(</span><span class="n">counter</span><span class="p">,</span> <span class="n">addOne</span><span class="p">)</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">count</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">counter</span><span class="p">:</span> <span class="n">Mutex</span><span class="p">[</span><span class="kt">Int32</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">makeMutex</span><span class="p">(</span><span class="m">0</span><span class="p">)</span>
+    <span class="k">borrow</span> <span class="n">shared</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Mutex</span><span class="p">[</span><span class="kt">Int32</span><span class="p">],</span> <span class="n">R</span><span class="p">]</span> <span class="o">:=</span> <span class="o">&amp;</span><span class="n">counter</span> <span class="k">do</span>
+        <span class="k">let</span> <span class="n">action</span><span class="p">:</span> <span class="n">Fn</span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Mutex</span><span class="p">[</span><span class="kt">Int32</span><span class="p">],</span> <span class="n">R</span><span class="p">],</span> <span class="kt">Unit</span><span class="p">]</span> <span class="o">:=</span> <span class="n">count</span>
+        <span class="k">let</span> <span class="n">one</span><span class="p">:</span> <span class="n">Thread</span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Mutex</span><span class="p">[</span><span class="kt">Int32</span><span class="p">],</span> <span class="n">R</span><span class="p">],</span> <span class="kt">Unit</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">start</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">shared</span><span class="p">)</span>
+        <span class="k">let</span> <span class="n">two</span><span class="p">:</span> <span class="n">Thread</span><span class="p">[</span><span class="o">&amp;</span><span class="p">[</span><span class="n">Mutex</span><span class="p">[</span><span class="kt">Int32</span><span class="p">],</span> <span class="n">R</span><span class="p">],</span> <span class="kt">Unit</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">start</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">shared</span><span class="p">)</span>
+        <span class="nf">join</span><span class="p">(</span><span class="n">one</span><span class="p">)</span>
+        <span class="nf">join</span><span class="p">(</span><span class="n">two</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="nf">get</span><span class="p">(</span><span class="n">shared</span><span class="p">))</span>
+    <span class="k">end</span> <span class="k">borrow</span>
+    <span class="k">let</span> <span class="n">last</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="nf">destroyMutex</span><span class="p">(</span><span class="n">counter</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile $S/Thread.aui,$S/Thread.aum Counter.aum --entrypoint=Counter:main --output=counter
+./counter
+</code></pre>
+<p>Output:</p>
+<pre><code>20000
+</code></pre>
+<p>What is new here:</p>
+<ul>
+<li>Both threads are lent the <strong>same</strong> mutex, with <code>&amp;counter</code>. It is a reading
+  loan, which may be given out many times.</li>
+<li><code>count</code> works for any region, so it is <code>generic</code>. To hand it to <code>start</code>, first
+  name it with its full type, as <code>action</code> does.</li>
+<li>The loan must outlast the threads, so both are joined before <code>end borrow</code>.</li>
+</ul>
+<h2>4. Mistakes the compiler catches</h2>
+<p>Delete <code>join(two)</code> from <code>Counter.aum</code>:</p>
+<pre><code>The linear variable `two` is never consumed.
+</code></pre>
+<p>Delete <code>printLn(join(worker))</code> from <code>First.aum</code>:</p>
+<pre><code>`worker` is not consumed before this return.
+</code></pre>
+<p>A thread is a linear value, so you cannot forget to wait for it. In the same way
+you cannot forget <code>destroyMutex</code>.</p>
+<h2>5. Mistakes it does not catch</h2>
+<p><strong>Do not give a thread a changing loan (<code>&amp;!</code>), a <code>Span</code> or a <code>Pointer</code>.</strong> The
+compiler allows it, but the rest of your program could then use the same memory
+at the same moment. Give a thread its own value, or a mutex.</p>
+<p>Also:</p>
+<ul>
+<li><code>change</code> in <code>update</code> takes only the old value. There is no way yet to pass it
+  something extra, such as "add this number".</li>
+<li>Output from two threads can appear in any order.</li>
+<li>If you use GTK, call it from one thread only.</li>
+</ul>
+<h2>6. Other C libraries</h2>
+<p>The same programs work with musl and dietlibc. Choose the compiler with <code>CC</code>:</p>
+<pre><code>CC="musl-gcc -static" ./austral-c compile ...
+CC="diet -Os gcc" ./austral-c compile ...
+</code></pre>
+<p>You do not need to add <code>-lpthread</code>; austral-c does it.</p>
+</body></html>

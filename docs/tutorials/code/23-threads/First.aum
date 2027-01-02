@@ -1,0 +1,12 @@
+import Standard.Thread (Thread, start, join)
+
+function square(n: Int32): Int32
+    return n * n
+end square
+
+function main(): ExitCode
+    let worker: Thread[Int32, Int32] := start(square, 12)
+    printLn("The thread is working.")
+    printLn(join(worker))
+    return ExitSuccess()
+end main

@@ -5,7 +5,7 @@ for anyone else who joins.
 
 ## How we work
 
-- The assistant sends numbered `git format-patch` files (next: 0057). Apply with
+- The assistant sends numbered `git format-patch` files (next: 0058). Apply with
   `git am 00NN-Name.patch`, then `make` if the compiler changed, then push.
 - Keep each step small, and deliver something to push as soon as it works.
 - Prefer pure Austral to C, except where the operating system needs C.
@@ -53,9 +53,12 @@ tracked files.
 ## Standard.Thread
 
 Start, join, and a mutex which owns its data. It declares the pthread functions
-by hand in `os_thread_helpers`. Still open: a tutorial; condition variables; and
+by hand in `os_thread_helpers`. Tutorial 23 covers it. Still open: condition variables; and
 nothing stops a mutable reference, `Span` or `Pointer` being given to a thread.
 
 ## On hold
+
+The File and Filesystem C helpers do not compile with dietlibc (`truncate`,
+`st_atim`); not yet looked into.
 
 Recursive delete in the file library, and a NiGui port.
