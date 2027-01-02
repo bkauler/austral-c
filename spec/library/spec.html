@@ -703,7 +703,8 @@ href="#Standard-IO-Filesystem-errorMessage">errorMessage</a>, <a
 href="#Standard-IO-Filesystem-fileInfo">fileInfo</a>, <a
 href="#Standard-IO-Filesystem-lastError">lastError</a>, <a
 href="#Standard-IO-Filesystem-makeDirectory">makeDirectory</a>, <a
-href="#Standard-IO-Filesystem-openDirectory">openDirectory</a>, <a
+href="#Standard-IO-Filesystem-makeTemporaryDirectory">makeTemporaryDirectory</a>,
+<a href="#Standard-IO-Filesystem-openDirectory">openDirectory</a>, <a
 href="#Standard-IO-Filesystem-readEntry">readEntry</a>, <a
 href="#Standard-IO-Filesystem-removeDirectory">removeDirectory</a>, <a
 href="#Standard-IO-Filesystem-resizeFile">resizeFile</a>, <a
@@ -771,6 +772,13 @@ change it.</p>
 function makeDirectory(fs: &amp;![FilesystemCapability, R], path: Span[Nat8, P]): Bool</code></pre>
 <p>Make a new directory. False if it cannot, for example because the
 name is already in use.</p>
+<p><a id="Standard-IO-Filesystem-makeTemporaryDirectory"></a></p>
+<h4 id="maketemporarydirectory">makeTemporaryDirectory</h4>
+<pre class="austral"><code>generic [R: Region]
+function makeTemporaryDirectory(fs: &amp;![FilesystemCapability, R]): Option[ByteString]</code></pre>
+<p>Make a new, empty directory in /tmp which only this user can use, and
+return its path. Remove it with removeDirectory when you have
+finished.</p>
 <p><a id="Standard-IO-Filesystem-openDirectory"></a></p>
 <h4 id="opendirectory">openDirectory</h4>
 <pre class="austral"><code>generic [R: Region, P: Region]
@@ -1037,10 +1045,14 @@ Process.aui,Process.aum</code></pre>
 <p><strong>Functions:</strong> <a
 href="#Standard-Process-acquireProcesses">acquireProcesses</a>, <a
 href="#Standard-Process-addArgument">addArgument</a>, <a
+href="#Standard-Process-capture">capture</a>, <a
 href="#Standard-Process-destroyCommand">destroyCommand</a>, <a
+href="#Standard-Process-getEnvironment">getEnvironment</a>, <a
 href="#Standard-Process-makeCommand">makeCommand</a>, <a
+href="#Standard-Process-programPath">programPath</a>, <a
 href="#Standard-Process-releaseProcesses">releaseProcesses</a>, <a
-href="#Standard-Process-run">run</a></p>
+href="#Standard-Process-run">run</a>, <a
+href="#Standard-Process-setEnvironment">setEnvironment</a></p>
 <h3 id="types-in-standardprocess">Types in Standard.Process</h3>
 <p><a id="Standard-Process-ProcessCapability"></a></p>
 <h4 id="processcapability">ProcessCapability</h4>
@@ -1075,16 +1087,37 @@ function acquireProcesses(root: &amp;![RootCapability, R]): ProcessCapability</c
 <pre class="austral"><code>generic [R: Region, A: Region]
 function addArgument(command: &amp;![Command, R], argument: Span[Nat8, A]): Unit</code></pre>
 <p>Add one argument to the end of the command.</p>
+<p><a id="Standard-Process-capture"></a></p>
+<h4 id="capture">capture</h4>
+<pre class="austral"><code>generic [R: Region, C: Region, O: Region]
+function capture(processes: &amp;![ProcessCapability, R], command: &amp;[Command, C], output: &amp;![Buffer[Nat8], O]): RunResult</code></pre>
+<p>Like <code>run</code>, but what the program writes to its standard
+output is added to the end of <code>output</code> instead of being
+shown. It waits for the program itself, not for anything it leaves
+running in the background.</p>
 <p><a id="Standard-Process-destroyCommand"></a></p>
 <h4 id="destroycommand">destroyCommand</h4>
 <pre class="austral"><code>function destroyCommand(command: Command): Unit</code></pre>
 <p>Free a command when you have finished with it.</p>
+<p><a id="Standard-Process-getEnvironment"></a></p>
+<h4 id="getenvironment">getEnvironment</h4>
+<pre class="austral"><code>generic [R: Region, N: Region, O: Region]
+function getEnvironment(processes: &amp;![ProcessCapability, R], name: Span[Nat8, N], value: &amp;![Buffer[Nat8], O]): Bool</code></pre>
+<p>Add the value of one of this program's environment variables to the
+end of <code>value</code>. False if there is no such variable.</p>
 <p><a id="Standard-Process-makeCommand"></a></p>
 <h4 id="makecommand">makeCommand</h4>
 <pre class="austral"><code>generic [P: Region]
 function makeCommand(program: Span[Nat8, P]): Command</code></pre>
 <p>Start a command which will run <code>program</code>. Add its
 arguments with addArgument.</p>
+<p><a id="Standard-Process-programPath"></a></p>
+<h4 id="programpath">programPath</h4>
+<pre class="austral"><code>generic [R: Region, O: Region]
+function programPath(processes: &amp;![ProcessCapability, R], path: &amp;![Buffer[Nat8], O]): Bool</code></pre>
+<p>Add the full path of the running program to the end of
+<code>path</code>, so that it can be run again. False if it cannot be
+found. Linux only.</p>
 <p><a id="Standard-Process-releaseProcesses"></a></p>
 <h4 id="releaseprocesses">releaseProcesses</h4>
 <pre class="austral"><code>function releaseProcesses(processes: ProcessCapability): Unit</code></pre>
@@ -1095,6 +1128,13 @@ arguments with addArgument.</p>
 function run(processes: &amp;![ProcessCapability, R], command: &amp;[Command, C]): RunResult</code></pre>
 <p>Run the command and wait for it to finish. A command can be run
 again.</p>
+<p><a id="Standard-Process-setEnvironment"></a></p>
+<h4 id="setenvironment">setEnvironment</h4>
+<pre class="austral"><code>generic [R: Region, N: Region, V: Region]
+function setEnvironment(command: &amp;![Command, R], name: Span[Nat8, N], value: Span[Nat8, V]): Unit</code></pre>
+<p>Give the program run by <code>command</code> an environment variable,
+besides those it inherits. A name containing <code>=</code>, or a zero
+byte in either, makes the command NotStarted.</p>
 <p><a id="Standard-Regex"></a></p>
 <h2 id="standardregex">Standard.Regex</h2>
 <p>Regular expressions over bytes. The pattern syntax follows
@@ -1646,177 +1686,185 @@ href="#Standard-Process-acquireProcesses">acquireProcesses</a></td>
 <td>Standard.ByteString</td>
 </tr>
 <tr class="even">
+<td><a href="#Standard-Process-capture">capture</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="odd">
 <td><a href="#Standard-IO-Filesystem-changeOwner">changeOwner</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Utf8-characterCount">characterCount</a></td>
 <td>Standard.Utf8</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-IO-Filesystem-closeDirectory">closeDirectory</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-closeInput">closeInput</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-closeOutput">closeOutput</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Serial-closeSerial">closeSerial</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Process-Command">Command</a></td>
 <td>Standard.Process</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-compare">compare</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Regex-compileRegex">compileRegex</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-contains">contains</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Utf8-decodeAt">decodeAt</a></td>
 <td>Standard.Utf8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-ByteString-destroyByteString">destroyByteString</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Process-destroyCommand">destroyCommand</a></td>
 <td>Standard.Process</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-destroyEmpty">destroyEmpty</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-Table-destroyEmptyTable">destroyEmptyTable</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-destroyFree">destroyFree</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Regex-destroyRegex">destroyRegex</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-destroyTable">destroyTable</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Filesystem-Directory">Directory</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Serial-discardInput">discardInput</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Utf8-encode">encode</a></td>
 <td>Standard.Utf8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-endsWith">endsWith</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Table-entryCount">entryCount</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Order-equal">equal</a></td>
 <td>Standard.Order</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-equal">equal</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Equality-Equality">Equality</a></td>
 <td>Standard.Equality</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Filesystem-errorMessage">errorMessage</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-field">field</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-fieldCount">fieldCount</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Filesystem-FileInfo">FileInfo</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Filesystem-fileInfo">fileInfo</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Filesystem-FileKind">FileKind</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-IO-File-FilesystemCapability">FilesystemCapability</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-fill">fill</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-StringBuilder-finalize">finalize</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-find">find</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-findFrom">findFrom</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-formatInt">formatInt</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-ByteString-fromByteBuffer">fromByteBuffer</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-fromLiteral">fromLiteral</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Regex-fullMatch">fullMatch</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-get">get</a></td>
 <td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Process-getEnvironment">getEnvironment</a></td>
+<td>Standard.Process</td>
 </tr>
 <tr class="even">
 <td><a href="#Standard-Table-getOr">getOr</a></td>
@@ -1926,94 +1974,103 @@ href="#Standard-StringBuilder-makeStringBuilder">makeStringBuilder</a></td>
 <td>Standard.Table</td>
 </tr>
 <tr class="even">
+<td><a
+href="#Standard-IO-Filesystem-makeTemporaryDirectory">makeTemporaryDirectory</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
 <td><a href="#Standard-Buffer-map">map</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Regex-Match">Match</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-matches">matches</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Utf8-matchesUtf8">matchesUtf8</a></td>
 <td>Standard.Utf8</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-nth">nth</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-nth">nth</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-openAppend">openAppend</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-IO-Filesystem-openDirectory">openDirectory</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-openNew">openNew</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-openRead">openRead</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Serial-openSerial">openSerial</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-openWrite">openWrite</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Order-Ordering">Ordering</a></td>
 <td>Standard.Order</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-OutputFile">OutputFile</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Tuples-Pair">Pair</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-parseInt">parseInt</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-Equality-PartialEquality">PartialEquality</a></td>
 <td>Standard.Equality</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Order-PartialOrder">PartialOrder</a></td>
 <td>Standard.Order</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Order-PartialOrdering">PartialOrdering</a></td>
 <td>Standard.Order</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-positionInput">positionInput</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-positionOutput">positionOutput</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-Process-ProcessCapability">ProcessCapability</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Process-programPath">programPath</a></td>
 <td>Standard.Process</td>
 </tr>
 <tr class="even">
@@ -2178,122 +2235,126 @@ href="#Standard-IO-Serial-SerialCapability">SerialCapability</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
 <tr class="odd">
+<td><a href="#Standard-Process-setEnvironment">setEnvironment</a></td>
+<td>Standard.Process</td>
+</tr>
+<tr class="even">
 <td><a
 href="#Standard-IO-Filesystem-setPermissions">setPermissions</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-slice">slice</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Terminal-StandardError">StandardError</a></td>
 <td>Standard.IO.Terminal</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Terminal-StandardInput">StandardInput</a></td>
 <td>Standard.IO.Terminal</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-IO-Terminal-StandardOutput">StandardOutput</a></td>
 <td>Standard.IO.Terminal</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-startsWith">startsWith</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Box-storeFree">storeFree</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-storeNth">storeNth</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-storeNth">storeNth</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-StringBuilder-StringBuilder">StringBuilder</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-swapIndex">swapIndex</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-swapNth">swapNth</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-swapTransform">swapTransform</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Table-Table">Table</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-IO-TerminalCapability">TerminalCapability</a></td>
 <td>Standard.IO</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Order-TotalOrder">TotalOrder</a></td>
 <td>Standard.Order</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-trim">trim</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Tuples-Triple">Triple</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Tuples-Tuple4">Tuple4</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Tuples-Tuple5">Tuple5</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Tuples-Tuple6">Tuple6</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Box-unbox">unbox</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Box-unboxReadRef">unboxReadRef</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Utf8-Utf8Char">Utf8Char</a></td>
 <td>Standard.Utf8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-valueAt">valueAt</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-StringBuilder-writeByte">writeByte</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-writeLine">writeLine</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-StringBuilder-writeString">writeString</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-writeText">writeText</a></td>
 <td>Standard.IO.File</td>
 </tr>

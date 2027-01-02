@@ -1018,7 +1018,7 @@ Unix-like systems only.
     IO/File.aui,IO/File.aum
     IO/Filesystem.aui,IO/Filesystem.aum
 
-**Functions:** [changeOwner](#Standard-IO-Filesystem-changeOwner), [closeDirectory](#Standard-IO-Filesystem-closeDirectory), [errorMessage](#Standard-IO-Filesystem-errorMessage), [fileInfo](#Standard-IO-Filesystem-fileInfo), [lastError](#Standard-IO-Filesystem-lastError), [makeDirectory](#Standard-IO-Filesystem-makeDirectory), [openDirectory](#Standard-IO-Filesystem-openDirectory), [readEntry](#Standard-IO-Filesystem-readEntry), [removeDirectory](#Standard-IO-Filesystem-removeDirectory), [resizeFile](#Standard-IO-Filesystem-resizeFile), [setPermissions](#Standard-IO-Filesystem-setPermissions)
+**Functions:** [changeOwner](#Standard-IO-Filesystem-changeOwner), [closeDirectory](#Standard-IO-Filesystem-closeDirectory), [errorMessage](#Standard-IO-Filesystem-errorMessage), [fileInfo](#Standard-IO-Filesystem-fileInfo), [lastError](#Standard-IO-Filesystem-lastError), [makeDirectory](#Standard-IO-Filesystem-makeDirectory), [makeTemporaryDirectory](#Standard-IO-Filesystem-makeTemporaryDirectory), [openDirectory](#Standard-IO-Filesystem-openDirectory), [readEntry](#Standard-IO-Filesystem-readEntry), [removeDirectory](#Standard-IO-Filesystem-removeDirectory), [resizeFile](#Standard-IO-Filesystem-resizeFile), [setPermissions](#Standard-IO-Filesystem-setPermissions)
 
 ### Types in Standard.IO.Filesystem
 
@@ -1133,6 +1133,18 @@ function makeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bo
 
 Make a new directory. False if it cannot, for example because the name is
 already in use.
+
+<a id="Standard-IO-Filesystem-makeTemporaryDirectory"></a>
+
+#### makeTemporaryDirectory
+
+```austral
+generic [R: Region]
+function makeTemporaryDirectory(fs: &![FilesystemCapability, R]): Option[ByteString]
+```
+
+Make a new, empty directory in /tmp which only this user can use, and return
+its path. Remove it with removeDirectory when you have finished.
 
 <a id="Standard-IO-Filesystem-openDirectory"></a>
 
@@ -1589,7 +1601,7 @@ Unix-like systems only.
     Buffer.aui,Buffer.aum
     Process.aui,Process.aum
 
-**Functions:** [acquireProcesses](#Standard-Process-acquireProcesses), [addArgument](#Standard-Process-addArgument), [destroyCommand](#Standard-Process-destroyCommand), [makeCommand](#Standard-Process-makeCommand), [releaseProcesses](#Standard-Process-releaseProcesses), [run](#Standard-Process-run)
+**Functions:** [acquireProcesses](#Standard-Process-acquireProcesses), [addArgument](#Standard-Process-addArgument), [capture](#Standard-Process-capture), [destroyCommand](#Standard-Process-destroyCommand), [getEnvironment](#Standard-Process-getEnvironment), [makeCommand](#Standard-Process-makeCommand), [programPath](#Standard-Process-programPath), [releaseProcesses](#Standard-Process-releaseProcesses), [run](#Standard-Process-run), [setEnvironment](#Standard-Process-setEnvironment)
 
 ### Types in Standard.Process
 
@@ -1657,6 +1669,19 @@ function addArgument(command: &![Command, R], argument: Span[Nat8, A]): Unit
 
 Add one argument to the end of the command.
 
+<a id="Standard-Process-capture"></a>
+
+#### capture
+
+```austral
+generic [R: Region, C: Region, O: Region]
+function capture(processes: &![ProcessCapability, R], command: &[Command, C], output: &![Buffer[Nat8], O]): RunResult
+```
+
+Like `run`, but what the program writes to its standard output is added to the
+end of `output` instead of being shown. It waits for the program itself, not
+for anything it leaves running in the background.
+
 <a id="Standard-Process-destroyCommand"></a>
 
 #### destroyCommand
@@ -1666,6 +1691,18 @@ function destroyCommand(command: Command): Unit
 ```
 
 Free a command when you have finished with it.
+
+<a id="Standard-Process-getEnvironment"></a>
+
+#### getEnvironment
+
+```austral
+generic [R: Region, N: Region, O: Region]
+function getEnvironment(processes: &![ProcessCapability, R], name: Span[Nat8, N], value: &![Buffer[Nat8], O]): Bool
+```
+
+Add the value of one of this program's environment variables to the end of
+`value`. False if there is no such variable.
 
 <a id="Standard-Process-makeCommand"></a>
 
@@ -1677,6 +1714,18 @@ function makeCommand(program: Span[Nat8, P]): Command
 ```
 
 Start a command which will run `program`. Add its arguments with addArgument.
+
+<a id="Standard-Process-programPath"></a>
+
+#### programPath
+
+```austral
+generic [R: Region, O: Region]
+function programPath(processes: &![ProcessCapability, R], path: &![Buffer[Nat8], O]): Bool
+```
+
+Add the full path of the running program to the end of `path`, so that it can
+be run again. False if it cannot be found. Linux only.
 
 <a id="Standard-Process-releaseProcesses"></a>
 
@@ -1698,6 +1747,19 @@ function run(processes: &![ProcessCapability, R], command: &[Command, C]): RunRe
 ```
 
 Run the command and wait for it to finish. A command can be run again.
+
+<a id="Standard-Process-setEnvironment"></a>
+
+#### setEnvironment
+
+```austral
+generic [R: Region, N: Region, V: Region]
+function setEnvironment(command: &![Command, R], name: Span[Nat8, N], value: Span[Nat8, V]): Unit
+```
+
+Give the program run by `command` an environment variable, besides those it
+inherits. A name containing `=`, or a zero byte in either, makes the command
+NotStarted.
 
 <a id="Standard-Regex"></a>
 
@@ -2486,6 +2548,7 @@ is not valid UTF-8.
 | [ByteInputStream](#Standard-IO-ByteInputStream) | Standard.IO |
 | [ByteOutputStream](#Standard-IO-ByteOutputStream) | Standard.IO |
 | [ByteString](#Standard-ByteString-ByteString) | Standard.ByteString |
+| [capture](#Standard-Process-capture) | Standard.Process |
 | [changeOwner](#Standard-IO-Filesystem-changeOwner) | Standard.IO.Filesystem |
 | [characterCount](#Standard-Utf8-characterCount) | Standard.Utf8 |
 | [closeDirectory](#Standard-IO-Filesystem-closeDirectory) | Standard.IO.Filesystem |
@@ -2528,6 +2591,7 @@ is not valid UTF-8.
 | [fromLiteral](#Standard-ByteString-fromLiteral) | Standard.ByteString |
 | [fullMatch](#Standard-Regex-fullMatch) | Standard.Regex |
 | [get](#Standard-Table-get) | Standard.Table |
+| [getEnvironment](#Standard-Process-getEnvironment) | Standard.Process |
 | [getOr](#Standard-Table-getOr) | Standard.Table |
 | [getSpan](#Standard-Buffer-getSpan) | Standard.Buffer |
 | [getSpan](#Standard-ByteString-getSpan) | Standard.ByteString |
@@ -2554,6 +2618,7 @@ is not valid UTF-8.
 | [makeEmpty](#Standard-ByteString-makeEmpty) | Standard.ByteString |
 | [makeStringBuilder](#Standard-StringBuilder-makeStringBuilder) | Standard.StringBuilder |
 | [makeTable](#Standard-Table-makeTable) | Standard.Table |
+| [makeTemporaryDirectory](#Standard-IO-Filesystem-makeTemporaryDirectory) | Standard.IO.Filesystem |
 | [map](#Standard-Buffer-map) | Standard.Buffer |
 | [Match](#Standard-Regex-Match) | Standard.Regex |
 | [matches](#Standard-Text-matches) | Standard.Text |
@@ -2576,6 +2641,7 @@ is not valid UTF-8.
 | [positionInput](#Standard-IO-File-positionInput) | Standard.IO.File |
 | [positionOutput](#Standard-IO-File-positionOutput) | Standard.IO.File |
 | [ProcessCapability](#Standard-Process-ProcessCapability) | Standard.Process |
+| [programPath](#Standard-Process-programPath) | Standard.Process |
 | [put](#Standard-Table-put) | Standard.Table |
 | [readEntry](#Standard-IO-Filesystem-readEntry) | Standard.IO.Filesystem |
 | [readFree](#Standard-Box-readFree) | Standard.Box |
@@ -2615,6 +2681,7 @@ is not valid UTF-8.
 | [sendText](#Standard-IO-Serial-sendText) | Standard.IO.Serial |
 | [SerialCapability](#Standard-IO-Serial-SerialCapability) | Standard.IO.Serial |
 | [SerialPort](#Standard-IO-Serial-SerialPort) | Standard.IO.Serial |
+| [setEnvironment](#Standard-Process-setEnvironment) | Standard.Process |
 | [setPermissions](#Standard-IO-Filesystem-setPermissions) | Standard.IO.Filesystem |
 | [slice](#Standard-Text-slice) | Standard.Text |
 | [StandardError](#Standard-IO-Terminal-StandardError) | Standard.IO.Terminal |

@@ -57,6 +57,16 @@ function errorMessage(code: Int32): ByteString
     return finalize(builder)
 end errorMessage
 
+generic [R: Region]
+function makeTemporaryDirectory(fs: &![FilesystemCapability, R]): Option[ByteString]
+    case nullCheck(c_temporaryDirectory()) of
+        when Some(value as name: Pointer[Nat8]) do
+            return Some(value => copyName(name))
+        when None do
+            return None()
+    end case
+end makeTemporaryDirectory
+
 generic [R: Region, P: Region]
 function makeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
     return c_mkdir(path, spanLength(path)) = 0
@@ -213,3 +223,7 @@ pragma Foreign_Import(External_Name => "au_os_truncate")
 generic [P: Region]
 function c_truncate(path: Span[Nat8, P], length: Index, size: Int64): Int32
 end c_truncate
+
+pragma Foreign_Import(External_Name => "au_os_temp_directory")
+function c_temporaryDirectory(): Address[Nat8]
+end c_temporaryDirectory

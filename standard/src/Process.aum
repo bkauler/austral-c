@@ -35,6 +35,8 @@ end ProcessCapability
 record Command: Linear
     bytes: Buffer[Nat8]
     starts: Buffer[Index]
+    -- Environment variables: a name and then a value, each ending with zero.
+    settings: Buffer[Nat8]
     -- False once something containing a zero byte has been added.
     valid: Bool
 end Command
@@ -53,7 +55,10 @@ generic [P: Region]
 function makeCommand(program: Span[Nat8, P]): Command
     let bytes: Buffer[Nat8] := allocateEmpty()
     let starts: Buffer[Index] := allocateEmpty()
-    var command: Command := Command(bytes => bytes, starts => starts, valid => true)
+    let settings: Buffer[Nat8] := allocateEmpty()
+    var command: Command := Command(
+        bytes => bytes, starts => starts, settings => settings, valid => true
+    )
     addArgument(&!command, program)
     return command
 end makeCommand
@@ -119,14 +124,135 @@ function markInvalid(command: &![Command, R]): Unit
 end markInvalid
 
 function destroyCommand(command: Command): Unit
-    let { bytes: Buffer[Nat8], starts: Buffer[Index], valid: Bool } := command
+    let {
+        bytes: Buffer[Nat8], starts: Buffer[Index], settings: Buffer[Nat8], valid: Bool
+    } := command
+    destroyFree(settings)
     destroyFree(bytes)
     destroyFree(starts)
     return nil
 end destroyCommand
 
+generic [R: Region, N: Region, V: Region]
+function setEnvironment(command: &![Command, R], name: Span[Nat8, N], value: Span[Nat8, V]): Unit
+    var i: Index := 0
+    while i < spanLength(name) do
+        if (name[i] = 0) or (name[i] = '=') then
+            markInvalid(&~command)
+        end if
+        addSetting(&~command, name[i])
+        i := i + 1
+    end while
+    addSetting(&~command, 0)
+    var j: Index := 0
+    while j < spanLength(value) do
+        if value[j] = 0 then
+            markInvalid(&~command)
+        end if
+        addSetting(&~command, value[j])
+        j := j + 1
+    end while
+    addSetting(&~command, 0)
+    return nil
+end setEnvironment
+
+generic [R: Region]
+function addSetting(command: &![Command, R], byte: Nat8): Unit
+    insertBack(&(command->settings), byte)
+    return nil
+end addSetting
+
 generic [R: Region, C: Region]
 function run(processes: &![ProcessCapability, R], command: &[Command, C]): RunResult
+    return execute(command, -1)
+end run
+
+generic [R: Region, C: Region, O: Region]
+function capture(processes: &![ProcessCapability, R], command: &[Command, C], output: &![Buffer[Nat8], O]): RunResult
+    -- A file rather than a pipe: a program left in the background keeps it
+    -- open, and that must not keep us waiting.
+    let file: Int32 := c_tempFile()
+    if file < 0 then
+        return NotStarted()
+    end if
+    -- F_SETFD and FD_CLOEXEC
+    fcntl(file, 2, 1)
+    let result: RunResult := execute(command, file)
+    if c_rewind(file) = 0 then
+        let block: Address[Nat8] := allocateBuffer(4096)
+        case nullCheck(block) of
+            when Some(value as start: Pointer[Nat8]) do
+                var reading: Bool := true
+                while reading do
+                    let got: Index := read(file, block, 4096)
+                    -- A failure is -1, which as an Index is very large.
+                    if (got = 0) or (got > 4096) then
+                        reading := false
+                    else
+                        var i: Index := 0
+                        while i < got do
+                            insertBack(&~output, load(positiveOffset(start, i)))
+                            i := i + 1
+                        end while
+                    end if
+                end while
+                deallocate(start)
+            when None do
+                skip
+        end case
+    end if
+    close(file)
+    return result
+end capture
+
+generic [R: Region, N: Region, O: Region]
+function getEnvironment(processes: &![ProcessCapability, R], name: Span[Nat8, N], value: &![Buffer[Nat8], O]): Bool
+    let text: Address[Nat8] := c_getenv(name, spanLength(name))
+    case nullCheck(text) of
+        when Some(value as start: Pointer[Nat8]) do
+            var i: Index := 0
+            var reading: Bool := true
+            while reading do
+                let byte: Nat8 := c_stringByte(text, i)
+                if byte = 0 then
+                    reading := false
+                else
+                    insertBack(&~value, byte)
+                    i := i + 1
+                end if
+            end while
+            return true
+        when None do
+            return false
+    end case
+end getEnvironment
+
+generic [R: Region, O: Region]
+function programPath(processes: &![ProcessCapability, R], path: &![Buffer[Nat8], O]): Bool
+    let block: Address[Nat8] := allocateBuffer(4096)
+    case nullCheck(block) of
+        when Some(value as start: Pointer[Nat8]) do
+            let got: Int32 := c_programPath(block, 4096)
+            let good: Bool := (got > 0) and (got < 4096)
+            if good then
+                var i: Int32 := 0
+                var at: Index := 0
+                while i < got do
+                    insertBack(&~path, load(positiveOffset(start, at)))
+                    i := i + 1
+                    at := at + 1
+                end while
+            end if
+            deallocate(start)
+            return good
+        when None do
+            return false
+    end case
+end programPath
+
+-- Run the command, sending its standard output to `output` unless that is -1.
+generic [C: Region]
+function execute(command: &[Command, C], output: Int32): RunResult
     if not (command->valid) then
         return NotStarted()
     end if
@@ -161,7 +287,7 @@ function run(processes: &![ProcessCapability, R], command: &[Command, C]): RunRe
                                     end while
                                     let none: Address[Nat8] := @embed(Address[Nat8], "0")
                                     store(positiveOffset(listStart, count), none)
-                                    result := spawn(text, list, ends, endsStart, flag)
+                                    result := launch(command, output, text, list, ends, endsStart, flag)
                                     deallocate(flagStart)
                                 when None do
                                     skip
@@ -179,12 +305,58 @@ function run(processes: &![ProcessCapability, R], command: &[Command, C]): RunRe
             skip
     end case
     return result
-end run
+end execute
+
+-- Copy the environment settings to where the child can use them, and spawn.
+generic [C: Region]
+function launch(command: &[Command, C], output: Int32, program: Address[Nat8], list: Address[Address[Nat8]], ends: Address[Int32], pipeEnds: Pointer[Int32], flag: Address[Nat8]): RunResult
+    let size: Index := length(&(command->settings))
+    let settings: Address[Nat8] := allocateBuffer(size + 1)
+    var result: RunResult := NotStarted()
+    case nullCheck(settings) of
+        when Some(value as start: Pointer[Nat8]) do
+            var i: Index := 0
+            while i < size do
+                store(positiveOffset(start, i), nth(&(command->settings), i))
+                i := i + 1
+            end while
+            result := spawn(program, list, settings, size, output, ends, pipeEnds, flag)
+            deallocate(start)
+        when None do
+            skip
+    end case
+    return result
+end launch
+
+-- In the child: set each variable. The text holds names and values in turn.
+function applySettings(settings: Address[Nat8], size: Index): Unit
+    var i: Index := 0
+    var start: Index := 0
+    var name: Index := 0
+    var haveName: Bool := false
+    while i < size do
+        if c_stringByte(settings, i) = 0 then
+            if haveName then
+                c_setenv(
+                    @embed(Address[Nat8], "($1 + $2)", settings, name),
+                    @embed(Address[Nat8], "($1 + $2)", settings, start)
+                )
+                haveName := false
+            else
+                name := start
+                haveName := true
+            end if
+            start := i + 1
+        end if
+        i := i + 1
+    end while
+    return nil
+end applySettings
 
 -- Start the program and wait. The pipe tells us whether it started: starting
 -- it closes the child's end, so reading gets nothing, while a child that
 -- could not start it writes a byte first.
-function spawn(program: Address[Nat8], list: Address[Address[Nat8]], ends: Address[Int32], pipeEnds: Pointer[Int32], flag: Address[Nat8]): RunResult
+function spawn(program: Address[Nat8], list: Address[Address[Nat8]], settings: Address[Nat8], size: Index, output: Int32, ends: Address[Int32], pipeEnds: Pointer[Int32], flag: Address[Nat8]): RunResult
     if pipe(ends) /= 0 then
         return NotStarted()
     end if
@@ -197,6 +369,10 @@ function spawn(program: Address[Nat8], list: Address[Address[Nat8]], ends: Addre
     let flushed: Int32 := @embed(Int32, "({ extern int fflush(void *); fflush((void *) 0); })")
     let child: Int32 := fork()
     if child = 0 then
+        applySettings(settings, size)
+        if output >= 0 then
+            c_redirect(output, 1)
+        end if
         execvp(program, list)
         write(writing, flag, 1)
         quit(127)
@@ -266,3 +442,32 @@ end close
 pragma Foreign_Import(External_Name => "waitpid")
 function waitpid(child: Int32, status: Address[Int32], options: Int32): Int32
 end waitpid
+
+pragma Foreign_Import(External_Name => "au_os_getenv")
+generic [N: Region]
+function c_getenv(name: Span[Nat8, N], length: Index): Address[Nat8]
+end c_getenv
+
+pragma Foreign_Import(External_Name => "au_os_string_byte")
+function c_stringByte(text: Address[Nat8], at: Index): Nat8
+end c_stringByte
+
+pragma Foreign_Import(External_Name => "au_os_setenv")
+function c_setenv(name: Address[Nat8], value: Address[Nat8]): Int32
+end c_setenv
+
+pragma Foreign_Import(External_Name => "au_os_temp_file")
+function c_tempFile(): Int32
+end c_tempFile
+
+pragma Foreign_Import(External_Name => "au_os_redirect")
+function c_redirect(source: Int32, target: Int32): Int32
+end c_redirect
+
+pragma Foreign_Import(External_Name => "au_os_rewind")
+function c_rewind(descriptor: Int32): Int32
+end c_rewind
+
+pragma Foreign_Import(External_Name => "au_os_program_path")
+function c_programPath(out: Address[Nat8], size: Index): Int32
+end c_programPath

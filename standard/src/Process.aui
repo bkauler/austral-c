@@ -14,6 +14,10 @@ without a `/` is looked for in the directories of PATH.
 
 Unix-like systems only.
 """
+import Standard.Buffer (
+    Buffer
+)
+
 module Standard.Process
 
 """
@@ -74,3 +78,33 @@ Run the command and wait for it to finish. A command can be run again.
 """
 generic [R: Region, C: Region]
 function run(processes: &![ProcessCapability, R], command: &[Command, C]): RunResult
+
+"""
+Give the program run by `command` an environment variable, besides those it
+inherits. A name containing `=`, or a zero byte in either, makes the command
+NotStarted.
+"""
+generic [R: Region, N: Region, V: Region]
+function setEnvironment(command: &![Command, R], name: Span[Nat8, N], value: Span[Nat8, V]): Unit
+
+"""
+Like `run`, but what the program writes to its standard output is added to the
+end of `output` instead of being shown. It waits for the program itself, not
+for anything it leaves running in the background.
+"""
+generic [R: Region, C: Region, O: Region]
+function capture(processes: &![ProcessCapability, R], command: &[Command, C], output: &![Buffer[Nat8], O]): RunResult
+
+"""
+Add the value of one of this program's environment variables to the end of
+`value`. False if there is no such variable.
+"""
+generic [R: Region, N: Region, O: Region]
+function getEnvironment(processes: &![ProcessCapability, R], name: Span[Nat8, N], value: &![Buffer[Nat8], O]): Bool
+
+"""
+Add the full path of the running program to the end of `path`, so that it can
+be run again. False if it cannot be found. Linux only.
+"""
+generic [R: Region, O: Region]
+function programPath(processes: &![ProcessCapability, R], path: &![Buffer[Nat8], O]): Bool

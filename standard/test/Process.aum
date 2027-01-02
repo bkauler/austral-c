@@ -20,6 +20,12 @@ import Standard.StringBuilder (
     finalize,
     writeByte
 )
+import Standard.Buffer (
+    Buffer,
+    allocateEmpty,
+    destroyFree,
+    length
+)
 import Standard.Process (
     ProcessCapability,
     Command,
@@ -29,7 +35,11 @@ import Standard.Process (
     makeCommand,
     addArgument,
     destroyCommand,
-    run
+    run,
+    capture,
+    setEnvironment,
+    getEnvironment,
+    programPath
 )
 
 module Standard.Test.Process
@@ -39,6 +49,7 @@ function processTestSuite(root: &![RootCapability, R]): Unit
     var processes: ProcessCapability := acquireProcesses(root)
     statusTest(&!processes)
     argumentTest(&!processes)
+    captureTest(&!processes)
     releaseProcesses(processes)
     return nil
 end processTestSuite
@@ -100,6 +111,38 @@ function argumentTest(processes: &![ProcessCapability, R]): Unit
     assertExit(&~processes, zero, -1, "zero byte refused")
     return nil
 end argumentTest
+
+-- A shell command which prints, and what should come back.
+generic [R: Region]
+function captureTest(processes: &![ProcessCapability, R]): Unit
+    testHeading("capture and environment")
+    var command: Command := makeCommand("sh")
+    addArgument(&!command, "-c")
+    addArgument(&!command, "printf %s \"$GREETING\"; sleep 5 >/dev/null 2>&1 &")
+    setEnvironment(&!command, "GREETING", "hello there")
+    var output: Buffer[Nat8] := allocateEmpty()
+    case capture(&~processes, &command, &!output) of
+        when Exited(code: Int32) do
+            assertTrue(code = 0, "capture runs")
+        when Killed(signal: Int32) do
+            assertTrue(false, "capture runs")
+        when NotStarted do
+            assertTrue(false, "capture runs")
+        when Unknown do
+            assertTrue(false, "capture runs")
+    end case
+    assertTrue(length(&output) = 11, "output is captured")
+    assertTrue(not getEnvironment(&~processes, "GREETING", &!output), "not set here")
+    assertTrue(getEnvironment(&~processes, "PATH", &!output), "PATH is set")
+    assertTrue(length(&output) > 11, "PATH is read")
+    assertTrue(programPath(&~processes, &!output), "program path")
+    destroyCommand(command)
+    destroyFree(output)
+    var bad: Command := makeCommand("true")
+    setEnvironment(&!bad, "A=B", "x")
+    assertExit(&~processes, bad, -1, "bad variable name refused")
+    return nil
+end captureTest
 
 generic [A: Region, B: Region]
 function equals(left: Span[Nat8, A], right: Span[Nat8, B]): Command

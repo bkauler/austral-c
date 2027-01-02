@@ -126,3 +126,10 @@ Cut a file short, or extend it with zero bytes.
 """
 generic [R: Region, P: Region]
 function resizeFile(fs: &![FilesystemCapability, R], path: Span[Nat8, P], size: Int64): Bool
+
+"""
+Make a new, empty directory in /tmp which only this user can use, and return
+its path. Remove it with removeDirectory when you have finished.
+"""
+generic [R: Region]
+function makeTemporaryDirectory(fs: &![FilesystemCapability, R]): Option[ByteString]
