@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Windows with GTK</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Windows with GTK</h1>
+<p>This tutorial follows <a href="13-gui-gtkdialog.html">Windows with gtkdialog</a>. It makes a
+window directly with GTK 3, which stays open while your program reacts to what
+happens in it. The ideas of widgets and timers come from the Nim library
+<a href="https://github.com/simonkrauter/NiGui">NiGui</a>.</p>
+<h2>1. The ideas</h2>
+<p>Your program builds a window, then goes round a loop: wait for the next event,
+and act on it. There are no callbacks, so everything the program remembers is in
+ordinary variables.</p>
+<table>
+<thead>
+<tr>
+<th>What you want</th>
+<th>Function in <code>Standard.GUI.Gtk</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>permission to use the screen</td>
+<td><code>acquireGui</code>, <code>releaseGui</code></td>
+</tr>
+<tr>
+<td>make and close the window</td>
+<td><code>openWindow</code>, <code>closeWindow</code></td>
+</tr>
+<tr>
+<td>add widgets</td>
+<td><code>addLabel</code>, <code>addButton</code>, <code>addTextBox</code>, <code>addCheckBox</code></td>
+</tr>
+<tr>
+<td>put widgets side by side</td>
+<td><code>beginRow</code>, <code>endRow</code></td>
+</tr>
+<tr>
+<td>change a widget</td>
+<td><code>setText</code>, <code>setChecked</code>, <code>setEnabled</code></td>
+</tr>
+<tr>
+<td>read a widget</td>
+<td><code>textOf</code>, <code>isChecked</code></td>
+</tr>
+<tr>
+<td>timers</td>
+<td><code>startTimer</code>, <code>stopTimer</code></td>
+</tr>
+<tr>
+<td>wait for something to happen</td>
+<td><code>nextEvent</code></td>
+</tr>
+</tbody>
+</table>
+<p>An event is one of three things:</p>
+<ul>
+<li><code>Clicked</code>: a button was pressed, or a checkbox was changed by the user.</li>
+<li><code>Ticked</code>: a timer went off.</li>
+<li><code>Closed</code>: the window has gone.</li>
+</ul>
+<p>A <code>Widget</code> is only a number, so keeping one after the window has closed does no
+harm: the functions ignore it.</p>
+<h2>2. How to build the examples</h2>
+<p>You need a C compiler and the GTK 3 development files. On EasyOS, load the devx
+SFS. On Debian, install <code>libgtk-3-dev</code>. The compiler adds the GTK libraries by
+itself.</p>
+<p>In the <code>austral-c</code> directory:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/GUI/Gtk.aui,$S/GUI/Gtk.aum"
+</code></pre>
+<p>Then, for a program saved as <code>Hello.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS Hello.aum --entrypoint=Hello:main --output=hello
+./hello
+</code></pre>
+<h2>3. A first window</h2>
+<!-- file: Hello.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">GUI</span><span class="p">.</span><span class="n">Gtk</span> <span class="p">(</span>
+    <span class="n">GuiCapability</span><span class="p">,</span>
+    <span class="n">Event</span><span class="p">,</span>
+    <span class="n">Clicked</span><span class="p">,</span>
+    <span class="n">Ticked</span><span class="p">,</span>
+    <span class="n">Closed</span><span class="p">,</span>
+    <span class="n">acquireGui</span><span class="p">,</span>
+    <span class="n">releaseGui</span><span class="p">,</span>
+    <span class="n">openWindow</span><span class="p">,</span>
+    <span class="n">nextEvent</span><span class="p">,</span>
+    <span class="n">Widget</span><span class="p">,</span>
+    <span class="n">Timer</span><span class="p">,</span>
+    <span class="n">addLabel</span><span class="p">,</span>
+    <span class="n">addButton</span>
+<span class="p">)</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">run</span><span class="p">(</span><span class="n">gui</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">GuiCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="n">message</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addLabel</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Hello from Austral!"</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">quit</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addButton</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Quit"</span><span class="p">)</span>
+
+    <span class="k">var</span> <span class="n">running</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+    <span class="k">while</span> <span class="n">running</span> <span class="k">do</span>
+        <span class="k">case</span> <span class="nf">nextEvent</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Clicked</span><span class="p">(</span><span class="n">widget</span><span class="p">:</span> <span class="n">Widget</span><span class="p">)</span> <span class="k">do</span>
+                <span class="n">running</span> <span class="o">:=</span> <span class="n">widget</span><span class="p">.</span><span class="n">number</span> <span class="o">/=</span> <span class="n">quit</span><span class="p">.</span><span class="n">number</span>
+            <span class="k">when</span> <span class="nf">Ticked</span><span class="p">(</span><span class="n">timer</span><span class="p">:</span> <span class="n">Timer</span><span class="p">)</span> <span class="k">do</span>
+                <span class="k">skip</span>
+            <span class="k">when</span> <span class="n">Closed</span> <span class="k">do</span>
+                <span class="n">running</span> <span class="o">:=</span> <span class="k">false</span>
+        <span class="k">end</span> <span class="k">case</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">run</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">gui</span><span class="p">:</span> <span class="n">GuiCapability</span> <span class="o">:=</span> <span class="nf">acquireGui</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nf">openWindow</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Hello"</span><span class="p">,</span> <span class="m">200</span><span class="p">,</span> <span class="m">80</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">run</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">gui</span><span class="p">)</span>
+    <span class="k">else</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"There is no display."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="nf">releaseGui</span><span class="p">(</span><span class="n">gui</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p><code>widget.number</code> says which widget was pressed. Compare it with the number of
+each widget you care about. <code>case</code> insists that you deal with all three kinds of
+event, even <code>Ticked</code> in a program with no timer.</p>
+<h2>4. Widgets, rows and a timer</h2>
+<p>Tick the box to enable the text box. "Greet me" copies the name into the label
+at the top, and prints it in the terminal. The clock changes every second.</p>
+<!-- file: Window.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span><span class="p">,</span>
+    <span class="n">asSpan</span><span class="p">,</span>
+    <span class="n">destroyByteString</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">GUI</span><span class="p">.</span><span class="n">Gtk</span> <span class="p">(</span>
+    <span class="n">GuiCapability</span><span class="p">,</span>
+    <span class="n">Widget</span><span class="p">,</span>
+    <span class="n">Timer</span><span class="p">,</span>
+    <span class="n">Event</span><span class="p">,</span>
+    <span class="n">Clicked</span><span class="p">,</span>
+    <span class="n">Ticked</span><span class="p">,</span>
+    <span class="n">Closed</span><span class="p">,</span>
+    <span class="n">acquireGui</span><span class="p">,</span>
+    <span class="n">releaseGui</span><span class="p">,</span>
+    <span class="n">openWindow</span><span class="p">,</span>
+    <span class="n">addLabel</span><span class="p">,</span>
+    <span class="n">addButton</span><span class="p">,</span>
+    <span class="n">addTextBox</span><span class="p">,</span>
+    <span class="n">addCheckBox</span><span class="p">,</span>
+    <span class="n">isChecked</span><span class="p">,</span>
+    <span class="n">setEnabled</span><span class="p">,</span>
+    <span class="n">beginRow</span><span class="p">,</span>
+    <span class="n">endRow</span><span class="p">,</span>
+    <span class="n">setText</span><span class="p">,</span>
+    <span class="n">textOf</span><span class="p">,</span>
+    <span class="n">startTimer</span><span class="p">,</span>
+    <span class="n">stopTimer</span><span class="p">,</span>
+    <span class="n">nextEvent</span><span class="p">,</span>
+    <span class="n">closeWindow</span>
+<span class="p">)</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">gui</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">GuiCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">let</span> <span class="n">greeting</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addLabel</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"What is your name?"</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">box</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addCheckBox</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Tick to type a name"</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">name</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addTextBox</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Fred"</span><span class="p">)</span>
+    <span class="nf">setEnabled</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="k">false</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">greet</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addButton</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Greet me"</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">clock</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addLabel</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"tick"</span><span class="p">)</span>
+    <span class="nf">beginRow</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">stop</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addButton</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Stop the clock"</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">quit</span><span class="p">:</span> <span class="n">Widget</span> <span class="o">:=</span> <span class="nf">addButton</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Quit"</span><span class="p">)</span>
+    <span class="nf">endRow</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">timer</span><span class="p">:</span> <span class="n">Timer</span> <span class="o">:=</span> <span class="nf">startTimer</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="m">1000</span><span class="p">)</span>
+
+    <span class="c1">-- The program's state is just ordinary variables.</span>
+    <span class="k">var</span> <span class="n">ticked</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+    <span class="k">var</span> <span class="n">running</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+    <span class="k">while</span> <span class="n">running</span> <span class="k">do</span>
+        <span class="k">case</span> <span class="nf">nextEvent</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Clicked</span><span class="p">(</span><span class="n">widget</span><span class="p">:</span> <span class="n">Widget</span><span class="p">)</span> <span class="k">do</span>
+                <span class="k">if</span> <span class="n">widget</span><span class="p">.</span><span class="n">number</span> <span class="o">=</span> <span class="n">greet</span><span class="p">.</span><span class="n">number</span> <span class="k">then</span>
+                    <span class="k">let</span> <span class="n">text</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">textOf</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">))</span>
+                    <span class="k">let</span> <span class="n">shown</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="nf">setText</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">greeting</span><span class="p">,</span> <span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">))</span>
+                    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+                <span class="k">else</span> <span class="k">if</span> <span class="n">widget</span><span class="p">.</span><span class="n">number</span> <span class="o">=</span> <span class="n">box</span><span class="p">.</span><span class="n">number</span> <span class="k">then</span>
+                    <span class="k">let</span> <span class="n">wanted</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="nf">isChecked</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">box</span><span class="p">)</span>
+                    <span class="nf">setEnabled</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">wanted</span><span class="p">)</span>
+                <span class="k">else</span> <span class="k">if</span> <span class="n">widget</span><span class="p">.</span><span class="n">number</span> <span class="o">=</span> <span class="n">stop</span><span class="p">.</span><span class="n">number</span> <span class="k">then</span>
+                    <span class="nf">stopTimer</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">timer</span><span class="p">)</span>
+                <span class="k">else</span> <span class="k">if</span> <span class="n">widget</span><span class="p">.</span><span class="n">number</span> <span class="o">=</span> <span class="n">quit</span><span class="p">.</span><span class="n">number</span> <span class="k">then</span>
+                    <span class="n">running</span> <span class="o">:=</span> <span class="k">false</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">when</span> <span class="nf">Ticked</span><span class="p">(</span><span class="n">timer</span> <span class="k">as</span> <span class="n">which</span><span class="p">:</span> <span class="n">Timer</span><span class="p">)</span> <span class="k">do</span>
+                <span class="n">ticked</span> <span class="o">:=</span> <span class="k">not</span> <span class="n">ticked</span>
+                <span class="k">if</span> <span class="n">ticked</span> <span class="k">then</span>
+                    <span class="k">let</span> <span class="n">shown</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="nf">setText</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">clock</span><span class="p">,</span> <span class="s">"tick"</span><span class="p">)</span>
+                <span class="k">else</span>
+                    <span class="k">let</span> <span class="n">shown</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="nf">setText</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">gui</span><span class="p">,</span> <span class="n">clock</span><span class="p">,</span> <span class="s">"tock"</span><span class="p">)</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">when</span> <span class="n">Closed</span> <span class="k">do</span>
+                <span class="n">running</span> <span class="o">:=</span> <span class="k">false</span>
+        <span class="k">end</span> <span class="k">case</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="nf">closeWindow</span><span class="p">(</span><span class="n">gui</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">show</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">gui</span><span class="p">:</span> <span class="n">GuiCapability</span> <span class="o">:=</span> <span class="nf">acquireGui</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nf">openWindow</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">gui</span><span class="p">,</span> <span class="s">"Austral"</span><span class="p">,</span> <span class="m">300</span><span class="p">,</span> <span class="m">200</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">show</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">gui</span><span class="p">)</span>
+    <span class="k">else</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"There is no display."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="nf">releaseGui</span><span class="p">(</span><span class="n">gui</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Things to notice:</p>
+<ul>
+<li>A widget is added below the one before, except between <code>beginRow</code> and
+  <code>endRow</code>.</li>
+<li><code>textOf</code> gives you a <code>ByteString</code>, which you must destroy.</li>
+<li>A slow program does not collect a backlog of ticks: each timer has at most one
+  waiting.</li>
+</ul>
+<h2>5. Try breaking it</h2>
+<ul>
+<li>In <code>Hello.aum</code>, delete the <code>when Closed</code> branch. The program will not compile.</li>
+<li>In <code>Window.aum</code>, delete <code>destroyByteString(text)</code>. It will not compile either.</li>
+<li>Delete <code>releaseGui(gui)</code>. Nor will this.</li>
+</ul>
+<h2>6. gtkdialog or GTK?</h2>
+<p>Use <a href="13-gui-gtkdialog.html">gtkdialog</a> for a form which is filled in and closed,
+especially if you already have the XML. Use this module when the window must
+change while it is open, or needs a timer.</p>
+<h2>7. What it cannot do yet</h2>
+<p>One window only, no menus, lists, images or multi-line text, no choice of widget
+sizes, and rows cannot be nested. GTK 3 only: GTK 2 and GTK 4 are not
+supported.</p>
+<p>The module was tested with GTK 3 on a virtual display.</p>
+</body></html>

@@ -1,0 +1,47 @@
+import Standard.GUI.Gtk (
+    GuiCapability,
+    Event,
+    Clicked,
+    Ticked,
+    Closed,
+    acquireGui,
+    releaseGui,
+    openWindow,
+    nextEvent,
+    Widget,
+    Timer,
+    addLabel,
+    addButton
+)
+
+generic [R: Region]
+function run(gui: &![GuiCapability, R]): Unit
+    let message: Widget := addLabel(&~gui, "Hello from Austral!")
+    let quit: Widget := addButton(&~gui, "Quit")
+
+    var running: Bool := true
+    while running do
+        case nextEvent(&~gui) of
+            when Clicked(widget: Widget) do
+                running := widget.number /= quit.number
+            when Ticked(timer: Timer) do
+                skip
+            when Closed do
+                running := false
+        end case
+    end while
+    return nil
+end run
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var gui: GuiCapability := acquireGui(&!myRoot)
+    if openWindow(&!gui, "Hello", 200, 80) then
+        run(&!gui)
+    else
+        printLn("There is no display.")
+    end if
+    releaseGui(gui)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main
