@@ -1,0 +1,17 @@
+pragma Unsafe_Module
+
+-- int abs(int x);
+pragma Foreign_Import(External_Name => "abs")
+function cAbs(x: Int32): Int32
+end cAbs
+
+-- int puts(const char *s);
+pragma Foreign_Import(External_Name => "puts")
+function cPuts(text: Span[Nat8, Static]): Int32
+end cPuts
+
+function main(): ExitCode
+    printLn(cAbs(-42))
+    let result: Int32 := cPuts("Hello from C")
+    return ExitSuccess()
+end main

@@ -1,0 +1,7 @@
+import Env (show)
+
+function main(): ExitCode
+    show("HOME")
+    show("NO_SUCH_THING")
+    return ExitSuccess()
+end main

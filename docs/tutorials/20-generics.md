@@ -158,3 +158,5 @@ An instance ends with the name of its class: `end Describe`.
 are generic unions. `Buffer[Nat8]` in the standard library is a generic list.
 The `[R: Region]` you write for borrowing is the same idea, applied to how long
 a loan lasts.
+
+Next: [Calling C](21-calling-c.md).
