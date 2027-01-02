@@ -427,5 +427,18 @@ end if
 end while' 'given a new value before this break'
 report break $pass $fail
 
+# A type which an interface only names can be made by its own module alone.
+pass=0 fail=0
+printf 'module K\n type Key: Linear\n function drop(key: Key): Unit\nend module\n' >"$tmp/K.aui"
+printf 'module K\n record Key: Linear\n end\n function drop(key: Key): Unit\n  let { } := key\n  return nil\n end\nend module\n' >"$tmp/K.aum"
+printf 'import K (Key, drop)\nfunction main(): ExitCode\n drop(Key())\n return ExitSuccess()\nend\n' >"$tmp/Forge.aum"
+printf 'import K (drop)\nfunction main(): ExitCode\n return ExitSuccess()\nend\n' >"$tmp/Use.aum"
+if "$bin" check "$tmp/K.aui,$tmp/K.aum" "$tmp/Use.aum"; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: opaque type, honest use"; fi
+if "$bin" check "$tmp/K.aui,$tmp/K.aum" "$tmp/Forge.aum" >/dev/null 2>&1; then
+    fail=$((fail + 1)); echo "accepted: forged opaque value"
+else pass=$((pass + 1)); fi
+report opaque $pass $fail
+
 rm -rf "$tmp"
 exit $status

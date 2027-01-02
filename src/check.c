@@ -498,6 +498,17 @@ static int constrained(Ctx *c, const char *var, const Sym *cls) {
     return 1; /* a parameter of the class itself */
 }
 
+/* Is the inside of this type private to another module? An interface which says
+ * only `type Name: Linear` keeps other modules from making one, taking it apart
+ * or looking into it. */
+static int hidden_here(Ctx *c, const Module *mod, const char *name) {
+    if (mod == c->m || !mod->iface) return 0;
+    for (int i = 0; i < mod->iface->n; i++)
+        if (is(mod->iface->kid[i], "opaque-type") && !strcmp(mod->iface->kid[i]->text, name))
+            return 1;
+    return 0;
+}
+
 static Val call(Ctx *c, const Node *n) {
     Type *asserted = c->asserted;
     c->asserted = NULL;
@@ -534,6 +545,9 @@ static Val call(Ctx *c, const Node *n) {
     }
     generics(&b, g->typarams, owner);
     if (!strcmp(s->kind, "record")) {
+        if (hidden_here(c, owner, s->name))
+            die(c->file, n->line, "`%s` can only be made by the module which defines it.",
+                s->name);
         /* the record type applied to its own parameters */
         ret = xrealloc(NULL, sizeof *ret);
         const char *u = s->node->kid[1]->text;
@@ -618,11 +632,7 @@ static const Sig *record_fields(Ctx *c, int line, const Type *t, Binds *b) {
     if (!s || strcmp(s->kind, "record"))
         die(c->file, line, "Cannot access a field of %s, which is not a record.", show(t));
     if (t->mod != c->m) {
-        int public = s->exported;
-        for (int i = 0; t->mod->iface && i < t->mod->iface->n; i++)
-            if (is(t->mod->iface->kid[i], "opaque-type") &&
-                !strcmp(t->mod->iface->kid[i]->text, t->name)) public = 0;
-        if (!public) die(c->file, line, "The fields of `%s` are not public.", t->name);
+        if (!s->exported || hidden_here(c, t->mod, t->name)) die(c->file, line, "The fields of `%s` are not public.", t->name);
     }
     if (!s->sig) return NULL;
     generics(b, s->sig->typarams, t->mod);
@@ -1080,7 +1090,11 @@ static void statement(Ctx *c, const Node *n) {
         const Node *un = NULL;
         if (t && t->kind == TY_NAMED) {
             Sym *s = find_sym(t->mod, t->name);
-            if (s && !strcmp(s->kind, "union")) un = s->node;
+            if (s && !strcmp(s->kind, "union")) {
+                if (hidden_here(c, t->mod, t->name))
+                    die(c->file, n->line, "The cases of `%s` are not public.", t->name);
+                un = s->node;
+            }
         }
         if (un) {
             int cases = 0;
