@@ -440,5 +440,13 @@ if "$bin" check "$tmp/K.aui,$tmp/K.aum" "$tmp/Forge.aum" >/dev/null 2>&1; then
 else pass=$((pass + 1)); fi
 report opaque $pass $fail
 
+# What was printed before the program stops is not lost when piped.
+pass=0 fail=0
+printf 'function main(): ExitCode\n printLn("before")\n abort("stop")\n return ExitSuccess()\nend\n' >"$tmp/Stop.aum"
+if "$bin" compile "$tmp/Stop.aum" --entrypoint=Stop:main --output="$tmp/stop" &&
+        [ "$("$tmp/stop" 2>/dev/null)" = before ]; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: output lost on abort"; fi
+report abort $pass $fail
+
 rm -rf "$tmp"
 exit $status

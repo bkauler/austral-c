@@ -314,8 +314,8 @@ Output:
     A number of children cannot be negative.
 
 Nothing else runs after `abort`, so a branch which ends in it does not have to
-use up linear values. Anything not yet closed or saved may be lost. If you send
-the output to a file or pipe, what was printed just before may be lost too.
+use up linear values. What was already printed is kept, but anything not yet
+closed or saved may be lost.
 
 ## 8. Overflow
 
