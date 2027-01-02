@@ -78,57 +78,61 @@ byte string type.</td>
 relations.</td>
 </tr>
 <tr class="even">
+<td><a href="#Standard-GUI-Gtkdialog">Standard.GUI.Gtkdialog</a></td>
+<td>Windows made with gtkdialog, which must be installed.</td>
+</tr>
+<tr class="odd">
 <td><a href="#Standard-IO">Standard.IO</a></td>
 <td>Capabilities and type classes for input/output.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File">Standard.IO.File</a></td>
 <td>Reading and writing files.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Filesystem">Standard.IO.Filesystem</a></td>
 <td>Directories, file details, and the reason something failed.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Serial">Standard.IO.Serial</a></td>
 <td>Serial ports, such as /dev/ttyS0 or /dev/ttyUSB0, for talking to
 modems, microcontrollers and other devices.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Terminal">Standard.IO.Terminal</a></td>
 <td>Terminal input/output.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Order">Standard.Order</a></td>
 <td>Type classes for representing partial and total ordering
 relations.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Process">Standard.Process</a></td>
 <td>Run another program with a list of arguments.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Regex">Standard.Regex</a></td>
 <td>Regular expressions over bytes.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-StringBuilder">Standard.StringBuilder</a></td>
 <td>Build a ByteString piece by piece: add bytes and strings, then
 finalize.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table">Standard.Table</a></td>
 <td>A hashtable: values of any one type, looked up by a text key.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text">Standard.Text</a></td>
 <td>Text functions.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Tuples">Standard.Tuples</a></td>
 <td>Ready-made records which hold two to six values of any types.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Utf8">Standard.Utf8</a></td>
 <td>UTF-8 text.</td>
 </tr>
@@ -492,6 +496,103 @@ end Equality</code></pre>
 <p>Represents a total equivalence relation.</p>
 <p><strong>Instances:</strong> <code>PartialEquality(Unit)</code>,
 <code>Equality(Unit)</code></p>
+<p><a id="Standard-GUI-Gtkdialog"></a></p>
+<h2 id="standardguigtkdialog">Standard.GUI.Gtkdialog</h2>
+<p>Windows made with gtkdialog, which must be installed. You describe
+them in XML, as in a shell script, and get back the values of the
+widgets.</p>
+<pre><code>window XML       a program variable, as in a script: &quot;DLG_HELP1&quot;
+&lt;action&gt;         any command, and any name you give to addFunction
+returned values  read with answerValue</code></pre>
+<p>See <a
+href="https://github.com/puppylinux-woof-CE/gtkdialog/tree/master/doc">https://github.com/puppylinux-woof-CE/gtkdialog/tree/master/doc</a>
+for the XML. Unix-like systems only, and addFunction needs Linux.</p>
+<p><strong>Files</strong>, in <code>standard/src</code>, in this
+order:</p>
+<pre><code>Buffer.aui,Buffer.aum
+ByteString.aui,ByteString.aum
+Process.aui,Process.aum
+IO/IO.aui,IO/IO.aum
+StringBuilder.aui,StringBuilder.aum
+IO/File.aui,IO/File.aum
+IO/Filesystem.aui,IO/Filesystem.aum
+GUI/Gtkdialog.aui,GUI/Gtkdialog.aum</code></pre>
+<p><strong>Functions:</strong> <a
+href="#Standard-GUI-Gtkdialog-addFunction">addFunction</a>, <a
+href="#Standard-GUI-Gtkdialog-addWindow">addWindow</a>, <a
+href="#Standard-GUI-Gtkdialog-answerText">answerText</a>, <a
+href="#Standard-GUI-Gtkdialog-answerValue">answerValue</a>, <a
+href="#Standard-GUI-Gtkdialog-calledAs">calledAs</a>, <a
+href="#Standard-GUI-Gtkdialog-destroyAnswer">destroyAnswer</a>, <a
+href="#Standard-GUI-Gtkdialog-makeDialog">makeDialog</a>, <a
+href="#Standard-GUI-Gtkdialog-makeDialogFor">makeDialogFor</a>, <a
+href="#Standard-GUI-Gtkdialog-runDialog">runDialog</a></p>
+<h3 id="types-in-standardguigtkdialog">Types in
+Standard.GUI.Gtkdialog</h3>
+<p><a id="Standard-GUI-Gtkdialog-Dialog"></a></p>
+<h4 id="dialog">Dialog</h4>
+<pre class="austral"><code>type Dialog: Linear</code></pre>
+<p>A dialog being prepared. It is linear: runDialog uses it up.</p>
+<p><a id="Standard-GUI-Gtkdialog-Answer"></a></p>
+<h4 id="answer">Answer</h4>
+<pre class="austral"><code>type Answer: Linear</code></pre>
+<p>What gtkdialog printed when its main window closed. It is linear:
+destroy it with destroyAnswer.</p>
+<h3 id="functions-in-standardguigtkdialog">Functions in
+Standard.GUI.Gtkdialog</h3>
+<p><a id="Standard-GUI-Gtkdialog-addFunction"></a></p>
+<h4 id="addfunction">addFunction</h4>
+<pre class="austral"><code>generic [R: Region, N: Region]
+function addFunction(dialog: &amp;![Dialog, R], name: Span[Nat8, N]): Unit</code></pre>
+<p>Let actions call your program by a name: &lt;action&gt;test_func
+param1</action> runs this program again with "test_func" and "param1" as
+its arguments. Test for that at the start of main with calledAs.</p>
+<p>Use letters, digits and "_", and a name which is not already a
+command.</p>
+<p><a id="Standard-GUI-Gtkdialog-addWindow"></a></p>
+<h4 id="addwindow">addWindow</h4>
+<pre class="austral"><code>generic [R: Region, N: Region, X: Region]
+function addWindow(dialog: &amp;![Dialog, R], name: Span[Nat8, N], xml: Span[Nat8, X]): Unit</code></pre>
+<p>Add another window, which an action can open by its name: &lt;action
+type="launch"&gt;DLG_HELP1</action></p>
+<p><a id="Standard-GUI-Gtkdialog-answerText"></a></p>
+<h4 id="answertext">answerText</h4>
+<pre class="austral"><code>generic [R: Region]
+function answerText(answer: &amp;[Answer, R]): ByteString</code></pre>
+<p>Everything gtkdialog printed, one NAME="value" to a line.</p>
+<p><a id="Standard-GUI-Gtkdialog-answerValue"></a></p>
+<h4 id="answervalue">answerValue</h4>
+<pre class="austral"><code>generic [R: Region, N: Region]
+function answerValue(answer: &amp;[Answer, R], name: Span[Nat8, N]): Option[ByteString]</code></pre>
+<p>The value of a variable, such as "ENTRY1" or "EXIT", without its
+quotes. None if gtkdialog did not report it.</p>
+<p><a id="Standard-GUI-Gtkdialog-calledAs"></a></p>
+<h4 id="calledas">calledAs</h4>
+<pre class="austral"><code>generic [N: Region]
+function calledAs(name: Span[Nat8, N]): Bool</code></pre>
+<p>Was this program started by an action, as the function
+<code>name</code>?</p>
+<p><a id="Standard-GUI-Gtkdialog-destroyAnswer"></a></p>
+<h4 id="destroyanswer">destroyAnswer</h4>
+<pre class="austral"><code>function destroyAnswer(answer: Answer): Unit</code></pre>
+<p>Free an answer when you have finished with it.</p>
+<p><a id="Standard-GUI-Gtkdialog-makeDialog"></a></p>
+<h4 id="makedialog">makeDialog</h4>
+<pre class="austral"><code>generic [X: Region]
+function makeDialog(xml: Span[Nat8, X]): Dialog</code></pre>
+<p>A dialog whose main window is described by <code>xml</code>.</p>
+<p><a id="Standard-GUI-Gtkdialog-makeDialogFor"></a></p>
+<h4 id="makedialogfor">makeDialogFor</h4>
+<pre class="austral"><code>generic [P: Region, X: Region]
+function makeDialogFor(program: Span[Nat8, P], xml: Span[Nat8, X]): Dialog</code></pre>
+<p>Like makeDialog, for a gtkdialog installed under another name, such
+as "gtk3dialog".</p>
+<p><a id="Standard-GUI-Gtkdialog-runDialog"></a></p>
+<h4 id="rundialog">runDialog</h4>
+<pre class="austral"><code>generic [R: Region, F: Region]
+function runDialog(processes: &amp;![ProcessCapability, R], files: &amp;![FilesystemCapability, F], dialog: Dialog): Option[Answer]</code></pre>
+<p>Show the main window and wait until it is closed. None if gtkdialog
+could not be run or failed, or a function name is not allowed.</p>
 <p><a id="Standard-IO"></a></p>
 <h2 id="standardio">Standard.IO</h2>
 <p>Capabilities and type classes for input/output.</p>
@@ -1650,40 +1751,64 @@ href="#Standard-Process-acquireProcesses">acquireProcesses</a></td>
 <td>Standard.Process</td>
 </tr>
 <tr class="odd">
+<td><a href="#Standard-GUI-Gtkdialog-addFunction">addFunction</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-GUI-Gtkdialog-addWindow">addWindow</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="odd">
 <td><a href="#Standard-Buffer-allocateEmpty">allocateEmpty</a></td>
 <td>Standard.Buffer</td>
 </tr>
 <tr class="even">
+<td><a href="#Standard-GUI-Gtkdialog-Answer">Answer</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-GUI-Gtkdialog-answerText">answerText</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-GUI-Gtkdialog-answerValue">answerValue</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="odd">
 <td><a href="#Standard-ByteString-asSpan">asSpan</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Bounded-Bounded">Bounded</a></td>
 <td>Standard.Bounded</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Box-Box">Box</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Box-boxSwap">boxSwap</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-Buffer">Buffer</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-ByteInputStream">ByteInputStream</a></td>
 <td>Standard.IO</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-ByteOutputStream">ByteOutputStream</a></td>
 <td>Standard.IO</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-ByteString">ByteString</a></td>
 <td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-GUI-Gtkdialog-calledAs">calledAs</a></td>
+<td>Standard.GUI.Gtkdialog</td>
 </tr>
 <tr class="even">
 <td><a href="#Standard-Process-capture">capture</a></td>
@@ -1736,33 +1861,42 @@ href="#Standard-IO-Filesystem-closeDirectory">closeDirectory</a></td>
 </tr>
 <tr class="even">
 <td><a
+href="#Standard-GUI-Gtkdialog-destroyAnswer">destroyAnswer</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="odd">
+<td><a
 href="#Standard-ByteString-destroyByteString">destroyByteString</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Process-destroyCommand">destroyCommand</a></td>
 <td>Standard.Process</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-destroyEmpty">destroyEmpty</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-Table-destroyEmptyTable">destroyEmptyTable</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-destroyFree">destroyFree</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Regex-destroyRegex">destroyRegex</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Table-destroyTable">destroyTable</a></td>
 <td>Standard.Table</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-GUI-Gtkdialog-Dialog">Dialog</a></td>
+<td>Standard.GUI.Gtkdialog</td>
 </tr>
 <tr class="odd">
 <td><a href="#Standard-IO-Filesystem-Directory">Directory</a></td>
@@ -1954,6 +2088,15 @@ href="#Standard-ByteString-makeByteString">makeByteString</a></td>
 <tr class="odd">
 <td><a href="#Standard-Process-makeCommand">makeCommand</a></td>
 <td>Standard.Process</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-GUI-Gtkdialog-makeDialog">makeDialog</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="odd">
+<td><a
+href="#Standard-GUI-Gtkdialog-makeDialogFor">makeDialogFor</a></td>
+<td>Standard.GUI.Gtkdialog</td>
 </tr>
 <tr class="even">
 <td><a
@@ -2185,176 +2328,180 @@ href="#Standard-IO-Filesystem-removeDirectory">removeDirectory</a></td>
 <td>Standard.Process</td>
 </tr>
 <tr class="odd">
+<td><a href="#Standard-GUI-Gtkdialog-runDialog">runDialog</a></td>
+<td>Standard.GUI.Gtkdialog</td>
+</tr>
+<tr class="even">
 <td><a href="#Standard-Process-RunResult">RunResult</a></td>
 <td>Standard.Process</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-Buffer-safeAllocateEmpty">safeAllocateEmpty</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-safeInitialize">safeInitialize</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Regex-search">search</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Regex-searchFrom">searchFrom</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-SeekFrom">SeekFrom</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-seekInput">seekInput</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-seekOutput">seekOutput</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Serial-sendByte">sendByte</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Serial-sendText">sendText</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-IO-Serial-SerialCapability">SerialCapability</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Serial-SerialPort">SerialPort</a></td>
 <td>Standard.IO.Serial</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Process-setEnvironment">setEnvironment</a></td>
 <td>Standard.Process</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-IO-Filesystem-setPermissions">setPermissions</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-slice">slice</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Terminal-StandardError">StandardError</a></td>
 <td>Standard.IO.Terminal</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Terminal-StandardInput">StandardInput</a></td>
 <td>Standard.IO.Terminal</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-IO-Terminal-StandardOutput">StandardOutput</a></td>
 <td>Standard.IO.Terminal</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-startsWith">startsWith</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Box-storeFree">storeFree</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-storeNth">storeNth</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-ByteString-storeNth">storeNth</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a
 href="#Standard-StringBuilder-StringBuilder">StringBuilder</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-swapIndex">swapIndex</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-swapNth">swapNth</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-swapTransform">swapTransform</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-Table">Table</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-IO-TerminalCapability">TerminalCapability</a></td>
 <td>Standard.IO</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Order-TotalOrder">TotalOrder</a></td>
 <td>Standard.Order</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-trim">trim</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Tuples-Triple">Triple</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Tuples-Tuple4">Tuple4</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Tuples-Tuple5">Tuple5</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Tuples-Tuple6">Tuple6</a></td>
 <td>Standard.Tuples</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Box-unbox">unbox</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Box-unboxReadRef">unboxReadRef</a></td>
 <td>Standard.Box</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Utf8-Utf8Char">Utf8Char</a></td>
 <td>Standard.Utf8</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Table-valueAt">valueAt</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-StringBuilder-writeByte">writeByte</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-writeLine">writeLine</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-StringBuilder-writeString">writeString</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-File-writeText">writeText</a></td>
 <td>Standard.IO.File</td>
 </tr>

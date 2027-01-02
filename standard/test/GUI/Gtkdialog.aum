@@ -1,0 +1,188 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Test.Unit (
+    testHeading,
+    assertTrue
+)
+import Standard.ByteString (
+    ByteString,
+    asSpan,
+    destroyByteString,
+    fromByteBuffer
+)
+import Standard.Buffer (
+    Buffer,
+    allocateEmpty,
+    insertBack
+)
+import Standard.Process (
+    ProcessCapability,
+    acquireProcesses,
+    releaseProcesses
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openNew,
+    writeText,
+    closeOutput,
+    removeFile
+)
+import Standard.IO.Filesystem (
+    makeTemporaryDirectory,
+    removeDirectory,
+    setPermissions
+)
+import Standard.GUI.Gtkdialog (
+    Dialog,
+    Answer,
+    makeDialogFor,
+    addWindow,
+    addFunction,
+    calledAs,
+    runDialog,
+    answerValue,
+    destroyAnswer
+)
+
+module Standard.Test.GUI.Gtkdialog
+
+generic [R: Region]
+function gtkdialogTestSuite(root: &![RootCapability, R]): Unit
+    testHeading("gtkdialog")
+    assertTrue(not calledAs("au_test_function"), "not called as a function")
+    var processes: ProcessCapability := acquireProcesses(&~root)
+    var files: FilesystemCapability := acquireFilesystem(root)
+    case makeTemporaryDirectory(&!files) of
+        when Some(value as folder: ByteString) do
+            -- A stand-in for gtkdialog, so that no display is needed.
+            var path: Buffer[Nat8] := allocateEmpty()
+            append(&!path, asSpan(&folder))
+            append(&!path, "/gtkdialog")
+            let script: ByteString := fromByteBuffer(path)
+            case openNew(&!files, asSpan(&script)) of
+                when Some(value as file: OutputFile) do
+                    var out: OutputFile := file
+                    writeText(&!out, "#!/bin/sh\n")
+                    writeText(&!out, "printf '%s\\n' 'CHECKBOX1=\"true\"' 'ENTRY1=\"say \"hi\"' 'second line\"' 'EMPTY=\"\"' 'EXIT=\"OK\"'\n")
+                    writeText(&!out, "printf 'XML=\"%s\"\\nHELP=\"%s\"\\n' \"$AUSTRAL_MAIN_DIALOG\" \"$HELP\"\n")
+                    writeText(&!out, "printf 'FOUND=\"%s\"\\n' \"$(command -v au_test_function)\"\n")
+                    assertTrue(closeOutput(out), "stand-in written")
+                when None do
+                    assertTrue(false, "stand-in written")
+            end case
+            assertTrue(setPermissions(&!files, asSpan(&script), #o700), "stand-in runnable")
+            answerTest(&!processes, &!files, &script)
+            assertTrue(removeFile(&!files, asSpan(&script)), "stand-in removed")
+            assertTrue(removeDirectory(&!files, asSpan(&folder)), "folder removed")
+            destroyByteString(script)
+            destroyByteString(folder)
+        when None do
+            assertTrue(false, "temporary folder")
+    end case
+    releaseFilesystem(files)
+    releaseProcesses(processes)
+    return nil
+end gtkdialogTestSuite
+
+generic [R: Region, F: Region, P: Region]
+function answerTest(processes: &![ProcessCapability, R], files: &![FilesystemCapability, F], script: &[ByteString, P]): Unit
+    var dialog: Dialog := makeDialogFor(asSpan(script), "<window/>")
+    addWindow(&!dialog, "HELP", "<help/>")
+    addFunction(&!dialog, "au_test_function")
+    case runDialog(&~processes, &~files, dialog) of
+        when Some(value as answer: Answer) do
+            assertValue(&answer, "CHECKBOX1", "true")
+            assertValue(&answer, "ENTRY1", "say \"hi\"\nsecond line")
+            assertValue(&answer, "EMPTY", "")
+            assertValue(&answer, "EXIT", "OK")
+            assertValue(&answer, "XML", "<window/>")
+            assertValue(&answer, "HELP", "<help/>")
+            assertFound(&answer)
+            case answerValue(&answer, "ENTRY") of
+                when Some(value as text: ByteString) do
+                    destroyByteString(text)
+                    assertTrue(false, "no such name")
+                when None do
+                    assertTrue(true, "no such name")
+            end case
+            destroyAnswer(answer)
+        when None do
+            assertTrue(false, "the dialog runs")
+    end case
+    var bad: Dialog := makeDialogFor(asSpan(script), "<window/>")
+    addFunction(&!bad, "not a name")
+    case runDialog(&~processes, &~files, bad) of
+        when Some(value as answer: Answer) do
+            destroyAnswer(answer)
+            assertTrue(false, "bad function name refused")
+        when None do
+            assertTrue(true, "bad function name refused")
+    end case
+    case runDialog(processes, files, makeDialogFor("false", "<window/>")) of
+        when Some(value as answer: Answer) do
+            destroyAnswer(answer)
+            assertTrue(false, "a failing gtkdialog gives None")
+        when None do
+            assertTrue(true, "a failing gtkdialog gives None")
+    end case
+    return nil
+end answerTest
+
+generic [A: Region, B: Region]
+function equal(left: Span[Nat8, A], right: Span[Nat8, B]): Bool
+    if spanLength(left) /= spanLength(right) then
+        return false
+    end if
+    var i: Index := 0
+    while i < spanLength(left) do
+        if left[i] /= right[i] then
+            return false
+        end if
+        i := i + 1
+    end while
+    return true
+end equal
+
+generic [R: Region]
+function assertValue(answer: &[Answer, R], name: Span[Nat8, Static], expected: Span[Nat8, Static]): Unit
+    case answerValue(answer, name) of
+        when Some(value as text: ByteString) do
+            let same: Bool := equal(asSpan(&text), expected)
+            destroyByteString(text)
+            assertTrue(same, name)
+        when None do
+            assertTrue(false, name)
+    end case
+    return nil
+end assertValue
+
+-- The launcher was found on PATH, in a folder of its own.
+generic [R: Region]
+function assertFound(answer: &[Answer, R]): Unit
+    case answerValue(answer, "FOUND") of
+        when Some(value as text: ByteString) do
+            let long: Bool := spanLength(asSpan(&text)) > 17
+            destroyByteString(text)
+            assertTrue(long, "function is on PATH")
+        when None do
+            assertTrue(false, "function is on PATH")
+    end case
+    return nil
+end assertFound
+
+generic [R: Region, S: Region]
+function append(buffer: &![Buffer[Nat8], R], text: Span[Nat8, S]): Unit
+    var i: Index := 0
+    while i < spanLength(text) do
+        insertBack(&~buffer, text[i])
+        i := i + 1
+    end while
+    return nil
+end append

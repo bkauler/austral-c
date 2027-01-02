@@ -25,6 +25,7 @@ close, and what you create you must destroy. The compiler checks this.
 | [Standard.Buffer](#Standard-Buffer) | This module implements the Buffer type, a linear, resizable, heap-allocated buffer. |
 | [Standard.ByteString](#Standard-ByteString) | This module implements the ByteString type, a linear, heap-allocated byte string type. |
 | [Standard.Equality](#Standard-Equality) | Type classes for representing partial and total equivalence relations. |
+| [Standard.GUI.Gtkdialog](#Standard-GUI-Gtkdialog) | Windows made with gtkdialog, which must be installed. |
 | [Standard.IO](#Standard-IO) | Capabilities and type classes for input/output. |
 | [Standard.IO.File](#Standard-IO-File) | Reading and writing files. |
 | [Standard.IO.Filesystem](#Standard-IO-Filesystem) | Directories, file details, and the reason something failed. |
@@ -662,6 +663,164 @@ end Equality
 Represents a total equivalence relation.
 
 **Instances:** `PartialEquality(Unit)`, `Equality(Unit)`
+
+<a id="Standard-GUI-Gtkdialog"></a>
+
+## Standard.GUI.Gtkdialog
+
+Windows made with gtkdialog, which must be installed. You describe them in
+XML, as in a shell script, and get back the values of the widgets.
+
+    window XML       a program variable, as in a script: "DLG_HELP1"
+    <action>         any command, and any name you give to addFunction
+    returned values  read with answerValue
+
+See https://github.com/puppylinux-woof-CE/gtkdialog/tree/master/doc for the
+XML. Unix-like systems only, and addFunction needs Linux.
+
+**Files**, in `standard/src`, in this order:
+
+    Buffer.aui,Buffer.aum
+    ByteString.aui,ByteString.aum
+    Process.aui,Process.aum
+    IO/IO.aui,IO/IO.aum
+    StringBuilder.aui,StringBuilder.aum
+    IO/File.aui,IO/File.aum
+    IO/Filesystem.aui,IO/Filesystem.aum
+    GUI/Gtkdialog.aui,GUI/Gtkdialog.aum
+
+**Functions:** [addFunction](#Standard-GUI-Gtkdialog-addFunction), [addWindow](#Standard-GUI-Gtkdialog-addWindow), [answerText](#Standard-GUI-Gtkdialog-answerText), [answerValue](#Standard-GUI-Gtkdialog-answerValue), [calledAs](#Standard-GUI-Gtkdialog-calledAs), [destroyAnswer](#Standard-GUI-Gtkdialog-destroyAnswer), [makeDialog](#Standard-GUI-Gtkdialog-makeDialog), [makeDialogFor](#Standard-GUI-Gtkdialog-makeDialogFor), [runDialog](#Standard-GUI-Gtkdialog-runDialog)
+
+### Types in Standard.GUI.Gtkdialog
+
+<a id="Standard-GUI-Gtkdialog-Dialog"></a>
+
+#### Dialog
+
+```austral
+type Dialog: Linear
+```
+
+A dialog being prepared. It is linear: runDialog uses it up.
+
+<a id="Standard-GUI-Gtkdialog-Answer"></a>
+
+#### Answer
+
+```austral
+type Answer: Linear
+```
+
+What gtkdialog printed when its main window closed. It is linear: destroy it
+with destroyAnswer.
+
+### Functions in Standard.GUI.Gtkdialog
+
+<a id="Standard-GUI-Gtkdialog-addFunction"></a>
+
+#### addFunction
+
+```austral
+generic [R: Region, N: Region]
+function addFunction(dialog: &![Dialog, R], name: Span[Nat8, N]): Unit
+```
+
+Let actions call your program by a name: \<action>test_func param1</action>
+runs this program again with "test_func" and "param1" as its arguments. Test
+for that at the start of main with calledAs.
+
+Use letters, digits and "\_", and a name which is not already a command.
+
+<a id="Standard-GUI-Gtkdialog-addWindow"></a>
+
+#### addWindow
+
+```austral
+generic [R: Region, N: Region, X: Region]
+function addWindow(dialog: &![Dialog, R], name: Span[Nat8, N], xml: Span[Nat8, X]): Unit
+```
+
+Add another window, which an action can open by its name:
+\<action type="launch"\>DLG_HELP1</action>
+
+<a id="Standard-GUI-Gtkdialog-answerText"></a>
+
+#### answerText
+
+```austral
+generic [R: Region]
+function answerText(answer: &[Answer, R]): ByteString
+```
+
+Everything gtkdialog printed, one NAME="value" to a line.
+
+<a id="Standard-GUI-Gtkdialog-answerValue"></a>
+
+#### answerValue
+
+```austral
+generic [R: Region, N: Region]
+function answerValue(answer: &[Answer, R], name: Span[Nat8, N]): Option[ByteString]
+```
+
+The value of a variable, such as "ENTRY1" or "EXIT", without its quotes. None
+if gtkdialog did not report it.
+
+<a id="Standard-GUI-Gtkdialog-calledAs"></a>
+
+#### calledAs
+
+```austral
+generic [N: Region]
+function calledAs(name: Span[Nat8, N]): Bool
+```
+
+Was this program started by an action, as the function `name`?
+
+<a id="Standard-GUI-Gtkdialog-destroyAnswer"></a>
+
+#### destroyAnswer
+
+```austral
+function destroyAnswer(answer: Answer): Unit
+```
+
+Free an answer when you have finished with it.
+
+<a id="Standard-GUI-Gtkdialog-makeDialog"></a>
+
+#### makeDialog
+
+```austral
+generic [X: Region]
+function makeDialog(xml: Span[Nat8, X]): Dialog
+```
+
+A dialog whose main window is described by `xml`.
+
+<a id="Standard-GUI-Gtkdialog-makeDialogFor"></a>
+
+#### makeDialogFor
+
+```austral
+generic [P: Region, X: Region]
+function makeDialogFor(program: Span[Nat8, P], xml: Span[Nat8, X]): Dialog
+```
+
+Like makeDialog, for a gtkdialog installed under another name, such as
+"gtk3dialog".
+
+<a id="Standard-GUI-Gtkdialog-runDialog"></a>
+
+#### runDialog
+
+```austral
+generic [R: Region, F: Region]
+function runDialog(processes: &![ProcessCapability, R], files: &![FilesystemCapability, F], dialog: Dialog): Option[Answer]
+```
+
+Show the main window and wait until it is closed. None if gtkdialog could not
+be run or failed, or a function name is not allowed.
 
 <a id="Standard-IO"></a>
 
@@ -2539,7 +2698,12 @@ is not valid UTF-8.
 | [acquireSerial](#Standard-IO-Serial-acquireSerial) | Standard.IO.Serial |
 | [acquireTerminal](#Standard-IO-acquireTerminal) | Standard.IO |
 | [addArgument](#Standard-Process-addArgument) | Standard.Process |
+| [addFunction](#Standard-GUI-Gtkdialog-addFunction) | Standard.GUI.Gtkdialog |
+| [addWindow](#Standard-GUI-Gtkdialog-addWindow) | Standard.GUI.Gtkdialog |
 | [allocateEmpty](#Standard-Buffer-allocateEmpty) | Standard.Buffer |
+| [Answer](#Standard-GUI-Gtkdialog-Answer) | Standard.GUI.Gtkdialog |
+| [answerText](#Standard-GUI-Gtkdialog-answerText) | Standard.GUI.Gtkdialog |
+| [answerValue](#Standard-GUI-Gtkdialog-answerValue) | Standard.GUI.Gtkdialog |
 | [asSpan](#Standard-ByteString-asSpan) | Standard.ByteString |
 | [Bounded](#Standard-Bounded-Bounded) | Standard.Bounded |
 | [Box](#Standard-Box-Box) | Standard.Box |
@@ -2548,6 +2712,7 @@ is not valid UTF-8.
 | [ByteInputStream](#Standard-IO-ByteInputStream) | Standard.IO |
 | [ByteOutputStream](#Standard-IO-ByteOutputStream) | Standard.IO |
 | [ByteString](#Standard-ByteString-ByteString) | Standard.ByteString |
+| [calledAs](#Standard-GUI-Gtkdialog-calledAs) | Standard.GUI.Gtkdialog |
 | [capture](#Standard-Process-capture) | Standard.Process |
 | [changeOwner](#Standard-IO-Filesystem-changeOwner) | Standard.IO.Filesystem |
 | [characterCount](#Standard-Utf8-characterCount) | Standard.Utf8 |
@@ -2560,6 +2725,7 @@ is not valid UTF-8.
 | [compileRegex](#Standard-Regex-compileRegex) | Standard.Regex |
 | [contains](#Standard-Text-contains) | Standard.Text |
 | [decodeAt](#Standard-Utf8-decodeAt) | Standard.Utf8 |
+| [destroyAnswer](#Standard-GUI-Gtkdialog-destroyAnswer) | Standard.GUI.Gtkdialog |
 | [destroyByteString](#Standard-ByteString-destroyByteString) | Standard.ByteString |
 | [destroyCommand](#Standard-Process-destroyCommand) | Standard.Process |
 | [destroyEmpty](#Standard-Buffer-destroyEmpty) | Standard.Buffer |
@@ -2567,6 +2733,7 @@ is not valid UTF-8.
 | [destroyFree](#Standard-Buffer-destroyFree) | Standard.Buffer |
 | [destroyRegex](#Standard-Regex-destroyRegex) | Standard.Regex |
 | [destroyTable](#Standard-Table-destroyTable) | Standard.Table |
+| [Dialog](#Standard-GUI-Gtkdialog-Dialog) | Standard.GUI.Gtkdialog |
 | [Directory](#Standard-IO-Filesystem-Directory) | Standard.IO.Filesystem |
 | [discardInput](#Standard-IO-Serial-discardInput) | Standard.IO.Serial |
 | [encode](#Standard-Utf8-encode) | Standard.Utf8 |
@@ -2614,6 +2781,8 @@ is not valid UTF-8.
 | [makeBox](#Standard-Box-makeBox) | Standard.Box |
 | [makeByteString](#Standard-ByteString-makeByteString) | Standard.ByteString |
 | [makeCommand](#Standard-Process-makeCommand) | Standard.Process |
+| [makeDialog](#Standard-GUI-Gtkdialog-makeDialog) | Standard.GUI.Gtkdialog |
+| [makeDialogFor](#Standard-GUI-Gtkdialog-makeDialogFor) | Standard.GUI.Gtkdialog |
 | [makeDirectory](#Standard-IO-Filesystem-makeDirectory) | Standard.IO.Filesystem |
 | [makeEmpty](#Standard-ByteString-makeEmpty) | Standard.ByteString |
 | [makeStringBuilder](#Standard-StringBuilder-makeStringBuilder) | Standard.StringBuilder |
@@ -2669,6 +2838,7 @@ is not valid UTF-8.
 | [resizeFile](#Standard-IO-Filesystem-resizeFile) | Standard.IO.Filesystem |
 | [reverse](#Standard-Buffer-reverse) | Standard.Buffer |
 | [run](#Standard-Process-run) | Standard.Process |
+| [runDialog](#Standard-GUI-Gtkdialog-runDialog) | Standard.GUI.Gtkdialog |
 | [RunResult](#Standard-Process-RunResult) | Standard.Process |
 | [safeAllocateEmpty](#Standard-Buffer-safeAllocateEmpty) | Standard.Buffer |
 | [safeInitialize](#Standard-Buffer-safeInitialize) | Standard.Buffer |

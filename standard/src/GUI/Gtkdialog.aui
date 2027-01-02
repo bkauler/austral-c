@@ -1,0 +1,103 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+Windows made with gtkdialog, which must be installed. You describe them in
+XML, as in a shell script, and get back the values of the widgets.
+
+    window XML       a program variable, as in a script: "DLG_HELP1"
+    <action>         any command, and any name you give to addFunction
+    returned values  read with answerValue
+
+See https://github.com/puppylinux-woof-CE/gtkdialog/tree/master/doc for the
+XML. Unix-like systems only, and addFunction needs Linux.
+"""
+import Standard.Buffer (
+    Buffer
+)
+import Standard.ByteString (
+    ByteString
+)
+import Standard.Process (
+    ProcessCapability
+)
+import Standard.IO.File (
+    FilesystemCapability
+)
+
+module Standard.GUI.Gtkdialog
+
+"""
+A dialog being prepared. It is linear: runDialog uses it up.
+"""
+type Dialog: Linear
+
+"""
+What gtkdialog printed when its main window closed. It is linear: destroy it
+with destroyAnswer.
+"""
+type Answer: Linear
+
+"""
+A dialog whose main window is described by `xml`.
+"""
+generic [X: Region]
+function makeDialog(xml: Span[Nat8, X]): Dialog
+
+"""
+Like makeDialog, for a gtkdialog installed under another name, such as
+"gtk3dialog".
+"""
+generic [P: Region, X: Region]
+function makeDialogFor(program: Span[Nat8, P], xml: Span[Nat8, X]): Dialog
+
+"""
+Add another window, which an action can open by its name:
+<action type="launch">DLG_HELP1</action>
+"""
+generic [R: Region, N: Region, X: Region]
+function addWindow(dialog: &![Dialog, R], name: Span[Nat8, N], xml: Span[Nat8, X]): Unit
+
+"""
+Let actions call your program by a name: <action>test_func param1</action>
+runs this program again with "test_func" and "param1" as its arguments. Test
+for that at the start of main with calledAs.
+
+Use letters, digits and "_", and a name which is not already a command.
+"""
+generic [R: Region, N: Region]
+function addFunction(dialog: &![Dialog, R], name: Span[Nat8, N]): Unit
+
+"""
+Was this program started by an action, as the function `name`?
+"""
+generic [N: Region]
+function calledAs(name: Span[Nat8, N]): Bool
+
+"""
+Show the main window and wait until it is closed. None if gtkdialog could not
+be run or failed, or a function name is not allowed.
+"""
+generic [R: Region, F: Region]
+function runDialog(processes: &![ProcessCapability, R], files: &![FilesystemCapability, F], dialog: Dialog): Option[Answer]
+
+"""
+The value of a variable, such as "ENTRY1" or "EXIT", without its quotes. None
+if gtkdialog did not report it.
+"""
+generic [R: Region, N: Region]
+function answerValue(answer: &[Answer, R], name: Span[Nat8, N]): Option[ByteString]
+
+"""
+Everything gtkdialog printed, one NAME="value" to a line.
+"""
+generic [R: Region]
+function answerText(answer: &[Answer, R]): ByteString
+
+"""
+Free an answer when you have finished with it.
+"""
+function destroyAnswer(answer: Answer): Unit

@@ -21,6 +21,7 @@ import Standard.Test.IO.Terminal (terminalTestSuite)
 import Standard.Test.IO.File (fileTestSuite)
 import Standard.Test.IO.Filesystem (filesystemTestSuite)
 import Standard.Test.IO.Serial (serialTestSuite)
+import Standard.Test.GUI.Gtkdialog (gtkdialogTestSuite)
 
 module Standard.Test
 function Main(root: RootCapability): ExitCode
@@ -42,6 +43,7 @@ function Main(root: RootCapability): ExitCode
     fileTestSuite(&!root2)
     filesystemTestSuite(&!root2)
     serialTestSuite(&!root2)
+    gtkdialogTestSuite(&!root2)
     surrenderRoot(root2)
     return ExitSuccess()
 end Main

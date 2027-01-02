@@ -1,0 +1,443 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+import Standard.Buffer (
+    Buffer,
+    allocateEmpty,
+    destroyFree,
+    length,
+    nth,
+    insertBack
+)
+import Standard.ByteString (
+    ByteString,
+    asSpan,
+    destroyByteString,
+    fromByteBuffer
+)
+import Standard.Process (
+    ProcessCapability,
+    Command,
+    RunResult,
+    Exited,
+    Killed,
+    NotStarted,
+    Unknown,
+    makeCommand,
+    addArgument,
+    setEnvironment,
+    capture,
+    getEnvironment,
+    programPath,
+    destroyCommand
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    OutputFile,
+    openNew,
+    writeText,
+    closeOutput,
+    removeFile
+)
+import Standard.IO.Filesystem (
+    makeTemporaryDirectory,
+    removeDirectory,
+    setPermissions
+)
+
+module Standard.GUI.Gtkdialog
+
+record Dialog: Linear
+    command: Command
+    -- Function names, each ending with a zero byte.
+    names: Buffer[Nat8]
+end Dialog
+
+record Answer: Linear
+    text: Buffer[Nat8]
+end Answer
+
+generic [X: Region]
+function makeDialog(xml: Span[Nat8, X]): Dialog
+    return makeDialogFor("gtkdialog", xml)
+end makeDialog
+
+generic [P: Region, X: Region]
+function makeDialogFor(program: Span[Nat8, P], xml: Span[Nat8, X]): Dialog
+    var command: Command := makeCommand(program)
+    addArgument(&!command, "--program=AUSTRAL_MAIN_DIALOG")
+    setEnvironment(&!command, "AUSTRAL_MAIN_DIALOG", xml)
+    let names: Buffer[Nat8] := allocateEmpty()
+    return Dialog(command => command, names => names)
+end makeDialogFor
+
+generic [R: Region, N: Region, X: Region]
+function addWindow(dialog: &![Dialog, R], name: Span[Nat8, N], xml: Span[Nat8, X]): Unit
+    setEnvironment(&(dialog->command), name, xml)
+    return nil
+end addWindow
+
+generic [R: Region, N: Region]
+function addFunction(dialog: &![Dialog, R], name: Span[Nat8, N]): Unit
+    var i: Index := 0
+    while i < spanLength(name) do
+        addNameByte(&~dialog, name[i])
+        i := i + 1
+    end while
+    addNameByte(&~dialog, 0)
+    return nil
+end addFunction
+
+generic [R: Region]
+function addNameByte(dialog: &![Dialog, R], byte: Nat8): Unit
+    insertBack(&(dialog->names), byte)
+    return nil
+end addNameByte
+
+generic [N: Region]
+function calledAs(name: Span[Nat8, N]): Bool
+    if argumentCount() < 2 then
+        return false
+    end if
+    let first: Span[Nat8, Static] := nthArgument(1)
+    if spanLength(first) /= spanLength(name) then
+        return false
+    end if
+    var i: Index := 0
+    while i < spanLength(name) do
+        if first[i] /= name[i] then
+            return false
+        end if
+        i := i + 1
+    end while
+    return true
+end calledAs
+
+generic [R: Region, F: Region]
+function runDialog(processes: &![ProcessCapability, R], files: &![FilesystemCapability, F], dialog: Dialog): Option[Answer]
+    let { command: Command, names: Buffer[Nat8] } := dialog
+    var prepared: Command := command
+    var output: Buffer[Nat8] := allocateEmpty()
+    var good: Bool := false
+    if length(&names) = 0 then
+        good := show(&~processes, &prepared, &!output)
+    else
+        case makeTemporaryDirectory(&~files) of
+            when Some(value as folder: ByteString) do
+                if writeLaunchers(&~processes, &~files, &folder, &names) then
+                    addToPath(&~processes, &!prepared, &folder)
+                    good := show(&~processes, &prepared, &!output)
+                end if
+                removeLaunchers(&~files, &folder, &names)
+                destroyByteString(folder)
+            when None do
+                skip
+        end case
+    end if
+    destroyFree(names)
+    destroyCommand(prepared)
+    if good then
+        let answer: Answer := Answer(text => output)
+        return Some(value => answer)
+    else
+        destroyFree(output)
+        return None()
+    end if
+end runDialog
+
+generic [R: Region, C: Region, O: Region]
+function show(processes: &![ProcessCapability, R], command: &[Command, C], output: &![Buffer[Nat8], O]): Bool
+    case capture(processes, command, output) of
+        when Exited(code: Int32) do
+            return code = 0
+        when Killed(signal: Int32) do
+            return false
+        when NotStarted do
+            return false
+        when Unknown do
+            return false
+    end case
+end show
+
+-- The folder goes in front of PATH, so that actions find the launchers.
+generic [R: Region, S: Region, T: Region]
+function addToPath(processes: &![ProcessCapability, R], command: &![Command, S], folder: &[ByteString, T]): Unit
+    var path: Buffer[Nat8] := allocateEmpty()
+    append(&!path, asSpan(folder))
+    insertBack(&!path, ':')
+    if not getEnvironment(processes, "PATH", &!path) then
+        append(&!path, "/usr/bin:/bin")
+    end if
+    let joined: ByteString := fromByteBuffer(path)
+    setEnvironment(command, "PATH", asSpan(&joined))
+    destroyByteString(joined)
+    return nil
+end addToPath
+
+generic [R: Region, S: Region]
+function append(buffer: &![Buffer[Nat8], R], text: Span[Nat8, S]): Unit
+    var i: Index := 0
+    while i < spanLength(text) do
+        insertBack(&~buffer, text[i])
+        i := i + 1
+    end while
+    return nil
+end append
+
+-- Add the name which starts at `start` to `out`, and return where the next
+-- one starts.
+generic [R: Region, S: Region]
+function nextName(names: &[Buffer[Nat8], R], start: Index, out: &![Buffer[Nat8], S]): Index
+    var i: Index := start
+    while nth(names, i) /= 0 do
+        insertBack(&~out, nth(names, i))
+        i := i + 1
+    end while
+    return i + 1
+end nextName
+
+function isNameByte(byte: Nat8): Bool
+    let lower: Bool := (byte >= 'a') and (byte <= 'z')
+    let upper: Bool := (byte >= 'A') and (byte <= 'Z')
+    let digit: Bool := (byte >= '0') and (byte <= '9')
+    return lower or (upper or (digit or (byte = '_')))
+end isNameByte
+
+generic [R: Region]
+function allowed(name: &[Buffer[Nat8], R]): Bool
+    var i: Index := 0
+    while i < length(name) do
+        if not isNameByte(nth(name, i)) then
+            return false
+        end if
+        i := i + 1
+    end while
+    return length(name) > 0
+end allowed
+
+-- The path of a launcher: folder/name.
+generic [R: Region, S: Region]
+function inFolder(folder: &[ByteString, R], name: &[Buffer[Nat8], S]): ByteString
+    var path: Buffer[Nat8] := allocateEmpty()
+    append(&!path, asSpan(folder))
+    insertBack(&!path, '/')
+    var i: Index := 0
+    while i < length(name) do
+        insertBack(&!path, nth(name, i))
+        i := i + 1
+    end while
+    return fromByteBuffer(path)
+end inFolder
+
+-- A script for each name, which runs this program with it:
+--     #!/bin/sh
+--     exec '/path/of/program' name "$@"
+generic [R: Region, F: Region, S: Region, T: Region]
+function writeLaunchers(processes: &![ProcessCapability, R], files: &![FilesystemCapability, F], folder: &[ByteString, S], names: &[Buffer[Nat8], T]): Bool
+    var program: Buffer[Nat8] := allocateEmpty()
+    var good: Bool := programPath(processes, &!program)
+    var start: Index := 0
+    while start < length(names) do
+        var name: Buffer[Nat8] := allocateEmpty()
+        start := nextName(names, start, &!name)
+        if not allowed(&name) then
+            good := false
+        end if
+        if good then
+            var script: Buffer[Nat8] := allocateEmpty()
+            append(&!script, "#!/bin/sh\nexec '")
+            var i: Index := 0
+            while i < length(&program) do
+                let byte: Nat8 := nth(&program, i)
+                if byte = 39 then
+                    append(&!script, "'\\''")
+                else
+                    insertBack(&!script, byte)
+                end if
+                i := i + 1
+            end while
+            append(&!script, "' ")
+            var j: Index := 0
+            while j < length(&name) do
+                insertBack(&!script, nth(&name, j))
+                j := j + 1
+            end while
+            append(&!script, " \"$@\"\n")
+            let text: ByteString := fromByteBuffer(script)
+            let path: ByteString := inFolder(folder, &name)
+            good := writeScript(&~files, &path, &text)
+            destroyByteString(path)
+            destroyByteString(text)
+        end if
+        destroyFree(name)
+    end while
+    destroyFree(program)
+    return good
+end writeLaunchers
+
+generic [F: Region, P: Region, T: Region]
+function writeScript(files: &![FilesystemCapability, F], path: &[ByteString, P], text: &[ByteString, T]): Bool
+    case openNew(&~files, asSpan(path)) of
+        when Some(value as file: OutputFile) do
+            var out: OutputFile := file
+            writeText(&!out, asSpan(text))
+            let written: Bool := closeOutput(out)
+            -- Only this user may run it.
+            let runnable: Bool := setPermissions(&~files, asSpan(path), #o700)
+            return written and runnable
+        when None do
+            return false
+    end case
+end writeScript
+
+generic [F: Region, S: Region, T: Region]
+function removeLaunchers(files: &![FilesystemCapability, F], folder: &[ByteString, S], names: &[Buffer[Nat8], T]): Unit
+    var start: Index := 0
+    while start < length(names) do
+        var name: Buffer[Nat8] := allocateEmpty()
+        start := nextName(names, start, &!name)
+        if allowed(&name) then
+            let path: ByteString := inFolder(folder, &name)
+            let gone: Bool := removeFile(&~files, asSpan(&path))
+            destroyByteString(path)
+        end if
+        destroyFree(name)
+    end while
+    let removed: Bool := removeDirectory(files, asSpan(folder))
+    return nil
+end removeLaunchers
+
+--
+-- Reading what gtkdialog printed: NAME="value" lines. Quotes in a value are
+-- not escaped, and a value may have several lines, so a value ends at a quote
+-- which ends the text, or is followed by a new line beginning another NAME=".
+--
+
+-- Is there a NAME=" at `at`?
+generic [R: Region]
+function startsEntry(text: &[Buffer[Nat8], R], at: Index): Bool
+    var i: Index := at
+    var reading: Bool := true
+    while reading do
+        if i >= length(text) then
+            reading := false
+        else
+            if isNameByte(nth(text, i)) then
+                i := i + 1
+            else
+                reading := false
+            end if
+        end if
+    end while
+    if (i = at) or ((i + 1) >= length(text)) then
+        return false
+    end if
+    let equals: Bool := nth(text, i) = '='
+    let quote: Bool := nth(text, i + 1) = '"'
+    return equals and quote
+end startsEntry
+
+-- Is the quote at `at` the one which closes a value?
+generic [R: Region]
+function closes(text: &[Buffer[Nat8], R], at: Index): Bool
+    if nth(text, at) /= '"' then
+        return false
+    end if
+    if (at + 1) >= length(text) then
+        return true
+    end if
+    if nth(text, at + 1) /= '\n' then
+        return false
+    end if
+    if (at + 2) >= length(text) then
+        return true
+    end if
+    return startsEntry(text, at + 2)
+end closes
+
+-- Where the value which starts at `start` ends.
+generic [R: Region]
+function endOfValue(text: &[Buffer[Nat8], R], start: Index): Index
+    var stop: Index := start
+    while stop < length(text) do
+        if closes(text, stop) then
+            return stop
+        end if
+        stop := stop + 1
+    end while
+    return stop
+end endOfValue
+
+-- Is the entry at `at` the one for `name`?
+generic [R: Region, N: Region]
+function isNamed(text: &[Buffer[Nat8], R], at: Index, name: Span[Nat8, N]): Bool
+    if (at + spanLength(name)) >= length(text) then
+        return false
+    end if
+    var i: Index := 0
+    while i < spanLength(name) do
+        if nth(text, at + i) /= name[i] then
+            return false
+        end if
+        i := i + 1
+    end while
+    return nth(text, at + i) = '='
+end isNamed
+
+generic [R: Region, N: Region]
+function valueIn(text: &[Buffer[Nat8], R], name: Span[Nat8, N]): Option[ByteString]
+    var at: Index := 0
+    while at < length(text) do
+        if startsEntry(text, at) then
+            var start: Index := at
+            while nth(text, start) /= '"' do
+                start := start + 1
+            end while
+            start := start + 1
+            let stop: Index := endOfValue(text, start)
+            if isNamed(text, at, name) then
+                var value: Buffer[Nat8] := allocateEmpty()
+                var k: Index := start
+                while k < stop do
+                    insertBack(&!value, nth(text, k))
+                    k := k + 1
+                end while
+                return Some(value => fromByteBuffer(value))
+            end if
+            -- Past the quote and the new line.
+            at := stop + 2
+        else
+            -- Not an entry: go on to the next line.
+            while (at < length(text)) and (nth(text, at) /= '\n') do
+                at := at + 1
+            end while
+            at := at + 1
+        end if
+    end while
+    return None()
+end valueIn
+
+generic [R: Region, N: Region]
+function answerValue(answer: &[Answer, R], name: Span[Nat8, N]): Option[ByteString]
+    return valueIn(&(answer->text), name)
+end answerValue
+
+generic [R: Region]
+function answerText(answer: &[Answer, R]): ByteString
+    var copy: Buffer[Nat8] := allocateEmpty()
+    var i: Index := 0
+    while i < length(&(answer->text)) do
+        insertBack(&!copy, nth(&(answer->text), i))
+        i := i + 1
+    end while
+    return fromByteBuffer(copy)
+end answerText
+
+function destroyAnswer(answer: Answer): Unit
+    let { text: Buffer[Nat8] } := answer
+    destroyFree(text)
+    return nil
+end destroyAnswer
