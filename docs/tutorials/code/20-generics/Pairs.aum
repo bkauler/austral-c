@@ -1,0 +1,17 @@
+record Pair[T: Free]: Free
+    first: T
+    second: T
+end Pair
+
+generic [T: Free]
+function swap(pair: Pair[T]): Pair[T]
+    return Pair(first => pair.second, second => pair.first)
+end swap
+
+function main(): ExitCode
+    let numbers: Pair[Int32] := swap(Pair(first => 1, second => 2))
+    printLn(numbers.first)
+    let words: Pair[Span[Nat8, Static]] := swap(Pair(first => "salt", second => "pepper"))
+    printLn(words.first)
+    return ExitSuccess()
+end main

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Generics and type classes</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Generics and type classes</h1>
+<p>This tutorial follows <a href="19-modules.html">Writing your own module</a>. It needs no
+libraries.</p>
+<h2>1. Why</h2>
+<p>Suppose you write a function which swaps two numbers, and then you need one
+which swaps two words. The code is the same, and only the type differs.
+<strong>Generics</strong> let you write it once. <strong>Type classes</strong> help when the code does
+differ from type to type, but you want to call it by one name.</p>
+<h2>2. A generic record and function</h2>
+<p>Save this as <code>Pairs.aum</code>:</p>
+<!-- file: Pairs.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Pair</span><span class="p">[</span><span class="n">T</span><span class="p">:</span> <span class="kt">Free</span><span class="p">]:</span> <span class="kt">Free</span>
+    <span class="n">first</span><span class="p">:</span> <span class="n">T</span>
+    <span class="n">second</span><span class="p">:</span> <span class="n">T</span>
+<span class="k">end</span> <span class="n">Pair</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">T</span><span class="p">:</span> <span class="kt">Free</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">swap</span><span class="p">(</span><span class="n">pair</span><span class="p">:</span> <span class="n">Pair</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span> <span class="n">Pair</span><span class="p">[</span><span class="n">T</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nf">Pair</span><span class="p">(</span><span class="n">first</span> <span class="o">=&gt;</span> <span class="n">pair</span><span class="p">.</span><span class="n">second</span><span class="p">,</span> <span class="n">second</span> <span class="o">=&gt;</span> <span class="n">pair</span><span class="p">.</span><span class="n">first</span><span class="p">)</span>
+<span class="k">end</span> <span class="n">swap</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">numbers</span><span class="p">:</span> <span class="n">Pair</span><span class="p">[</span><span class="kt">Int32</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">swap</span><span class="p">(</span><span class="nf">Pair</span><span class="p">(</span><span class="n">first</span> <span class="o">=&gt;</span> <span class="m">1</span><span class="p">,</span> <span class="n">second</span> <span class="o">=&gt;</span> <span class="m">2</span><span class="p">))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">numbers</span><span class="p">.</span><span class="n">first</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">words</span><span class="p">:</span> <span class="n">Pair</span><span class="p">[</span><span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]]</span> <span class="o">:=</span> <span class="nf">swap</span><span class="p">(</span><span class="nf">Pair</span><span class="p">(</span><span class="n">first</span> <span class="o">=&gt;</span> <span class="s">"salt"</span><span class="p">,</span> <span class="n">second</span> <span class="o">=&gt;</span> <span class="s">"pepper"</span><span class="p">))</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">words</span><span class="p">.</span><span class="n">first</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Pairs.aum --entrypoint=Pairs:main --output=pairs
+./pairs
+</code></pre>
+<p>Output:</p>
+<pre><code>2
+pepper
+</code></pre>
+<ul>
+<li><code>record Pair[T: Free]: Free</code> is a pair of "some type", called <code>T</code>.</li>
+<li><code>generic [T: Free]</code> before a function says the same for the function.</li>
+<li>You do not say what <code>T</code> is when you call <code>swap</code>. The compiler works it out
+  from what you pass.</li>
+<li><code>Pair[Int32]</code> is a pair of numbers.</li>
+</ul>
+<p><code>T</code> stands for one type at a time. Change the second <code>2</code> to <code>"two"</code>:</p>
+<pre><code>Type mismatch: expected Int32, got Span[Nat8, Static].
+</code></pre>
+<h2>3. Free, Linear and Type</h2>
+<p>The word after <code>T:</code> says which types are allowed.</p>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th><code>T</code> may be</th>
+<th>Inside the function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T: Free</code></td>
+<td>numbers, <code>Bool</code> and other free types</td>
+<td>copy it or ignore it</td>
+</tr>
+<tr>
+<td><code>T: Linear</code></td>
+<td>linear types</td>
+<td>use it exactly once</td>
+</tr>
+<tr>
+<td><code>T: Type</code></td>
+<td>either</td>
+<td>use it exactly once, to be safe</td>
+</tr>
+</tbody>
+</table>
+<p>So a <code>generic [T: Free]</code> function refuses a ticket:</p>
+<pre><code>Type parameter `T` cannot be bound to Ticket: wrong universe.
+</code></pre>
+<p>"Universe" is the specification's word for these three groups.</p>
+<h2>4. What a generic function cannot do</h2>
+<p>Inside <code>swap</code>, nothing is known about <code>T</code> except that it is free. You cannot add
+two of them or print one, because not every type can be added or printed. This
+is where type classes come in.</p>
+<h2>5. Type classes</h2>
+<p>A <strong>type class</strong> is a list of functions, called <strong>methods</strong>, which a type can
+provide. An <strong>instance</strong> is how one type provides them. Save this as
+<code>Describe.aum</code>:</p>
+<!-- file: Describe.aum -->
+<div class="code"><pre><span></span><span class="k">typeclass</span> <span class="nf">Describe</span><span class="p">(</span><span class="n">T</span><span class="p">:</span> <span class="kt">Free</span><span class="p">)</span>
+    <span class="k">method</span> <span class="nf">describe</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">T</span><span class="p">):</span> <span class="kt">Unit</span>
+<span class="k">end</span> <span class="n">Describe</span>
+
+<span class="k">record</span> <span class="n">Dog</span><span class="p">:</span> <span class="kt">Free</span>
+    <span class="n">age</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Dog</span>
+
+<span class="k">record</span> <span class="n">Boat</span><span class="p">:</span> <span class="kt">Free</span>
+    <span class="n">length</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Boat</span>
+
+<span class="k">instance</span> <span class="nf">Describe</span><span class="p">(</span><span class="n">Dog</span><span class="p">)</span>
+    <span class="k">method</span> <span class="nf">describe</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Dog</span><span class="p">):</span> <span class="kt">Unit</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"A dog, aged "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="n">age</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span> <span class="n">describe</span>
+<span class="k">end</span> <span class="n">Describe</span>
+
+<span class="k">instance</span> <span class="nf">Describe</span><span class="p">(</span><span class="n">Boat</span><span class="p">)</span>
+    <span class="k">method</span> <span class="nf">describe</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Boat</span><span class="p">):</span> <span class="kt">Unit</span>
+        <span class="nf">print</span><span class="p">(</span><span class="s">"A boat, metres long: "</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="n">length</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span> <span class="n">describe</span>
+<span class="k">end</span> <span class="n">Describe</span>
+
+<span class="c1">-- Works for any type which has a Describe instance.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">T</span><span class="p">:</span> <span class="kt">Free</span><span class="p">(</span><span class="n">Describe</span><span class="p">)]</span>
+<span class="k">function</span> <span class="nf">describeTwice</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">T</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="nf">describe</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="nf">describe</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">describeTwice</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">describe</span><span class="p">(</span><span class="nf">Dog</span><span class="p">(</span><span class="n">age</span> <span class="o">=&gt;</span> <span class="m">3</span><span class="p">))</span>
+    <span class="nf">describeTwice</span><span class="p">(</span><span class="nf">Boat</span><span class="p">(</span><span class="n">length</span> <span class="o">=&gt;</span> <span class="m">7</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Describe.aum --entrypoint=Describe:main --output=describe
+./describe
+</code></pre>
+<p>Output:</p>
+<pre><code>A dog, aged 3
+A boat, metres long: 7
+A boat, metres long: 7
+</code></pre>
+<ul>
+<li><code>typeclass Describe(T: Free)</code> says: a type in this class has a method
+  <code>describe</code>.</li>
+<li>Each <code>instance</code> writes that method for one type.</li>
+<li>Calling <code>describe(Dog(age =&gt; 3))</code> picks the dog's version. The choice is made
+  when the program is compiled.</li>
+<li><code>generic [T: Free(Describe)]</code> means "any free type which has a <code>Describe</code>
+  instance". Now the function may call <code>describe</code>.</li>
+</ul>
+<p>An instance ends with the name of its class: <code>end Describe</code>.</p>
+<h2>6. Mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Change to <code>Describe.aum</code></th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call <code>describeTwice(10)</code></td>
+<td><code>No instance of `Describe` for Int32.</code></td>
+</tr>
+<tr>
+<td>Write <code>generic [T: Free]</code> on <code>describeTwice</code></td>
+<td><code>`T` is not constrained to implement `Describe`.</code></td>
+</tr>
+</tbody>
+</table>
+<h2>7. Where you have seen generics</h2>
+<p><code>Option[Int32]</code> and <code>Either[Span[Nat8, Static], Ticket]</code> from earlier tutorials
+are generic unions. <code>Buffer[Nat8]</code> in the standard library is a generic list.
+The <code>[R: Region]</code> you write for borrowing is the same idea, applied to how long
+a loan lasts.</p>
+</body></html>

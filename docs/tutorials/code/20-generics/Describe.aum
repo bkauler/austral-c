@@ -1,0 +1,41 @@
+typeclass Describe(T: Free)
+    method describe(value: T): Unit
+end Describe
+
+record Dog: Free
+    age: Int32
+end Dog
+
+record Boat: Free
+    length: Int32
+end Boat
+
+instance Describe(Dog)
+    method describe(value: Dog): Unit
+        print("A dog, aged ")
+        printLn(value.age)
+        return nil
+    end describe
+end Describe
+
+instance Describe(Boat)
+    method describe(value: Boat): Unit
+        print("A boat, metres long: ")
+        printLn(value.length)
+        return nil
+    end describe
+end Describe
+
+-- Works for any type which has a Describe instance.
+generic [T: Free(Describe)]
+function describeTwice(value: T): Unit
+    describe(value)
+    describe(value)
+    return nil
+end describeTwice
+
+function main(): ExitCode
+    describe(Dog(age => 3))
+    describeTwice(Boat(length => 7))
+    return ExitSuccess()
+end main

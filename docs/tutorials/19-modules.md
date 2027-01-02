@@ -213,3 +213,5 @@ Change both together.
 The `module` and `end module` lines may be left out. The name then comes from
 the file name, so `Temperature.aui` and `Temperature.aum` are module
 `Temperature`.
+
+Next: [Generics and type classes](20-generics.md).
