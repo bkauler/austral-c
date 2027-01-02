@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Writing your own module</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Writing your own module</h1>
+<p>This tutorial follows <a href="18-errors.html">Handling errors</a>. It needs no libraries.</p>
+<h2>1. Why</h2>
+<p>When a program grows, one long file is hard to find your way around. A
+<strong>module</strong> is a part of a program in its own file, which other parts can use.
+You have been importing modules since the early tutorials. Now you will write
+one.</p>
+<p>A module has up to two files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Called</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Name.aui</code></td>
+<td>interface</td>
+<td>what other code may use</td>
+</tr>
+<tr>
+<td><code>Name.aum</code></td>
+<td>body</td>
+<td>how it works</td>
+</tr>
+</tbody>
+</table>
+<h2>2. A module about temperature</h2>
+<p>The interface is a list of what is on offer. A function here has its first line
+only, with no code. Save this as <code>Temperature.aui</code>:</p>
+<!-- file: Temperature.aui -->
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Temperature</span>
+    <span class="k">constant</span> <span class="n">Boiling</span><span class="p">:</span> <span class="kt">Int32</span>
+
+    <span class="k">function</span> <span class="nf">toFahrenheit</span><span class="p">(</span><span class="n">celsius</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span>
+
+    <span class="k">function</span> <span class="nf">describe</span><span class="p">(</span><span class="n">celsius</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span>
+<span class="k">end</span> <span class="k">module</span>
+</pre></div>
+
+<p>Now the body, <code>Temperature.aum</code>:</p>
+<!-- file: Temperature.aum -->
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Temperature</span>
+    <span class="k">constant</span> <span class="n">Boiling</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">100</span>
+
+    <span class="c1">-- Not in Temperature.aui, so private.</span>
+    <span class="k">constant</span> <span class="n">Freezing</span><span class="p">:</span> <span class="kt">Int32</span> <span class="o">:=</span> <span class="m">0</span>
+
+    <span class="k">function</span> <span class="nf">toFahrenheit</span><span class="p">(</span><span class="n">celsius</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Int32</span>
+        <span class="k">return</span> <span class="p">((</span><span class="n">celsius</span> <span class="o">*</span> <span class="m">9</span><span class="p">)</span> <span class="o">/</span> <span class="m">5</span><span class="p">)</span> <span class="o">+</span> <span class="m">32</span>
+    <span class="k">end</span> <span class="n">toFahrenheit</span>
+
+    <span class="k">function</span> <span class="nf">describe</span><span class="p">(</span><span class="n">celsius</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">Static</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">celsius</span> <span class="o">&lt;=</span> <span class="n">Freezing</span> <span class="k">then</span>
+            <span class="k">return</span> <span class="s">"ice"</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="n">celsius</span> <span class="o">&gt;=</span> <span class="n">Boiling</span> <span class="k">then</span>
+            <span class="k">return</span> <span class="s">"steam"</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">return</span> <span class="s">"water"</span>
+    <span class="k">end</span> <span class="n">describe</span>
+<span class="k">end</span> <span class="k">module</span>
+</pre></div>
+
+<p>And a program which uses it, <code>Weather.aum</code>:</p>
+<!-- file: Weather.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Temperature</span> <span class="p">(</span><span class="n">Boiling</span><span class="p">,</span> <span class="n">toFahrenheit</span><span class="p">,</span> <span class="n">describe</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">report</span><span class="p">(</span><span class="n">celsius</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">):</span> <span class="kt">Unit</span>
+    <span class="nf">print</span><span class="p">(</span><span class="n">celsius</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">" C is "</span><span class="p">)</span>
+    <span class="nf">print</span><span class="p">(</span><span class="nf">toFahrenheit</span><span class="p">(</span><span class="n">celsius</span><span class="p">))</span>
+    <span class="nf">print</span><span class="p">(</span><span class="s">" F: "</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">describe</span><span class="p">(</span><span class="n">celsius</span><span class="p">))</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">report</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="nf">report</span><span class="p">(</span><span class="m">20</span><span class="p">)</span>
+    <span class="nf">report</span><span class="p">(</span><span class="n">Boiling</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Give the compiler the two files of the module joined by a comma, <strong>before</strong> the
+program which imports it:</p>
+<pre><code>./austral-c compile Temperature.aui,Temperature.aum Weather.aum \
+    --entrypoint=Weather:main --output=weather
+./weather
+</code></pre>
+<p>Output:</p>
+<pre><code>20 C is 68 F: water
+100 C is 212 F: steam
+</code></pre>
+<p>Things to notice:</p>
+<ul>
+<li><code>module Temperature ... end module</code> wraps each file.</li>
+<li><code>constant Boiling: Int32</code> in the interface has no value. The value is in the
+  body.</li>
+<li>Austral wants brackets when you mix operators: <code>((celsius * 9) / 5) + 32</code>.</li>
+<li><code>import Temperature (...)</code> names just what you want.</li>
+</ul>
+<h2>3. Public and private</h2>
+<p><code>Freezing</code> is in the body and not in the interface, so it is <strong>private</strong>. Try to
+import it in <code>Weather.aum</code>:</p>
+<pre><code>`Freezing` is private and cannot be imported.
+</code></pre>
+<p>This lets you change the inside of a module without breaking the programs which
+use it.</p>
+<p>The interface is optional. With only <code>Temperature.aum</code>, everything in it is
+public.</p>
+<h2>4. Private types</h2>
+<p>Records and unions can be public or private inside as well. Write <code>type</code> and the
+name in the interface, and other code can hold the value but cannot see into it.</p>
+<p><code>Tally.aui</code>:</p>
+<!-- file: Tally.aui -->
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Tally</span>
+    <span class="c1">-- The name is public. What is inside is not.</span>
+    <span class="n">type</span> <span class="n">Counter</span><span class="p">:</span> <span class="kt">Linear</span>
+
+    <span class="k">function</span> <span class="nf">start</span><span class="p">():</span> <span class="n">Counter</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">add</span><span class="p">(</span><span class="n">counter</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">Counter</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+
+    <span class="k">function</span> <span class="nf">finish</span><span class="p">(</span><span class="n">counter</span><span class="p">:</span> <span class="n">Counter</span><span class="p">):</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="k">module</span>
+</pre></div>
+
+<p><code>Tally.aum</code>:</p>
+<!-- file: Tally.aum -->
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Tally</span>
+    <span class="k">record</span> <span class="n">Counter</span><span class="p">:</span> <span class="kt">Linear</span>
+        <span class="n">total</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="k">end</span> <span class="n">Counter</span>
+
+    <span class="k">function</span> <span class="nf">start</span><span class="p">():</span> <span class="n">Counter</span>
+        <span class="k">return</span> <span class="nf">Counter</span><span class="p">(</span><span class="n">total</span> <span class="o">=&gt;</span> <span class="m">0</span><span class="p">)</span>
+    <span class="k">end</span> <span class="n">start</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">add</span><span class="p">(</span><span class="n">counter</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">Counter</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+        <span class="n">counter</span><span class="o">-&gt;</span><span class="n">total</span> <span class="o">:=</span> <span class="n">counter</span><span class="o">-&gt;</span><span class="n">total</span> <span class="o">+</span> <span class="m">1</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span> <span class="n">add</span>
+
+    <span class="k">function</span> <span class="nf">finish</span><span class="p">(</span><span class="n">counter</span><span class="p">:</span> <span class="n">Counter</span><span class="p">):</span> <span class="kt">Int32</span>
+        <span class="k">let</span> <span class="p">{</span> <span class="n">total</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">counter</span>
+        <span class="k">return</span> <span class="n">total</span>
+    <span class="k">end</span> <span class="n">finish</span>
+<span class="k">end</span> <span class="k">module</span>
+</pre></div>
+
+<p><code>Votes.aum</code>:</p>
+<!-- file: Votes.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Tally</span> <span class="p">(</span><span class="n">Counter</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">add</span><span class="p">,</span> <span class="n">finish</span><span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">yes</span><span class="p">:</span> <span class="n">Counter</span> <span class="o">:=</span> <span class="nf">start</span><span class="p">()</span>
+    <span class="nf">add</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">yes</span><span class="p">)</span>
+    <span class="nf">add</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">yes</span><span class="p">)</span>
+    <span class="nf">add</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">yes</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="nf">finish</span><span class="p">(</span><span class="n">yes</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Tally.aui,Tally.aum Votes.aum --entrypoint=Votes:main --output=votes
+./votes
+</code></pre>
+<p>Output:</p>
+<pre><code>3
+</code></pre>
+<p><code>Votes.aum</code> can only do what the three functions allow. It cannot cheat:</p>
+<table>
+<thead>
+<tr>
+<th>You write in <code>Votes.aum</code></th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>printLn(yes.total)</code></td>
+<td><code>The fields of `Counter` are not public.</code></td>
+</tr>
+<tr>
+<td><code>Counter(total =&gt; 100)</code> instead of <code>start()</code></td>
+<td><code>`Counter` can only be made by the module which defines it.</code></td>
+</tr>
+</tbody>
+</table>
+<p>And because <code>Counter</code> is linear, the votes cannot be forgotten: you must call
+<code>finish</code>.</p>
+<p>If you put the whole <code>record</code> in the interface instead, its fields are public.</p>
+<h2>5. Common mistakes</h2>
+<p><strong>Wrong order.</strong> If the program comes before the module on the command line:</p>
+<pre><code>Unknown module: Temperature (modules must be listed after their imports).
+</code></pre>
+<p><strong>The two files disagree.</strong> If a function's first line is different in the
+interface, for example <code>degrees</code> instead of <code>celsius</code>:</p>
+<pre><code>`toFahrenheit`: interface and body have different parameters.
+</code></pre>
+<p>Change both together.</p>
+<h2>6. A shorter form</h2>
+<p>The <code>module</code> and <code>end module</code> lines may be left out. The name then comes from
+the file name, so <code>Temperature.aui</code> and <code>Temperature.aum</code> are module
+<code>Temperature</code>.</p>
+</body></html>

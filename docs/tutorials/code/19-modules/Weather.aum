@@ -1,0 +1,16 @@
+import Temperature (Boiling, toFahrenheit, describe)
+
+function report(celsius: Int32): Unit
+    print(celsius)
+    print(" C is ")
+    print(toFahrenheit(celsius))
+    print(" F: ")
+    printLn(describe(celsius))
+    return nil
+end report
+
+function main(): ExitCode
+    report(20)
+    report(Boiling)
+    return ExitSuccess()
+end main

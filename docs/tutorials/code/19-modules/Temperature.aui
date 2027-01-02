@@ -1,0 +1,7 @@
+module Temperature
+    constant Boiling: Int32
+
+    function toFahrenheit(celsius: Int32): Int32
+
+    function describe(celsius: Int32): Span[Nat8, Static]
+end module

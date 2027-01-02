@@ -1,0 +1,11 @@
+module Tally
+    -- The name is public. What is inside is not.
+    type Counter: Linear
+
+    function start(): Counter
+
+    generic [R: Region]
+    function add(counter: &![Counter, R]): Unit
+
+    function finish(counter: Counter): Int32
+end module

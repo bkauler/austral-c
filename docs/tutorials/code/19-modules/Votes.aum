@@ -1,0 +1,10 @@
+import Tally (Counter, start, add, finish)
+
+function main(): ExitCode
+    var yes: Counter := start()
+    add(&!yes)
+    add(&!yes)
+    add(&!yes)
+    printLn(finish(yes))
+    return ExitSuccess()
+end main

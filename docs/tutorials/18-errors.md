@@ -353,3 +353,5 @@ Dividing by zero, and reading past the end of a span, also stop the program.
 
 Some functions in the standard library return `Bool`, such as `closeOutput`.
 Check it: a full disk may only be noticed when the file is closed.
+
+Next: [Writing your own module](19-modules.md).

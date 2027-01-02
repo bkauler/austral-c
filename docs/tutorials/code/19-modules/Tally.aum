@@ -1,0 +1,20 @@
+module Tally
+    record Counter: Linear
+        total: Int32
+    end Counter
+
+    function start(): Counter
+        return Counter(total => 0)
+    end start
+
+    generic [R: Region]
+    function add(counter: &![Counter, R]): Unit
+        counter->total := counter->total + 1
+        return nil
+    end add
+
+    function finish(counter: Counter): Int32
+        let { total: Int32 } := counter
+        return total
+    end finish
+end module

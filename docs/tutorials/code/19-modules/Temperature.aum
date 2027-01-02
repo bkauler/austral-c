@@ -1,0 +1,19 @@
+module Temperature
+    constant Boiling: Int32 := 100
+
+    -- Not in Temperature.aui, so private.
+    constant Freezing: Int32 := 0
+
+    function toFahrenheit(celsius: Int32): Int32
+        return ((celsius * 9) / 5) + 32
+    end toFahrenheit
+
+    function describe(celsius: Int32): Span[Nat8, Static]
+        if celsius <= Freezing then
+            return "ice"
+        else if celsius >= Boiling then
+            return "steam"
+        end if
+        return "water"
+    end describe
+end module
