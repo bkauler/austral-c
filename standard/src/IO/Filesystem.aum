@@ -77,6 +77,11 @@ function removeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): 
     return c_rmdir(path, spanLength(path)) = 0
 end removeDirectory
 
+generic [R: Region, P: Region, Q: Region]
+function copyAll(fs: &![FilesystemCapability, R], source: Span[Nat8, P], target: Span[Nat8, Q]): Bool
+    return c_copyAll(source, spanLength(source), target, spanLength(target)) = 0
+end copyAll
+
 generic [R: Region, P: Region]
 function openDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Option[Directory]
     let handle: Address[Nat8] := c_opendir(path, spanLength(path))
@@ -190,6 +195,11 @@ pragma Foreign_Import(External_Name => "au_os_rmdir")
 generic [P: Region]
 function c_rmdir(path: Span[Nat8, P], length: Index): Int32
 end c_rmdir
+
+pragma Foreign_Import(External_Name => "au_os_copy_all")
+generic [P: Region, Q: Region]
+function c_copyAll(source: Span[Nat8, P], sourceLength: Index, target: Span[Nat8, Q], targetLength: Index): Int32
+end c_copyAll
 
 pragma Foreign_Import(External_Name => "au_os_opendir")
 generic [P: Region]

@@ -37,6 +37,7 @@ import Standard.IO.Filesystem (
     lastError,
     errorMessage,
     makeDirectory,
+    copyAll,
     removeDirectory,
     openDirectory,
     readEntry,
@@ -53,10 +54,36 @@ function filesystemTestSuite(root: &![RootCapability, R]): Unit
     suiteHeading("Standard.IO.Filesystem")
     var fs: FilesystemCapability := acquireFilesystem(root)
     directoryTest(&!fs)
+    copyTest(&!fs)
     errorTest(&!fs)
     releaseFilesystem(fs)
     return nil
 end filesystemTestSuite
+
+generic [R: Region]
+function copyTest(fs: &![FilesystemCapability, R]): Unit
+    testHeading("copyAll")
+    assertTrue(makeDirectory(&~fs, "copy-from"), "made")
+    case openWrite(&~fs, "copy-from/a") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeText(&!file, "hello")
+            assertTrue(closeOutput(file), "file written")
+        when None do
+            assertTrue(false, "file written")
+    end case
+    assertTrue(copyAll(&~fs, "copy-from", "copy-to"), "copied")
+    assertTrue(copyAll(&~fs, "copy-from", "copy-to"), "copied again, replacing")
+    assertInfo(fileInfo(&~fs, "copy-to/a"), 5, false, "contents copied")
+    assertTrue(not copyAll(&~fs, "copy-from", "copy-from"), "not onto itself")
+    assertTrue(not copyAll(&~fs, "copy-from/a", "copy-to"), "file not onto a directory")
+    assertTrue(not copyAll(&~fs, "no-such-name", "copy-to/b"), "no source")
+    assertTrue(removeFile(&~fs, "copy-from/a"), "tidy")
+    assertTrue(removeFile(&~fs, "copy-to/a"), "tidy")
+    assertTrue(removeDirectory(&~fs, "copy-from"), "tidy")
+    assertTrue(removeDirectory(fs, "copy-to"), "tidy")
+    return nil
+end copyTest
 
 generic [R: Region]
 function directoryTest(fs: &![FilesystemCapability, R]): Unit

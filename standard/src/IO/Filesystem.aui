@@ -52,6 +52,18 @@ generic [R: Region, P: Region]
 function removeDirectory(fs: &![FilesystemCapability, R], path: Span[Nat8, P]): Bool
 
 """
+Copy a file, link or directory with everything in it, as
+`cp -a -T --remove-destination source target` does. `target` is the new name
+itself, not a directory to put it in. Symbolic links are copied as links. A file
+or link already at a target name is removed first, so nothing is written through
+a link. Directories are merged. Permissions and times are kept, and the owner if
+this user may. Extended attributes and hard links are not kept. If something
+cannot be copied, the rest still is, and the result is False.
+"""
+generic [R: Region, P: Region, Q: Region]
+function copyAll(fs: &![FilesystemCapability, R], source: Span[Nat8, P], target: Span[Nat8, Q]): Bool
+
+"""
 A directory being listed. It is linear: close it with closeDirectory.
 """
 type Directory: Linear

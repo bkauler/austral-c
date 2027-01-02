@@ -1177,7 +1177,7 @@ Unix-like systems only.
     IO/File.aui,IO/File.aum
     IO/Filesystem.aui,IO/Filesystem.aum
 
-**Functions:** [changeOwner](#Standard-IO-Filesystem-changeOwner), [closeDirectory](#Standard-IO-Filesystem-closeDirectory), [errorMessage](#Standard-IO-Filesystem-errorMessage), [fileInfo](#Standard-IO-Filesystem-fileInfo), [lastError](#Standard-IO-Filesystem-lastError), [makeDirectory](#Standard-IO-Filesystem-makeDirectory), [makeTemporaryDirectory](#Standard-IO-Filesystem-makeTemporaryDirectory), [openDirectory](#Standard-IO-Filesystem-openDirectory), [readEntry](#Standard-IO-Filesystem-readEntry), [removeDirectory](#Standard-IO-Filesystem-removeDirectory), [resizeFile](#Standard-IO-Filesystem-resizeFile), [setPermissions](#Standard-IO-Filesystem-setPermissions)
+**Functions:** [changeOwner](#Standard-IO-Filesystem-changeOwner), [closeDirectory](#Standard-IO-Filesystem-closeDirectory), [copyAll](#Standard-IO-Filesystem-copyAll), [errorMessage](#Standard-IO-Filesystem-errorMessage), [fileInfo](#Standard-IO-Filesystem-fileInfo), [lastError](#Standard-IO-Filesystem-lastError), [makeDirectory](#Standard-IO-Filesystem-makeDirectory), [makeTemporaryDirectory](#Standard-IO-Filesystem-makeTemporaryDirectory), [openDirectory](#Standard-IO-Filesystem-openDirectory), [readEntry](#Standard-IO-Filesystem-readEntry), [removeDirectory](#Standard-IO-Filesystem-removeDirectory), [resizeFile](#Standard-IO-Filesystem-resizeFile), [setPermissions](#Standard-IO-Filesystem-setPermissions)
 
 ### Types in Standard.IO.Filesystem
 
@@ -1247,6 +1247,23 @@ function closeDirectory(directory: Directory): Bool
 ```
 
 Finish listing a directory. False if the system reports a failure.
+
+<a id="Standard-IO-Filesystem-copyAll"></a>
+
+#### copyAll
+
+```austral
+generic [R: Region, P: Region, Q: Region]
+function copyAll(fs: &![FilesystemCapability, R], source: Span[Nat8, P], target: Span[Nat8, Q]): Bool
+```
+
+Copy a file, link or directory with everything in it, as
+`cp -a -T --remove-destination source target` does. `target` is the new name
+itself, not a directory to put it in. Symbolic links are copied as links. A file
+or link already at a target name is removed first, so nothing is written through
+a link. Directories are merged. Permissions and times are kept, and the owner if
+this user may. Extended attributes and hard links are not kept. If something
+cannot be copied, the rest still is, and the result is False.
 
 <a id="Standard-IO-Filesystem-errorMessage"></a>
 
@@ -2724,6 +2741,7 @@ is not valid UTF-8.
 | [compare](#Standard-Text-compare) | Standard.Text |
 | [compileRegex](#Standard-Regex-compileRegex) | Standard.Regex |
 | [contains](#Standard-Text-contains) | Standard.Text |
+| [copyAll](#Standard-IO-Filesystem-copyAll) | Standard.IO.Filesystem |
 | [decodeAt](#Standard-Utf8-decodeAt) | Standard.Utf8 |
 | [destroyAnswer](#Standard-GUI-Gtkdialog-destroyAnswer) | Standard.GUI.Gtkdialog |
 | [destroyByteString](#Standard-ByteString-destroyByteString) | Standard.ByteString |
