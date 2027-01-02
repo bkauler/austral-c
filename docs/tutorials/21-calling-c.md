@@ -208,3 +208,5 @@ Then:
 
 When you use someone else's code, search it for `Unsafe_Module`. Those are the
 parts you have to trust.
+
+Next: [Borrowing and regions](22-borrowing.md).

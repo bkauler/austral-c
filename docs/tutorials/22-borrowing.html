@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Borrowing and regions</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Borrowing and regions</h1>
+<p>This tutorial follows <a href="21-calling-c.html">Calling C</a>. It goes further than
+<a href="15-linear-types.html">Linear types, gently</a>, which you should read first.</p>
+<h2>1. The rules in one place</h2>
+<p>A <strong>borrow</strong> is a loan of a value. The type of a loan is a <strong>reference</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Type</th>
+<th>You may</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;x</code></td>
+<td><code>&amp;[T, R]</code></td>
+<td>read</td>
+</tr>
+<tr>
+<td><code>&amp;!x</code></td>
+<td><code>&amp;![T, R]</code></td>
+<td>read and change</td>
+</tr>
+<tr>
+<td><code>&amp;~ref</code></td>
+<td><code>&amp;![T, R]</code></td>
+<td>lend a changing loan on again</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>While a value is on loan, it cannot be handed over or destroyed.</li>
+<li>While it is on a changing loan, it cannot be borrowed a second time.</li>
+<li>A loan ends before the value does. A reference cannot be kept for later.</li>
+</ul>
+<h2>2. Lending on</h2>
+<p>A function which receives <code>&amp;![Score, R]</code> holds the loan. Passing it to another
+function hands the loan over, so it can only be done once. Use <code>&amp;~</code> to lend it
+and keep it. Save this as <code>Score.aum</code>:</p>
+<!-- file: Score.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Score</span><span class="p">:</span> <span class="kt">Linear</span>
+    <span class="n">points</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Score</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Score</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="n">score</span><span class="o">-&gt;</span><span class="n">points</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">show</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">addPoint</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">Score</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="n">score</span><span class="o">-&gt;</span><span class="n">points</span> <span class="o">:=</span> <span class="n">score</span><span class="o">-&gt;</span><span class="n">points</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">addPoint</span>
+
+<span class="c1">-- `score` is already a loan. &amp;~ lends it on, so that it can be used again.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">addTwo</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">Score</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="nf">addPoint</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">score</span><span class="p">)</span>
+    <span class="nf">addPoint</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">addTwo</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">score</span><span class="p">:</span> <span class="n">Score</span> <span class="o">:=</span> <span class="nf">Score</span><span class="p">(</span><span class="n">points</span> <span class="o">=&gt;</span> <span class="m">0</span><span class="p">)</span>
+    <span class="nf">addTwo</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">score</span><span class="p">)</span>
+    <span class="nf">show</span><span class="p">(</span><span class="o">&amp;</span><span class="n">score</span><span class="p">)</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">points</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">score</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Score.aum --entrypoint=Score:main --output=score
+./score
+</code></pre>
+<p>Output:</p>
+<pre><code>2
+</code></pre>
+<p>Change the first <code>addPoint(&amp;~score)</code> to <code>addPoint(score)</code>. The second use is
+then refused:</p>
+<pre><code>`score` was already consumed.
+</code></pre>
+<p>The first call took the loan with it, so there was nothing left for the second.</p>
+<p>A handy habit: write <code>&amp;~</code> on every use of a changing loan except the last.</p>
+<h2>3. A loan which lasts for several lines</h2>
+<p><code>&amp;!score</code> in a call lasts only for that call. A <code>borrow</code> statement gives the
+loan a name, and it lasts until <code>end borrow</code>. Save this as <code>Block.aum</code>:</p>
+<!-- file: Block.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Score</span><span class="p">:</span> <span class="kt">Linear</span>
+    <span class="n">points</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Score</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">addPoint</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">Score</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="n">score</span><span class="o">-&gt;</span><span class="n">points</span> <span class="o">:=</span> <span class="n">score</span><span class="o">-&gt;</span><span class="n">points</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">addPoint</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">score</span><span class="p">:</span> <span class="n">Score</span> <span class="o">:=</span> <span class="nf">Score</span><span class="p">(</span><span class="n">points</span> <span class="o">=&gt;</span> <span class="m">0</span><span class="p">)</span>
+    <span class="k">borrow</span> <span class="n">ref</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">Score</span><span class="p">,</span> <span class="n">loan</span><span class="p">]</span> <span class="o">:=</span> <span class="o">&amp;!</span><span class="n">score</span> <span class="k">do</span>
+        <span class="nf">addPoint</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">ref</span><span class="p">)</span>
+        <span class="nf">addPoint</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">ref</span><span class="p">)</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="n">ref</span><span class="o">-&gt;</span><span class="n">points</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">borrow</span>
+    <span class="k">let</span> <span class="p">{</span> <span class="n">points</span><span class="p">:</span> <span class="kt">Int32</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">score</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Block.aum --entrypoint=Block:main --output=block
+./block
+</code></pre>
+<p>Output:</p>
+<pre><code>2
+</code></pre>
+<p><code>loan</code> is the name of the region, that is, of this particular stretch of time.
+You can choose any name.</p>
+<h2>4. Why regions have names</h2>
+<p>A function can give back a reference to part of what it was lent. The region in
+its type says which loan the answer comes from. Save this as <code>Best.aum</code>:</p>
+<!-- file: Best.aum -->
+<div class="code"><pre><span></span><span class="k">record</span> <span class="n">Team</span><span class="p">:</span> <span class="kt">Free</span>
+    <span class="n">red</span><span class="p">:</span> <span class="kt">Int32</span>
+    <span class="n">blue</span><span class="p">:</span> <span class="kt">Int32</span>
+<span class="k">end</span> <span class="n">Team</span>
+
+<span class="c1">-- The answer is a loan taken from `team`, so it lasts no longer than that one.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">better</span><span class="p">(</span><span class="n">team</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Team</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="o">&amp;</span><span class="p">[</span><span class="kt">Int32</span><span class="p">,</span> <span class="n">R</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">team</span><span class="o">-&gt;</span><span class="n">red</span> <span class="o">&gt;</span> <span class="n">team</span><span class="o">-&gt;</span><span class="n">blue</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="o">&amp;</span><span class="p">(</span><span class="n">team</span><span class="o">-&gt;</span><span class="n">red</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="o">&amp;</span><span class="p">(</span><span class="n">team</span><span class="o">-&gt;</span><span class="n">blue</span><span class="p">)</span>
+<span class="k">end</span> <span class="n">better</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">():</span> <span class="kt">ExitCode</span>
+    <span class="k">let</span> <span class="n">team</span><span class="p">:</span> <span class="n">Team</span> <span class="o">:=</span> <span class="nf">Team</span><span class="p">(</span><span class="n">red</span> <span class="o">=&gt;</span> <span class="m">3</span><span class="p">,</span> <span class="n">blue</span> <span class="o">=&gt;</span> <span class="m">8</span><span class="p">)</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="err">!</span><span class="nf">better</span><span class="p">(</span><span class="o">&amp;</span><span class="n">team</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<pre><code>./austral-c compile Best.aum --entrypoint=Best:main --output=best
+./best
+</code></pre>
+<p>Output:</p>
+<pre><code>8
+</code></pre>
+<ul>
+<li>The parameter and the answer both say <code>R</code>, so the answer is only good while
+  the loan of <code>team</code> lasts.</li>
+<li><code>&amp;(team-&gt;red)</code> is a reference to one field.</li>
+<li><code>!</code> reads the value a reference points at.</li>
+</ul>
+<p>If a function takes two loans, with regions <code>R</code> and <code>S</code>, and says it returns
+<code>&amp;[Score, R]</code>, it may not return the other one:</p>
+<pre><code>Type mismatch: expected &amp;[Score, R], got &amp;[Score, S].
+</code></pre>
+<h2>5. Messages and what they mean</h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>`score` is already borrowed.</code></td>
+<td>a second loan while a changing one is out</td>
+</tr>
+<tr>
+<td><code>`score` is consumed while borrowed.</code></td>
+<td>you tried to use it up before the loan ended</td>
+</tr>
+<tr>
+<td><code>Cannot borrow `t`: it was already consumed.</code></td>
+<td>there is nothing left to lend</td>
+</tr>
+<tr>
+<td><code>Cannot borrow the immutable variable `x` mutably.</code></td>
+<td>use <code>var</code>, not <code>let</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first happens with <code>both(&amp;!score, &amp;!score)</code>. The second happens if you call a
+function which takes <code>score</code> itself inside a <code>borrow</code> of it.</p>
+<h2>6. When in doubt</h2>
+<p>Lend with <code>&amp;</code> if the function only looks, <code>&amp;!</code> if it changes, and hand the value
+over only if the function is meant to finish with it.</p>
+<p>This is the last tutorial in the language series. The specification, in
+<code>spec/austral-c</code>, has every rule in full.</p>
+</body></html>

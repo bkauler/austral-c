@@ -1,0 +1,20 @@
+record Score: Linear
+    points: Int32
+end Score
+
+generic [R: Region]
+function addPoint(score: &![Score, R]): Unit
+    score->points := score->points + 1
+    return nil
+end addPoint
+
+function main(): ExitCode
+    var score: Score := Score(points => 0)
+    borrow ref: &![Score, loan] := &!score do
+        addPoint(&~ref)
+        addPoint(&~ref)
+        printLn(ref->points)
+    end borrow
+    let { points: Int32 } := score
+    return ExitSuccess()
+end main

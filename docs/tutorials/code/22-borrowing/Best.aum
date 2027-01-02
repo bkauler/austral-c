@@ -1,0 +1,19 @@
+record Team: Free
+    red: Int32
+    blue: Int32
+end Team
+
+-- The answer is a loan taken from `team`, so it lasts no longer than that one.
+generic [R: Region]
+function better(team: &[Team, R]): &[Int32, R]
+    if team->red > team->blue then
+        return &(team->red)
+    end if
+    return &(team->blue)
+end better
+
+function main(): ExitCode
+    let team: Team := Team(red => 3, blue => 8)
+    printLn(!better(&team))
+    return ExitSuccess()
+end main

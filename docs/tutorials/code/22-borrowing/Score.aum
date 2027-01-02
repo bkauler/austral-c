@@ -1,0 +1,31 @@
+record Score: Linear
+    points: Int32
+end Score
+
+generic [R: Region]
+function show(score: &[Score, R]): Unit
+    printLn(score->points)
+    return nil
+end show
+
+generic [R: Region]
+function addPoint(score: &![Score, R]): Unit
+    score->points := score->points + 1
+    return nil
+end addPoint
+
+-- `score` is already a loan. &~ lends it on, so that it can be used again.
+generic [R: Region]
+function addTwo(score: &![Score, R]): Unit
+    addPoint(&~score)
+    addPoint(score)
+    return nil
+end addTwo
+
+function main(): ExitCode
+    var score: Score := Score(points => 0)
+    addTwo(&!score)
+    show(&score)
+    let { points: Int32 } := score
+    return ExitSuccess()
+end main
