@@ -1,0 +1,77 @@
+import Standard.Process (
+    ProcessCapability,
+    acquireProcesses,
+    releaseProcesses
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    acquireFilesystem,
+    releaseFilesystem
+)
+import Standard.ByteString (
+    ByteString,
+    asSpan,
+    destroyByteString
+)
+import Standard.GUI.Gtkdialog (
+    Dialog,
+    Answer,
+    makeDialog,
+    runDialog,
+    answerValue,
+    destroyAnswer
+)
+
+-- Print one returned value, if there is one.
+generic [R: Region, N: Region]
+function show(answer: &[Answer, R], name: Span[Nat8, N]): Unit
+    case answerValue(answer, name) of
+        when Some(value as text: ByteString) do
+            print(name)
+            print(" is ")
+            printLn(asSpan(&text))
+            destroyByteString(text)
+        when None do
+            print(name)
+            printLn(" was not returned")
+    end case
+    return nil
+end show
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var processes: ProcessCapability := acquireProcesses(&!myRoot)
+    var files: FilesystemCapability := acquireFilesystem(&!myRoot)
+
+    let dialog: Dialog := makeDialog("""<window title="About you">
+<vbox>
+  <entry>
+    <default>Fred</default>
+    <variable>NAME</variable>
+  </entry>
+  <checkbox>
+    <label>I like Linux</label>
+    <variable>LIKES</variable>
+  </checkbox>
+  <hbox>
+    <button ok></button>
+    <button cancel></button>
+  </hbox>
+</vbox>
+</window>""")
+
+    case runDialog(&!processes, &!files, dialog) of
+        when Some(value as answer: Answer) do
+            show(&answer, "EXIT")
+            show(&answer, "NAME")
+            show(&answer, "LIKES")
+            destroyAnswer(answer)
+        when None do
+            printLn("Could not run gtkdialog.")
+    end case
+
+    releaseFilesystem(files)
+    releaseProcesses(processes)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

@@ -1,0 +1,137 @@
+import Standard.Process (
+    ProcessCapability,
+    Command,
+    RunResult,
+    Exited,
+    Killed,
+    NotStarted,
+    Unknown,
+    acquireProcesses,
+    releaseProcesses,
+    makeCommand,
+    addArgument,
+    destroyCommand,
+    run
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    acquireFilesystem,
+    releaseFilesystem
+)
+import Standard.ByteString (
+    ByteString,
+    asSpan,
+    destroyByteString
+)
+import Standard.GUI.Gtkdialog (
+    Dialog,
+    Answer,
+    makeDialog,
+    addWindow,
+    addFunction,
+    calledAs,
+    runDialog,
+    answerText,
+    answerValue,
+    destroyAnswer
+)
+
+-- Run `program` with one argument. False if there is no such program.
+generic [R: Region, P: Region, A: Region]
+function tryRun(processes: &![ProcessCapability, R], program: Span[Nat8, P], argument: Span[Nat8, A]): Bool
+    var command: Command := makeCommand(program)
+    addArgument(&!command, argument)
+    var started: Bool := true
+    case run(processes, &command) of
+        when Exited(code: Int32) do
+            started := code /= 127
+        when Killed(signal: Int32) do
+            started := true
+        when NotStarted do
+            started := false
+        when Unknown do
+            started := true
+    end case
+    destroyCommand(command)
+    return started
+end tryRun
+
+generic [R: Region]
+function testFunc(processes: &![ProcessCapability, R]): Unit
+    if not tryRun(&~processes, "gxmessage", "This is gxmessage, an external application.") then
+        let shown: Bool := tryRun(&~processes, "xmessage", "This is xmessage, an external application.")
+    end if
+    return nil
+end testFunc
+
+generic [R: Region, F: Region]
+function showMain(processes: &![ProcessCapability, R], files: &![FilesystemCapability, F]): Unit
+    var dialog: Dialog := makeDialog("""<window title="Simple Test" icon-name="gtk-about" window_position="1">
+<vbox>
+  <text><label>Simple program with checkbox, entry box, external function, OK button and help button</label></text>
+  <checkbox>
+    <variable>CHECKBOX1</variable>
+    <label>Tick to enable entry box</label>
+    <action>if true enable:ENTRY1</action>
+    <action>if false disable:ENTRY1</action>
+  </checkbox>
+  <entry>
+    <default>Default value</default>
+    <sensitive>false</sensitive>
+    <variable>ENTRY1</variable>
+  </entry>
+  <hbox>
+    <button><label>Run external application</label><action>test_func &</action></button>
+  </hbox>
+  <hbox>
+    <button ok></button>
+    <button><label>Help</label><action type="launch">DLG_HELP1</action></button>
+  </hbox>
+</vbox>
+</window>""")
+    addWindow(&!dialog, "DLG_HELP1", """<window resizable="false" title="Help: Simple Test" icon-name="gtk-index" window_position="1">
+<vbox>
+  <text use-markup="true"><label>"This is a help window..."</label><variable>DLG_HELP1</variable></text>
+  <hbox>
+    <button><label>Close</label><action type="closewindow">DLG_HELP1</action></button>
+  </hbox>
+</vbox>
+</window>""")
+    addFunction(&!dialog, "test_func")
+
+    case runDialog(processes, files, dialog) of
+        when Some(value as answer: Answer) do
+            let text: ByteString := answerText(&answer)
+            print(asSpan(&text))
+            destroyByteString(text)
+            case answerValue(&answer, "ENTRY1") of
+                when Some(value as entry: ByteString) do
+                    print("The entry box held: ")
+                    printLn(asSpan(&entry))
+                    destroyByteString(entry)
+                when None do
+                    printLn("No ENTRY1.")
+            end case
+            destroyAnswer(answer)
+        when None do
+            printLn("Could not run gtkdialog.")
+    end case
+    return nil
+end showMain
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var processes: ProcessCapability := acquireProcesses(&!myRoot)
+    var files: FilesystemCapability := acquireFilesystem(&!myRoot)
+
+    if calledAs("test_func") then
+        testFunc(&!processes)
+    else
+        showMain(&!processes, &!files)
+    end if
+
+    releaseFilesystem(files)
+    releaseProcesses(processes)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Windows with gtkdialog</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Windows with gtkdialog</h1>
+<p>This tutorial follows <a href="12-serial.html">Serial ports and modems</a>. It shows how to
+give a program a window, with buttons, entry boxes and checkboxes, using
+<a href="https://github.com/puppylinux-woof-CE/gtkdialog">gtkdialog</a>. If you have
+written gtkdialog shell scripts, the XML is exactly the same.</p>
+<h2>1. The ideas</h2>
+<p>You describe a window in XML. gtkdialog draws it and, when it is closed, reports
+the value of every widget which has a <code>&lt;variable&gt;</code>.</p>
+<table>
+<thead>
+<tr>
+<th>What you want</th>
+<th>Function in <code>Standard.GUI.Gtkdialog</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>prepare the main window</td>
+<td><code>makeDialog</code></td>
+</tr>
+<tr>
+<td>add a second window</td>
+<td><code>addWindow</code></td>
+</tr>
+<tr>
+<td>let a button call your own code</td>
+<td><code>addFunction</code>, <code>calledAs</code></td>
+</tr>
+<tr>
+<td>show the window and wait</td>
+<td><code>runDialog</code></td>
+</tr>
+<tr>
+<td>get one returned value</td>
+<td><code>answerValue</code></td>
+</tr>
+<tr>
+<td>get everything returned</td>
+<td><code>answerText</code></td>
+</tr>
+<tr>
+<td>finish with the result</td>
+<td><code>destroyAnswer</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>runDialog</code> needs two capabilities: one to run programs, because gtkdialog is a
+program, and one for files, because your functions are made available to it
+through small temporary files.</p>
+<p>A <code>Dialog</code> is used up by <code>runDialog</code>. An <code>Answer</code> is linear, so the program will
+not compile unless you destroy it.</p>
+<h2>2. How to build the examples</h2>
+<p>gtkdialog must be installed. Puppy Linux and EasyOS come with it. Elsewhere,
+build it from the link above. If yours has another name, such as <code>gtk3dialog</code>,
+use <code>makeDialogFor("gtk3dialog", ...)</code> in place of <code>makeDialog(...)</code>.</p>
+<p>In the <code>austral-c</code> directory:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/IO/IO.aui,$S/IO/IO.aum
+      $S/IO/File.aui,$S/IO/File.aum
+      $S/IO/Filesystem.aui,$S/IO/Filesystem.aum
+      $S/Process.aui,$S/Process.aum
+      $S/GUI/Gtkdialog.aui,$S/GUI/Gtkdialog.aum"
+</code></pre>
+<p>Then, for a program saved as <code>Hello.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS Hello.aum --entrypoint=Hello:main --output=hello
+./hello
+</code></pre>
+<h2>3. A first window</h2>
+<p>The XML goes between <code>"""</code> marks, so it can have quotes and many lines.</p>
+<!-- file: Hello.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Process</span> <span class="p">(</span>
+    <span class="n">ProcessCapability</span><span class="p">,</span>
+    <span class="n">acquireProcesses</span><span class="p">,</span>
+    <span class="n">releaseProcesses</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span><span class="p">,</span>
+    <span class="n">asSpan</span><span class="p">,</span>
+    <span class="n">destroyByteString</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">GUI</span><span class="p">.</span><span class="n">Gtkdialog</span> <span class="p">(</span>
+    <span class="n">Dialog</span><span class="p">,</span>
+    <span class="n">Answer</span><span class="p">,</span>
+    <span class="n">makeDialog</span><span class="p">,</span>
+    <span class="n">runDialog</span><span class="p">,</span>
+    <span class="n">answerText</span><span class="p">,</span>
+    <span class="n">destroyAnswer</span>
+<span class="p">)</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">processes</span><span class="p">:</span> <span class="n">ProcessCapability</span> <span class="o">:=</span> <span class="nf">acquireProcesses</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">files</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">let</span> <span class="n">dialog</span><span class="p">:</span> <span class="n">Dialog</span> <span class="o">:=</span> <span class="nf">makeDialog</span><span class="p">(</span><span class="sd">"""&lt;window title="Hello"&gt;</span>
+<span class="sd">&lt;vbox&gt;</span>
+<span class="sd">  &lt;text&gt;&lt;label&gt;Hello from Austral!&lt;/label&gt;&lt;/text&gt;</span>
+<span class="sd">  &lt;button ok&gt;&lt;/button&gt;</span>
+<span class="sd">&lt;/vbox&gt;</span>
+<span class="sd">&lt;/window&gt;"""</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="nf">runDialog</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;!</span><span class="n">files</span><span class="p">,</span> <span class="n">dialog</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">answer</span><span class="p">:</span> <span class="n">Answer</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">let</span> <span class="n">text</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">answerText</span><span class="p">(</span><span class="o">&amp;</span><span class="n">answer</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">))</span>
+            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+            <span class="nf">destroyAnswer</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not run gtkdialog."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+    <span class="nf">releaseProcesses</span><span class="p">(</span><span class="n">processes</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output, after pressing OK:</p>
+<pre><code>EXIT="OK"
+</code></pre>
+<h2>4. Getting values back</h2>
+<p>Give a widget a <code>&lt;variable&gt;</code> and ask for it by that name. <code>EXIT</code> tells you how
+the window was closed: <code>OK</code>, <code>Cancel</code>, or <code>abort</code> if the window was closed with
+the window manager's close button.</p>
+<!-- file: Ask.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Process</span> <span class="p">(</span>
+    <span class="n">ProcessCapability</span><span class="p">,</span>
+    <span class="n">acquireProcesses</span><span class="p">,</span>
+    <span class="n">releaseProcesses</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span><span class="p">,</span>
+    <span class="n">asSpan</span><span class="p">,</span>
+    <span class="n">destroyByteString</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">GUI</span><span class="p">.</span><span class="n">Gtkdialog</span> <span class="p">(</span>
+    <span class="n">Dialog</span><span class="p">,</span>
+    <span class="n">Answer</span><span class="p">,</span>
+    <span class="n">makeDialog</span><span class="p">,</span>
+    <span class="n">runDialog</span><span class="p">,</span>
+    <span class="n">answerValue</span><span class="p">,</span>
+    <span class="n">destroyAnswer</span>
+<span class="p">)</span>
+
+<span class="c1">-- Print one returned value, if there is one.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">N</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">show</span><span class="p">(</span><span class="n">answer</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">Answer</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">N</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="nf">answerValue</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">text</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="s">" is "</span><span class="p">)</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">))</span>
+            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">" was not returned"</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">show</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">processes</span><span class="p">:</span> <span class="n">ProcessCapability</span> <span class="o">:=</span> <span class="nf">acquireProcesses</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">files</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">let</span> <span class="n">dialog</span><span class="p">:</span> <span class="n">Dialog</span> <span class="o">:=</span> <span class="nf">makeDialog</span><span class="p">(</span><span class="sd">"""&lt;window title="About you"&gt;</span>
+<span class="sd">&lt;vbox&gt;</span>
+<span class="sd">  &lt;entry&gt;</span>
+<span class="sd">    &lt;default&gt;Fred&lt;/default&gt;</span>
+<span class="sd">    &lt;variable&gt;NAME&lt;/variable&gt;</span>
+<span class="sd">  &lt;/entry&gt;</span>
+<span class="sd">  &lt;checkbox&gt;</span>
+<span class="sd">    &lt;label&gt;I like Linux&lt;/label&gt;</span>
+<span class="sd">    &lt;variable&gt;LIKES&lt;/variable&gt;</span>
+<span class="sd">  &lt;/checkbox&gt;</span>
+<span class="sd">  &lt;hbox&gt;</span>
+<span class="sd">    &lt;button ok&gt;&lt;/button&gt;</span>
+<span class="sd">    &lt;button cancel&gt;&lt;/button&gt;</span>
+<span class="sd">  &lt;/hbox&gt;</span>
+<span class="sd">&lt;/vbox&gt;</span>
+<span class="sd">&lt;/window&gt;"""</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="nf">runDialog</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;!</span><span class="n">files</span><span class="p">,</span> <span class="n">dialog</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">answer</span><span class="p">:</span> <span class="n">Answer</span><span class="p">)</span> <span class="k">do</span>
+            <span class="nf">show</span><span class="p">(</span><span class="o">&amp;</span><span class="n">answer</span><span class="p">,</span> <span class="s">"EXIT"</span><span class="p">)</span>
+            <span class="nf">show</span><span class="p">(</span><span class="o">&amp;</span><span class="n">answer</span><span class="p">,</span> <span class="s">"NAME"</span><span class="p">)</span>
+            <span class="nf">show</span><span class="p">(</span><span class="o">&amp;</span><span class="n">answer</span><span class="p">,</span> <span class="s">"LIKES"</span><span class="p">)</span>
+            <span class="nf">destroyAnswer</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not run gtkdialog."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+    <span class="nf">releaseProcesses</span><span class="p">(</span><span class="n">processes</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output, after ticking the box and pressing OK:</p>
+<pre><code>EXIT is OK
+NAME is Fred
+LIKES is true
+</code></pre>
+<h2>5. Calling your own code</h2>
+<p>In a shell script an action can call a function which you exported with
+<code>export -f</code>. In Austral you do it in two steps:</p>
+<ol>
+<li><code>addFunction(&amp;!dialog, "greet")</code> before <code>runDialog</code>.</li>
+<li>Near the start of <code>main</code>, test <code>calledAs("greet")</code>.</li>
+</ol>
+<p>When the button is pressed, <strong>your program is started again</strong> with <code>greet</code> as
+its first argument. This has three results:</p>
+<ul>
+<li>Words after the name in the action arrive as arguments: <code>nthArgument(2)</code> is
+  the first of them.</li>
+<li>The values of the widgets arrive as environment variables, as they do in a
+  shell script. Read them with <code>getEnvironment</code>.</li>
+<li>The new copy cannot see the variables of the first one.</li>
+</ul>
+<p>A function can also supply a widget's contents, with <code>&lt;input&gt;</code>. What it prints
+is used.</p>
+<p>This program uses <code>xmessage</code> to show its greeting.</p>
+<!-- file: Greet.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Process</span> <span class="p">(</span>
+    <span class="n">ProcessCapability</span><span class="p">,</span>
+    <span class="n">Command</span><span class="p">,</span>
+    <span class="n">RunResult</span><span class="p">,</span>
+    <span class="n">acquireProcesses</span><span class="p">,</span>
+    <span class="n">releaseProcesses</span><span class="p">,</span>
+    <span class="n">makeCommand</span><span class="p">,</span>
+    <span class="n">addArgument</span><span class="p">,</span>
+    <span class="n">destroyCommand</span><span class="p">,</span>
+    <span class="n">getEnvironment</span><span class="p">,</span>
+    <span class="n">run</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Buffer</span> <span class="p">(</span>
+    <span class="n">Buffer</span><span class="p">,</span>
+    <span class="n">allocateEmpty</span><span class="p">,</span>
+    <span class="n">insertBack</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span><span class="p">,</span>
+    <span class="n">asSpan</span><span class="p">,</span>
+    <span class="n">destroyByteString</span><span class="p">,</span>
+    <span class="n">fromByteBuffer</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">GUI</span><span class="p">.</span><span class="n">Gtkdialog</span> <span class="p">(</span>
+    <span class="n">Dialog</span><span class="p">,</span>
+    <span class="n">Answer</span><span class="p">,</span>
+    <span class="n">makeDialog</span><span class="p">,</span>
+    <span class="n">addFunction</span><span class="p">,</span>
+    <span class="n">calledAs</span><span class="p">,</span>
+    <span class="n">runDialog</span><span class="p">,</span>
+    <span class="n">destroyAnswer</span>
+<span class="p">)</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">S</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">append</span><span class="p">(</span><span class="n">buffer</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">Buffer</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">],</span> <span class="n">R</span><span class="p">],</span> <span class="n">text</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">S</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">var</span> <span class="n">i</span><span class="p">:</span> <span class="kt">Index</span> <span class="o">:=</span> <span class="m">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nf">spanLength</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">do</span>
+        <span class="nf">insertBack</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">buffer</span><span class="p">,</span> <span class="n">text</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="m">1</span>
+    <span class="k">end</span> <span class="k">while</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">append</span>
+
+<span class="c1">-- Run by the button: &lt;action&gt;greet Hello&lt;/action&gt;</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">greet</span><span class="p">(</span><span class="n">processes</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ProcessCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">var</span> <span class="n">message</span><span class="p">:</span> <span class="n">Buffer</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">]</span> <span class="o">:=</span> <span class="nf">allocateEmpty</span><span class="p">()</span>
+    <span class="c1">-- The word after "greet" in the action.</span>
+    <span class="k">if</span> <span class="nf">argumentCount</span><span class="p">()</span> <span class="o">&gt;</span> <span class="m">2</span> <span class="k">then</span>
+        <span class="nf">append</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">message</span><span class="p">,</span> <span class="nf">nthArgument</span><span class="p">(</span><span class="m">2</span><span class="p">))</span>
+        <span class="nf">insertBack</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">message</span><span class="p">,</span> <span class="sc">' '</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c1">-- The value of the widget whose variable is NAME.</span>
+    <span class="k">let</span> <span class="n">found</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="nf">getEnvironment</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">processes</span><span class="p">,</span> <span class="s">"NAME"</span><span class="p">,</span> <span class="o">&amp;!</span><span class="n">message</span><span class="p">)</span>
+    <span class="k">let</span> <span class="n">text</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">fromByteBuffer</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">command</span><span class="p">:</span> <span class="n">Command</span> <span class="o">:=</span> <span class="nf">makeCommand</span><span class="p">(</span><span class="s">"xmessage"</span><span class="p">)</span>
+    <span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">))</span>
+    <span class="k">let</span> <span class="n">result</span><span class="p">:</span> <span class="n">RunResult</span> <span class="o">:=</span> <span class="nf">run</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">command</span><span class="p">)</span>
+    <span class="nf">destroyCommand</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">greet</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">processes</span><span class="p">:</span> <span class="n">ProcessCapability</span> <span class="o">:=</span> <span class="nf">acquireProcesses</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">files</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nf">calledAs</span><span class="p">(</span><span class="s">"greet"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">greet</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">)</span>
+    <span class="k">else</span> <span class="k">if</span> <span class="nf">calledAs</span><span class="p">(</span><span class="s">"first_name"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="c1">-- Whatever is printed here goes into the entry box.</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Fred"</span><span class="p">)</span>
+    <span class="k">else</span>
+        <span class="k">var</span> <span class="n">dialog</span><span class="p">:</span> <span class="n">Dialog</span> <span class="o">:=</span> <span class="nf">makeDialog</span><span class="p">(</span><span class="sd">"""&lt;window title="Greeter"&gt;</span>
+<span class="sd">&lt;vbox&gt;</span>
+<span class="sd">  &lt;entry&gt;</span>
+<span class="sd">    &lt;input&gt;first_name&lt;/input&gt;</span>
+<span class="sd">    &lt;variable&gt;NAME&lt;/variable&gt;</span>
+<span class="sd">  &lt;/entry&gt;</span>
+<span class="sd">  &lt;button&gt;</span>
+<span class="sd">    &lt;label&gt;Greet me&lt;/label&gt;</span>
+<span class="sd">    &lt;action&gt;greet Hello &amp;&lt;/action&gt;</span>
+<span class="sd">  &lt;/button&gt;</span>
+<span class="sd">  &lt;button ok&gt;&lt;/button&gt;</span>
+<span class="sd">&lt;/vbox&gt;</span>
+<span class="sd">&lt;/window&gt;"""</span><span class="p">)</span>
+        <span class="nf">addFunction</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">dialog</span><span class="p">,</span> <span class="s">"greet"</span><span class="p">)</span>
+        <span class="nf">addFunction</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">dialog</span><span class="p">,</span> <span class="s">"first_name"</span><span class="p">)</span>
+
+        <span class="k">case</span> <span class="nf">runDialog</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;!</span><span class="n">files</span><span class="p">,</span> <span class="n">dialog</span><span class="p">)</span> <span class="k">of</span>
+            <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">answer</span><span class="p">:</span> <span class="n">Answer</span><span class="p">)</span> <span class="k">do</span>
+                <span class="nf">destroyAnswer</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+            <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not run gtkdialog."</span><span class="p">)</span>
+        <span class="k">end</span> <span class="k">case</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+    <span class="nf">releaseProcesses</span><span class="p">(</span><span class="n">processes</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Press "Greet me" and a message saying <code>Hello Fred</code> appears. Change the name in
+the box and press it again.</p>
+<p>The <code>&amp;</code> after <code>greet Hello</code> lets the window carry on while the message is shown.</p>
+<p>A function name may have letters, digits and <code>_</code>. Pick one which is not already
+a command: <code>test</code>, for example, would be a bad name.</p>
+<h2>6. A complete program</h2>
+<p>This one has a checkbox which enables an entry box, a button which runs an
+external program, and a Help button which opens a second window.</p>
+<p><code>addWindow(&amp;!dialog, "DLG_HELP1", ...)</code> does the job of
+<code>export DLG_HELP1="..."</code> in a script, so that
+<code>&lt;action type="launch"&gt;DLG_HELP1&lt;/action&gt;</code> can find the window.</p>
+<!-- file: Simple.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">Process</span> <span class="p">(</span>
+    <span class="n">ProcessCapability</span><span class="p">,</span>
+    <span class="n">Command</span><span class="p">,</span>
+    <span class="n">RunResult</span><span class="p">,</span>
+    <span class="n">Exited</span><span class="p">,</span>
+    <span class="n">Killed</span><span class="p">,</span>
+    <span class="n">NotStarted</span><span class="p">,</span>
+    <span class="n">Unknown</span><span class="p">,</span>
+    <span class="n">acquireProcesses</span><span class="p">,</span>
+    <span class="n">releaseProcesses</span><span class="p">,</span>
+    <span class="n">makeCommand</span><span class="p">,</span>
+    <span class="n">addArgument</span><span class="p">,</span>
+    <span class="n">destroyCommand</span><span class="p">,</span>
+    <span class="n">run</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">ByteString</span> <span class="p">(</span>
+    <span class="n">ByteString</span><span class="p">,</span>
+    <span class="n">asSpan</span><span class="p">,</span>
+    <span class="n">destroyByteString</span>
+<span class="p">)</span>
+<span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">GUI</span><span class="p">.</span><span class="n">Gtkdialog</span> <span class="p">(</span>
+    <span class="n">Dialog</span><span class="p">,</span>
+    <span class="n">Answer</span><span class="p">,</span>
+    <span class="n">makeDialog</span><span class="p">,</span>
+    <span class="n">addWindow</span><span class="p">,</span>
+    <span class="n">addFunction</span><span class="p">,</span>
+    <span class="n">calledAs</span><span class="p">,</span>
+    <span class="n">runDialog</span><span class="p">,</span>
+    <span class="n">answerText</span><span class="p">,</span>
+    <span class="n">answerValue</span><span class="p">,</span>
+    <span class="n">destroyAnswer</span>
+<span class="p">)</span>
+
+<span class="c1">-- Run `program` with one argument. False if there is no such program.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">P</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">tryRun</span><span class="p">(</span><span class="n">processes</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ProcessCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">program</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">P</span><span class="p">],</span> <span class="n">argument</span><span class="p">:</span> <span class="kt">Span</span><span class="p">[</span><span class="kt">Nat8</span><span class="p">,</span> <span class="n">A</span><span class="p">]):</span> <span class="kt">Bool</span>
+    <span class="k">var</span> <span class="n">command</span><span class="p">:</span> <span class="n">Command</span> <span class="o">:=</span> <span class="nf">makeCommand</span><span class="p">(</span><span class="n">program</span><span class="p">)</span>
+    <span class="nf">addArgument</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">command</span><span class="p">,</span> <span class="n">argument</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">started</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="k">true</span>
+    <span class="k">case</span> <span class="nf">run</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">command</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Exited</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="n">started</span> <span class="o">:=</span> <span class="n">code</span> <span class="o">/=</span> <span class="m">127</span>
+        <span class="k">when</span> <span class="nf">Killed</span><span class="p">(</span><span class="n">signal</span><span class="p">:</span> <span class="kt">Int32</span><span class="p">)</span> <span class="k">do</span>
+            <span class="n">started</span> <span class="o">:=</span> <span class="k">true</span>
+        <span class="k">when</span> <span class="n">NotStarted</span> <span class="k">do</span>
+            <span class="n">started</span> <span class="o">:=</span> <span class="k">false</span>
+        <span class="k">when</span> <span class="n">Unknown</span> <span class="k">do</span>
+            <span class="n">started</span> <span class="o">:=</span> <span class="k">true</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="nf">destroyCommand</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">started</span>
+<span class="k">end</span> <span class="n">tryRun</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">testFunc</span><span class="p">(</span><span class="n">processes</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ProcessCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">if</span> <span class="k">not</span> <span class="nf">tryRun</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">processes</span><span class="p">,</span> <span class="s">"gxmessage"</span><span class="p">,</span> <span class="s">"This is gxmessage, an external application."</span><span class="p">)</span> <span class="k">then</span>
+        <span class="k">let</span> <span class="n">shown</span><span class="p">:</span> <span class="kt">Bool</span> <span class="o">:=</span> <span class="nf">tryRun</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">processes</span><span class="p">,</span> <span class="s">"xmessage"</span><span class="p">,</span> <span class="s">"This is xmessage, an external application."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">testFunc</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">,</span> <span class="n">F</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">showMain</span><span class="p">(</span><span class="n">processes</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">ProcessCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">],</span> <span class="n">files</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">F</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">var</span> <span class="n">dialog</span><span class="p">:</span> <span class="n">Dialog</span> <span class="o">:=</span> <span class="nf">makeDialog</span><span class="p">(</span><span class="sd">"""&lt;window title="Simple Test" icon-name="gtk-about" window_position="1"&gt;</span>
+<span class="sd">&lt;vbox&gt;</span>
+<span class="sd">  &lt;text&gt;&lt;label&gt;Simple program with checkbox, entry box, external function, OK button and help button&lt;/label&gt;&lt;/text&gt;</span>
+<span class="sd">  &lt;checkbox&gt;</span>
+<span class="sd">    &lt;variable&gt;CHECKBOX1&lt;/variable&gt;</span>
+<span class="sd">    &lt;label&gt;Tick to enable entry box&lt;/label&gt;</span>
+<span class="sd">    &lt;action&gt;if true enable:ENTRY1&lt;/action&gt;</span>
+<span class="sd">    &lt;action&gt;if false disable:ENTRY1&lt;/action&gt;</span>
+<span class="sd">  &lt;/checkbox&gt;</span>
+<span class="sd">  &lt;entry&gt;</span>
+<span class="sd">    &lt;default&gt;Default value&lt;/default&gt;</span>
+<span class="sd">    &lt;sensitive&gt;false&lt;/sensitive&gt;</span>
+<span class="sd">    &lt;variable&gt;ENTRY1&lt;/variable&gt;</span>
+<span class="sd">  &lt;/entry&gt;</span>
+<span class="sd">  &lt;hbox&gt;</span>
+<span class="sd">    &lt;button&gt;&lt;label&gt;Run external application&lt;/label&gt;&lt;action&gt;test_func &amp;&lt;/action&gt;&lt;/button&gt;</span>
+<span class="sd">  &lt;/hbox&gt;</span>
+<span class="sd">  &lt;hbox&gt;</span>
+<span class="sd">    &lt;button ok&gt;&lt;/button&gt;</span>
+<span class="sd">    &lt;button&gt;&lt;label&gt;Help&lt;/label&gt;&lt;action type="launch"&gt;DLG_HELP1&lt;/action&gt;&lt;/button&gt;</span>
+<span class="sd">  &lt;/hbox&gt;</span>
+<span class="sd">&lt;/vbox&gt;</span>
+<span class="sd">&lt;/window&gt;"""</span><span class="p">)</span>
+    <span class="nf">addWindow</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">dialog</span><span class="p">,</span> <span class="s">"DLG_HELP1"</span><span class="p">,</span> <span class="sd">"""&lt;window resizable="false" title="Help: Simple Test" icon-name="gtk-index" window_position="1"&gt;</span>
+<span class="sd">&lt;vbox&gt;</span>
+<span class="sd">  &lt;text use-markup="true"&gt;&lt;label&gt;"This is a help window..."&lt;/label&gt;&lt;variable&gt;DLG_HELP1&lt;/variable&gt;&lt;/text&gt;</span>
+<span class="sd">  &lt;hbox&gt;</span>
+<span class="sd">    &lt;button&gt;&lt;label&gt;Close&lt;/label&gt;&lt;action type="closewindow"&gt;DLG_HELP1&lt;/action&gt;&lt;/button&gt;</span>
+<span class="sd">  &lt;/hbox&gt;</span>
+<span class="sd">&lt;/vbox&gt;</span>
+<span class="sd">&lt;/window&gt;"""</span><span class="p">)</span>
+    <span class="nf">addFunction</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">dialog</span><span class="p">,</span> <span class="s">"test_func"</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="nf">runDialog</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">files</span><span class="p">,</span> <span class="n">dialog</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">answer</span><span class="p">:</span> <span class="n">Answer</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">let</span> <span class="n">text</span><span class="p">:</span> <span class="n">ByteString</span> <span class="o">:=</span> <span class="nf">answerText</span><span class="p">(</span><span class="o">&amp;</span><span class="n">answer</span><span class="p">)</span>
+            <span class="nf">print</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">text</span><span class="p">))</span>
+            <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+            <span class="k">case</span> <span class="nf">answerValue</span><span class="p">(</span><span class="o">&amp;</span><span class="n">answer</span><span class="p">,</span> <span class="s">"ENTRY1"</span><span class="p">)</span> <span class="k">of</span>
+                <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">entry</span><span class="p">:</span> <span class="n">ByteString</span><span class="p">)</span> <span class="k">do</span>
+                    <span class="nf">print</span><span class="p">(</span><span class="s">"The entry box held: "</span><span class="p">)</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="nf">asSpan</span><span class="p">(</span><span class="o">&amp;</span><span class="n">entry</span><span class="p">))</span>
+                    <span class="nf">destroyByteString</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+                <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+                    <span class="nf">printLn</span><span class="p">(</span><span class="s">"No ENTRY1."</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">case</span>
+            <span class="nf">destroyAnswer</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not run gtkdialog."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">showMain</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">processes</span><span class="p">:</span> <span class="n">ProcessCapability</span> <span class="o">:=</span> <span class="nf">acquireProcesses</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">var</span> <span class="n">files</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nf">calledAs</span><span class="p">(</span><span class="s">"test_func"</span><span class="p">)</span> <span class="k">then</span>
+        <span class="nf">testFunc</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">)</span>
+    <span class="k">else</span>
+        <span class="nf">showMain</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">processes</span><span class="p">,</span> <span class="o">&amp;!</span><span class="n">files</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+    <span class="nf">releaseProcesses</span><span class="p">(</span><span class="n">processes</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output, after ticking the box, typing <code>say "hi" to Bob</code> and pressing OK:</p>
+<pre><code>CHECKBOX1="true"
+ENTRY1="say "hi" to Bob"
+EXIT="OK"
+The entry box held: say "hi" to Bob
+</code></pre>
+<p>Notice the quotes inside the value. gtkdialog does not escape them, so a shell
+script which does <code>eval "$RETVARS"</code> would lose them. <code>answerValue</code> keeps them.</p>
+<h2>7. Coming from shell scripts</h2>
+<table>
+<thead>
+<tr>
+<th>In a script</th>
+<th>In Austral</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>export MAIN="&lt;window&gt;..."</code> and <code>gtkdialog --program=MAIN</code></td>
+<td><code>makeDialog(...)</code>, <code>runDialog</code></td>
+</tr>
+<tr>
+<td><code>export HELP="&lt;window&gt;..."</code></td>
+<td><code>addWindow</code></td>
+</tr>
+<tr>
+<td><code>export -f my_func</code></td>
+<td><code>addFunction</code> and <code>calledAs</code></td>
+</tr>
+<tr>
+<td><code>$ENTRY1</code> inside a function</td>
+<td><code>getEnvironment</code></td>
+</tr>
+<tr>
+<td><code>eval "$RETVARS"</code></td>
+<td><code>answerValue</code></td>
+</tr>
+</tbody>
+</table>
+<h2>8. Try breaking it</h2>
+<ul>
+<li>In <code>Hello.aum</code>, delete the line <code>destroyAnswer(answer)</code>. The program will not
+  compile.</li>
+<li>In <code>Greet.aum</code>, delete <code>addFunction(&amp;!dialog, "greet")</code>. The button now does
+  nothing, and the terminal says that <code>greet</code> was not found.</li>
+<li>Change that name to <code>"greet me"</code>. <code>runDialog</code> returns <code>None</code>, because the name
+  has a space.</li>
+</ul>
+<h2>9. What it cannot do yet</h2>
+<ul>
+<li>The XML is ordinary text. Nothing like <code>$(gettext ...)</code> or <code>$HOME</code> is replaced
+  by your program. To put a value into a window, build the XML with
+  <code>Standard.StringBuilder</code>, and write <code>&amp;</code>, <code>&lt;</code> and <code>&gt;</code> in the value as <code>&amp;amp;</code>,
+  <code>&amp;lt;</code> and <code>&amp;gt;</code>.</li>
+<li><code>runDialog</code> waits until the main window is closed.</li>
+<li>Anything your program prints while it is running as a function does not appear
+  in the terminal: it is used by <code>&lt;input&gt;</code>, or ends up in <code>answerText</code>.</li>
+<li><code>addFunction</code> needs Linux.</li>
+</ul>
+<p>The examples were tested with GTK 3 gtkdialog, with <code>dash</code> as <code>/bin/sh</code>.</p>
+</body></html>

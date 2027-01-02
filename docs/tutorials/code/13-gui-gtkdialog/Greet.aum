@@ -1,0 +1,108 @@
+import Standard.Process (
+    ProcessCapability,
+    Command,
+    RunResult,
+    acquireProcesses,
+    releaseProcesses,
+    makeCommand,
+    addArgument,
+    destroyCommand,
+    getEnvironment,
+    run
+)
+import Standard.IO.File (
+    FilesystemCapability,
+    acquireFilesystem,
+    releaseFilesystem
+)
+import Standard.Buffer (
+    Buffer,
+    allocateEmpty,
+    insertBack
+)
+import Standard.ByteString (
+    ByteString,
+    asSpan,
+    destroyByteString,
+    fromByteBuffer
+)
+import Standard.GUI.Gtkdialog (
+    Dialog,
+    Answer,
+    makeDialog,
+    addFunction,
+    calledAs,
+    runDialog,
+    destroyAnswer
+)
+
+generic [R: Region, S: Region]
+function append(buffer: &![Buffer[Nat8], R], text: Span[Nat8, S]): Unit
+    var i: Index := 0
+    while i < spanLength(text) do
+        insertBack(&~buffer, text[i])
+        i := i + 1
+    end while
+    return nil
+end append
+
+-- Run by the button: <action>greet Hello</action>
+generic [R: Region]
+function greet(processes: &![ProcessCapability, R]): Unit
+    var message: Buffer[Nat8] := allocateEmpty()
+    -- The word after "greet" in the action.
+    if argumentCount() > 2 then
+        append(&!message, nthArgument(2))
+        insertBack(&!message, ' ')
+    end if
+    -- The value of the widget whose variable is NAME.
+    let found: Bool := getEnvironment(&~processes, "NAME", &!message)
+    let text: ByteString := fromByteBuffer(message)
+    var command: Command := makeCommand("xmessage")
+    addArgument(&!command, asSpan(&text))
+    let result: RunResult := run(processes, &command)
+    destroyCommand(command)
+    destroyByteString(text)
+    return nil
+end greet
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var processes: ProcessCapability := acquireProcesses(&!myRoot)
+    var files: FilesystemCapability := acquireFilesystem(&!myRoot)
+
+    if calledAs("greet") then
+        greet(&!processes)
+    else if calledAs("first_name") then
+        -- Whatever is printed here goes into the entry box.
+        printLn("Fred")
+    else
+        var dialog: Dialog := makeDialog("""<window title="Greeter">
+<vbox>
+  <entry>
+    <input>first_name</input>
+    <variable>NAME</variable>
+  </entry>
+  <button>
+    <label>Greet me</label>
+    <action>greet Hello &</action>
+  </button>
+  <button ok></button>
+</vbox>
+</window>""")
+        addFunction(&!dialog, "greet")
+        addFunction(&!dialog, "first_name")
+
+        case runDialog(&!processes, &!files, dialog) of
+            when Some(value as answer: Answer) do
+                destroyAnswer(answer)
+            when None do
+                printLn("Could not run gtkdialog.")
+        end case
+    end if
+
+    releaseFilesystem(files)
+    releaseProcesses(processes)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main
