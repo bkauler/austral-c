@@ -6,7 +6,7 @@
 **Linear  types**:  linear  types  allow  resources  to  be  
 handled  in  a  provably-safe  manner.  Memory  can  be  
 managed  safely  and  without  runtime  overhead,  
-avoiding  double  free(),  use-after-free  errors,  and 
+avoiding  double  free(),  use-after-free  errors,  and  
 double  fetch  errors.  Other  resources  like  ﬁle  or  
 database handles can also be handled safely.
 
