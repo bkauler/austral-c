@@ -1,0 +1,11 @@
+module Bell
+    type BellKey: Linear
+
+    generic [R: Region]
+    function makeKey(root: &![RootCapability, R]): BellKey
+
+    generic [R: Region]
+    function ring(key: &![BellKey, R]): Unit
+
+    function returnKey(key: BellKey): Unit
+end module

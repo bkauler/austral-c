@@ -245,3 +245,5 @@ function. It is your reminder to close the file or free the memory.
 
 They do not check that your program does the right thing, only that each linear
 value is used once. A program can still print the wrong seat.
+
+Next: [Capabilities](16-capabilities.md).

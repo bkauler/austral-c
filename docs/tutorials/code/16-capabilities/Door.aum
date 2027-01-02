@@ -1,0 +1,17 @@
+import Bell (BellKey, makeKey, ring, returnKey)
+
+generic [R: Region]
+function visitor(key: &![BellKey, R]): Unit
+    ring(&~key)
+    ring(key)
+    return nil
+end visitor
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var key: BellKey := makeKey(&!myRoot)
+    visitor(&!key)
+    returnKey(key)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

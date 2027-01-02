@@ -1,0 +1,37 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openWrite,
+    writeLine,
+    closeOutput
+)
+
+-- Can write to the one file it is lent, and do nothing else with files.
+generic [R: Region]
+function addItems(list: &![OutputFile, R]): Unit
+    writeLine(&~list, "Milk")
+    writeLine(list, "Bread")
+    return nil
+end addItems
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    case openWrite(&!fs, "list.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            addItems(&!file)
+            if closeOutput(file) then
+                printLn("Saved.")
+            else
+                printLn("Could not finish the file.")
+            end if
+        when None do
+            printLn("Could not open the file.")
+    end case
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

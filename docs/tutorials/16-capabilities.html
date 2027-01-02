@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capabilities: handing out keys</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.6 system-ui,sans-serif;color:#1d1d1f;background:#fff}
+h1,h2,h3{line-height:1.25;margin-top:2em} h1{border-bottom:2px solid #ddd;padding-bottom:.3em}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f1f1f3;border-radius:3px;padding:.1em .3em}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:.8em 1em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em} .code{background:none}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{border:1px solid #ccc;padding:.4em .7em;text-align:left;vertical-align:top} th{background:#f1f1f3}
+a{color:#0a58ca}
+@media print{body{max-width:none;margin:0;font-size:11pt} pre,table{break-inside:avoid} h1,h2,h3{break-after:avoid} pre{white-space:pre-wrap}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #ffffcc }
+.code { background: #f8f8f8; }
+.code .c { color: #3D7B7B; font-style: italic } /* Comment */
+.code .err { border: 1px solid #F00 } /* Error */
+.code .k { color: #008000; font-weight: bold } /* Keyword */
+.code .o { color: #666 } /* Operator */
+.code .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.code .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.code .cp { color: #9C6500 } /* Comment.Preproc */
+.code .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.code .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.code .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.code .gd { color: #A00000 } /* Generic.Deleted */
+.code .ge { font-style: italic } /* Generic.Emph */
+.code .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #E40000 } /* Generic.Error */
+.code .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.code .gi { color: #008400 } /* Generic.Inserted */
+.code .go { color: #717171 } /* Generic.Output */
+.code .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.code .gs { font-weight: bold } /* Generic.Strong */
+.code .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.code .gt { color: #04D } /* Generic.Traceback */
+.code .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.code .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.code .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.code .kp { color: #008000 } /* Keyword.Pseudo */
+.code .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.code .kt { color: #B00040 } /* Keyword.Type */
+.code .m { color: #666 } /* Literal.Number */
+.code .s { color: #BA2121 } /* Literal.String */
+.code .na { color: #687822 } /* Name.Attribute */
+.code .nb { color: #008000 } /* Name.Builtin */
+.code .nc { color: #00F; font-weight: bold } /* Name.Class */
+.code .no { color: #800 } /* Name.Constant */
+.code .nd { color: #A2F } /* Name.Decorator */
+.code .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.code .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.code .nf { color: #00F } /* Name.Function */
+.code .nl { color: #767600 } /* Name.Label */
+.code .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.code .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.code .nv { color: #19177C } /* Name.Variable */
+.code .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.code .w { color: #BBB } /* Text.Whitespace */
+.code .mb { color: #666 } /* Literal.Number.Bin */
+.code .mf { color: #666 } /* Literal.Number.Float */
+.code .mh { color: #666 } /* Literal.Number.Hex */
+.code .mi { color: #666 } /* Literal.Number.Integer */
+.code .mo { color: #666 } /* Literal.Number.Oct */
+.code .sa { color: #BA2121 } /* Literal.String.Affix */
+.code .sb { color: #BA2121 } /* Literal.String.Backtick */
+.code .sc { color: #BA2121 } /* Literal.String.Char */
+.code .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.code .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.code .s2 { color: #BA2121 } /* Literal.String.Double */
+.code .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.code .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.code .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.code .sx { color: #008000 } /* Literal.String.Other */
+.code .sr { color: #A45A77 } /* Literal.String.Regex */
+.code .s1 { color: #BA2121 } /* Literal.String.Single */
+.code .ss { color: #19177C } /* Literal.String.Symbol */
+.code .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.code .fm { color: #00F } /* Name.Function.Magic */
+.code .vc { color: #19177C } /* Name.Variable.Class */
+.code .vg { color: #19177C } /* Name.Variable.Global */
+.code .vi { color: #19177C } /* Name.Variable.Instance */
+.code .vm { color: #19177C } /* Name.Variable.Magic */
+.code .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body>
+<h1>Capabilities: handing out keys</h1>
+<p>This tutorial follows <a href="15-linear-types.html">Linear types, gently</a>, which you
+should read first. <a href="02-greet.html">Tutorial 2</a> met capabilities quickly. This one
+goes slowly, and shows how to limit what part of a program can do.</p>
+<h2>1. The problem</h2>
+<p>Suppose you add someone else's function to your program, to format a shopping
+list. In most languages that function can also delete your files, and you would
+have to read all of its code to know that it does not.</p>
+<p>In Austral a function which is going to use files must be handed a <strong>key</strong> for
+files. The key is called a <strong>capability</strong>. No key, no files.</p>
+<h2>2. Where keys come from</h2>
+<p><code>main</code> is given the master key, the <code>RootCapability</code>. Every other key is made
+from it:</p>
+<pre><code>RootCapability              given to main
+  └─ FilesystemCapability   made from the root, opens files
+       └─ OutputFile        made with that key, writes one file
+</code></pre>
+<p>A key is a linear value. It cannot be copied, and you must give it back:
+<code>releaseFilesystem</code> for the filesystem key, <code>surrenderRoot</code> for the master key.</p>
+<h2>3. How to build the examples</h2>
+<p>In the <code>austral-c</code> directory:</p>
+<pre><code>S=standard/src
+LIBS="$S/Buffer.aui,$S/Buffer.aum
+      $S/ByteString.aui,$S/ByteString.aum
+      $S/StringBuilder.aui,$S/StringBuilder.aum
+      $S/IO/IO.aui,$S/IO/IO.aum
+      $S/IO/File.aui,$S/IO/File.aum"
+</code></pre>
+<p>Then, for a program saved as <code>Note.aum</code>:</p>
+<pre><code>./austral-c compile $LIBS Note.aum --entrypoint=Note:main --output=note
+./note
+</code></pre>
+<h2>4. Using a key</h2>
+<p>This program writes <code>note.txt</code> in the current directory, replacing any file of
+that name.</p>
+<!-- file: Note.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">OutputFile</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span><span class="p">,</span>
+    <span class="n">openWrite</span><span class="p">,</span>
+    <span class="n">writeLine</span><span class="p">,</span>
+    <span class="n">closeOutput</span>
+<span class="p">)</span>
+
+<span class="c1">-- Needs the key: it says so in the brackets.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">saveNote</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="k">case</span> <span class="nf">openWrite</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="s">"note.txt"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">OutputFile</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+            <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">,</span> <span class="s">"Buy milk"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">then</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"Saved."</span><span class="p">)</span>
+            <span class="k">else</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not finish the file."</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not open the file."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">saveNote</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="nf">saveNote</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>Output:</p>
+<pre><code>Saved.
+</code></pre>
+<p>Read <code>main</code> from top to bottom: take the master key, make a file key, <strong>lend</strong> it
+to <code>saveNote</code>, take both back. Lending uses <code>&amp;!</code>, as in the last tutorial, so
+<code>main</code> still owns the key afterwards.</p>
+<p>Now read only the first line of <code>saveNote</code>:</p>
+<div class="code"><pre><span></span><span class="k">function</span> <span class="nf">saveNote</span><span class="p">(</span><span class="n">fs</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">FilesystemCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+</pre></div>
+
+<p>It tells you that this function can use files. A function whose brackets hold no
+key cannot open any.</p>
+<h2>5. Breaking the rules</h2>
+<table>
+<thead>
+<tr>
+<th>What you try</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change <code>saveNote</code> so that it is not given <code>fs</code>, but still uses it</td>
+<td><code>No variable named `fs`.</code></td>
+</tr>
+<tr>
+<td>Call <code>releaseFilesystem(fs)</code> before <code>saveNote(&amp;!fs)</code></td>
+<td><code>Cannot borrow `fs`: it was already consumed.</code></td>
+</tr>
+<tr>
+<td>Delete <code>releaseFilesystem(fs)</code></td>
+<td><code>`fs` is not consumed before this return.</code></td>
+</tr>
+</tbody>
+</table>
+<p>So a key cannot be used after it is given back, and it cannot be forgotten.</p>
+<h2>6. Handing out less</h2>
+<p>The filesystem key opens <em>any</em> file. If a function only has to add to one list,
+do not give it the key. Open the file yourself and lend it the file.</p>
+<!-- file: Less.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Standard</span><span class="p">.</span><span class="n">IO</span><span class="p">.</span><span class="n">File</span> <span class="p">(</span>
+    <span class="n">FilesystemCapability</span><span class="p">,</span>
+    <span class="n">OutputFile</span><span class="p">,</span>
+    <span class="n">acquireFilesystem</span><span class="p">,</span>
+    <span class="n">releaseFilesystem</span><span class="p">,</span>
+    <span class="n">openWrite</span><span class="p">,</span>
+    <span class="n">writeLine</span><span class="p">,</span>
+    <span class="n">closeOutput</span>
+<span class="p">)</span>
+
+<span class="c1">-- Can write to the one file it is lent, and do nothing else with files.</span>
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">addItems</span><span class="p">(</span><span class="n">list</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">OutputFile</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="nf">writeLine</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">list</span><span class="p">,</span> <span class="s">"Milk"</span><span class="p">)</span>
+    <span class="nf">writeLine</span><span class="p">(</span><span class="n">list</span><span class="p">,</span> <span class="s">"Bread"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">addItems</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">fs</span><span class="p">:</span> <span class="n">FilesystemCapability</span> <span class="o">:=</span> <span class="nf">acquireFilesystem</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">case</span> <span class="nf">openWrite</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">fs</span><span class="p">,</span> <span class="s">"list.txt"</span><span class="p">)</span> <span class="k">of</span>
+        <span class="k">when</span> <span class="nf">Some</span><span class="p">(</span><span class="n">value</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span> <span class="n">OutputFile</span><span class="p">)</span> <span class="k">do</span>
+            <span class="k">var</span> <span class="n">file</span><span class="p">:</span> <span class="n">OutputFile</span> <span class="o">:=</span> <span class="n">opened</span>
+            <span class="nf">addItems</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">file</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nf">closeOutput</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">then</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"Saved."</span><span class="p">)</span>
+            <span class="k">else</span>
+                <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not finish the file."</span><span class="p">)</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">when</span> <span class="n">None</span> <span class="k">do</span>
+            <span class="nf">printLn</span><span class="p">(</span><span class="s">"Could not open the file."</span><span class="p">)</span>
+    <span class="k">end</span> <span class="k">case</span>
+    <span class="nf">releaseFilesystem</span><span class="p">(</span><span class="n">fs</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>This writes two lines to <code>list.txt</code>.</p>
+<p><code>addItems</code> has no way to read your files, delete them, or open another one. This
+is the most useful habit to learn: <strong>give each function the smallest thing which
+lets it do its job.</strong></p>
+<table>
+<thead>
+<tr>
+<th>A function given</th>
+<th>can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RootCapability</code></td>
+<td>make any key</td>
+</tr>
+<tr>
+<td><code>FilesystemCapability</code></td>
+<td>open, change and remove files</td>
+</tr>
+<tr>
+<td><code>OutputFile</code></td>
+<td>write to that one file</td>
+</tr>
+<tr>
+<td>none of these</td>
+<td>none of those things</td>
+</tr>
+</tbody>
+</table>
+<h2>7. Make your own key</h2>
+<p>You can protect your own things in the same way. This takes three files. The
+first, <code>Bell.aui</code>, is what other code may see:</p>
+<!-- file: Bell.aui -->
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Bell</span>
+    <span class="n">type</span> <span class="n">BellKey</span><span class="p">:</span> <span class="kt">Linear</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">makeKey</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">BellKey</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">ring</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">BellKey</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+
+    <span class="k">function</span> <span class="nf">returnKey</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">BellKey</span><span class="p">):</span> <span class="kt">Unit</span>
+<span class="k">end</span> <span class="k">module</span>
+</pre></div>
+
+<p><code>type BellKey: Linear</code> gives the name and nothing else. What is inside the key is
+in <code>Bell.aum</code>:</p>
+<!-- file: Bell.aum -->
+<div class="code"><pre><span></span><span class="k">module</span> <span class="n">Bell</span>
+    <span class="k">record</span> <span class="n">BellKey</span><span class="p">:</span> <span class="kt">Linear</span>
+        <span class="n">unused</span><span class="p">:</span> <span class="kt">Unit</span>
+    <span class="k">end</span> <span class="n">BellKey</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">makeKey</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="kt">RootCapability</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="n">BellKey</span>
+        <span class="k">return</span> <span class="nf">BellKey</span><span class="p">(</span><span class="n">unused</span> <span class="o">=&gt;</span> <span class="k">nil</span><span class="p">)</span>
+    <span class="k">end</span> <span class="n">makeKey</span>
+
+    <span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+    <span class="k">function</span> <span class="nf">ring</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">BellKey</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Ding!"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span> <span class="n">ring</span>
+
+    <span class="k">function</span> <span class="nf">returnKey</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">BellKey</span><span class="p">):</span> <span class="kt">Unit</span>
+        <span class="k">let</span> <span class="p">{</span> <span class="n">unused</span><span class="p">:</span> <span class="kt">Unit</span> <span class="p">}</span> <span class="o">:=</span> <span class="n">key</span>
+        <span class="k">return</span> <span class="k">nil</span>
+    <span class="k">end</span> <span class="n">returnKey</span>
+<span class="k">end</span> <span class="k">module</span>
+</pre></div>
+
+<p>And <code>Door.aum</code> uses it:</p>
+<!-- file: Door.aum -->
+<div class="code"><pre><span></span><span class="k">import</span> <span class="n">Bell</span> <span class="p">(</span><span class="n">BellKey</span><span class="p">,</span> <span class="n">makeKey</span><span class="p">,</span> <span class="n">ring</span><span class="p">,</span> <span class="n">returnKey</span><span class="p">)</span>
+
+<span class="k">generic</span> <span class="p">[</span><span class="n">R</span><span class="p">:</span> <span class="kt">Region</span><span class="p">]</span>
+<span class="k">function</span> <span class="nf">visitor</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="o">&amp;!</span><span class="p">[</span><span class="n">BellKey</span><span class="p">,</span> <span class="n">R</span><span class="p">]):</span> <span class="kt">Unit</span>
+    <span class="nf">ring</span><span class="p">(</span><span class="o">&amp;~</span><span class="n">key</span><span class="p">)</span>
+    <span class="nf">ring</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">nil</span>
+<span class="k">end</span> <span class="n">visitor</span>
+
+<span class="k">function</span> <span class="nf">main</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="kt">RootCapability</span><span class="p">):</span> <span class="kt">ExitCode</span>
+    <span class="k">var</span> <span class="n">myRoot</span><span class="p">:</span> <span class="kt">RootCapability</span> <span class="o">:=</span> <span class="n">root</span>
+    <span class="k">var</span> <span class="n">key</span><span class="p">:</span> <span class="n">BellKey</span> <span class="o">:=</span> <span class="nf">makeKey</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="nf">visitor</span><span class="p">(</span><span class="o">&amp;!</span><span class="n">key</span><span class="p">)</span>
+    <span class="nf">returnKey</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="nf">surrenderRoot</span><span class="p">(</span><span class="n">myRoot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nf">ExitSuccess</span><span class="p">()</span>
+<span class="k">end</span> <span class="n">main</span>
+</pre></div>
+
+<p>This one needs no libraries. List <code>Bell</code> before the file which imports it:</p>
+<pre><code>./austral-c compile Bell.aui,Bell.aum Door.aum --entrypoint=Door:main --output=door
+./door
+</code></pre>
+<p>Output:</p>
+<pre><code>Ding!
+Ding!
+</code></pre>
+<p>To get a key you must call <code>makeKey</code>, which asks for the master key. Try to make
+one yourself in <code>Door.aum</code>, with <code>BellKey(unused =&gt; nil)</code> in place of
+<code>makeKey(&amp;!myRoot)</code>:</p>
+<pre><code>`BellKey` can only be made by the module which defines it.
+</code></pre>
+<h2>8. What capabilities do not cover</h2>
+<ul>
+<li><strong>Not everything needs a key.</strong> <code>print</code>, <code>printLn</code> and reading the command
+  line arguments work anywhere.</li>
+<li><strong>Unsafe modules can get round them.</strong> A module which begins with
+  <code>pragma Unsafe_Module</code> may call C directly, and C asks for no keys. Before you
+  trust someone's code, search it for that line. The standard library has it in
+  the places where it talks to the system.</li>
+<li><strong>A key is not a sandbox.</strong> It limits what Austral code can ask for. It does
+  not limit what the system lets your program do.</li>
+</ul>
+</body></html>

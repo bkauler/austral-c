@@ -1,0 +1,36 @@
+import Standard.IO.File (
+    FilesystemCapability,
+    OutputFile,
+    acquireFilesystem,
+    releaseFilesystem,
+    openWrite,
+    writeLine,
+    closeOutput
+)
+
+-- Needs the key: it says so in the brackets.
+generic [R: Region]
+function saveNote(fs: &![FilesystemCapability, R]): Unit
+    case openWrite(fs, "note.txt") of
+        when Some(value as opened: OutputFile) do
+            var file: OutputFile := opened
+            writeLine(&!file, "Buy milk")
+            if closeOutput(file) then
+                printLn("Saved.")
+            else
+                printLn("Could not finish the file.")
+            end if
+        when None do
+            printLn("Could not open the file.")
+    end case
+    return nil
+end saveNote
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var fs: FilesystemCapability := acquireFilesystem(&!myRoot)
+    saveNote(&!fs)
+    releaseFilesystem(fs)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

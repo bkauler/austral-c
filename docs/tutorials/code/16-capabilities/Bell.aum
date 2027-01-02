@@ -1,0 +1,21 @@
+module Bell
+    record BellKey: Linear
+        unused: Unit
+    end BellKey
+
+    generic [R: Region]
+    function makeKey(root: &![RootCapability, R]): BellKey
+        return BellKey(unused => nil)
+    end makeKey
+
+    generic [R: Region]
+    function ring(key: &![BellKey, R]): Unit
+        printLn("Ding!")
+        return nil
+    end ring
+
+    function returnKey(key: BellKey): Unit
+        let { unused: Unit } := key
+        return nil
+    end returnKey
+end module
