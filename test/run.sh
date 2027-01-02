@@ -464,5 +464,15 @@ for body in ' if x > 0 then\n  return nil\n end if\n drop(t)\n' \
 done
 report early-return $pass $fail
 
+# A program which starts a thread links, runs and leaves cleanly.
+pass=0 fail=0
+for cc in "${CC:-cc}" "diet gcc"; do
+    command -v ${cc%% *} >/dev/null 2>&1 || continue
+    if CC=$cc "$bin" compile test/thread/Thread.aum --entrypoint=Thread:main --output="$tmp/thread" >/dev/null 2>&1 &&
+            [ "$("$tmp/thread" | tr '\n' ' ')" = "in the thread 42 " ]; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "failed: thread with $cc"; fi
+done
+report thread $pass $fail
+
 rm -rf "$tmp"
 exit $status

@@ -12,9 +12,12 @@
 #include "os_helpers.h"
 
 static int needs_os_helpers, needs_serial_helpers, needs_gtk_helpers;
+static int needs_threads; /* a pthread_ function is imported */
 
 const char *gen_libraries(void) {
-    return needs_gtk_helpers ? " -lgtk-3 -lgobject-2.0 -lglib-2.0" : "";
+    if (needs_gtk_helpers) /* GTK brings the thread library with it */
+        return " -lgtk-3 -lgobject-2.0 -lglib-2.0";
+    return needs_threads ? " -lpthread" : "";
 }
 
 typedef struct { char *p; size_t n, cap; } Buf;
@@ -690,6 +693,7 @@ static void emit_function(Fn *f) {
         if (!strncmp(ext, "au_os_", 6)) needs_os_helpers = 1;
         if (!strncmp(ext, "au_os_serial_", 13)) needs_serial_helpers = 1;
         if (!strncmp(ext, "au_os_gtk_", 10)) needs_gtk_helpers = 1;
+        if (!strncmp(ext, "pthread_", 8)) needs_threads = 1;
         /* C sees a span as a pointer to its first element, not as au_span_t. */
         Buf cdecls = {0}, cargs = {0};
         int j = 0;
@@ -722,6 +726,10 @@ static void emit_function(Fn *f) {
 
 /* ---- the program ---- */
 
+/* The C main(), as far as running the entry point. generate() ends it once it
+ * is known whether the program uses threads; entry_status is its exit status. */
+static const char *entry_status;
+
 static const char *entry_main(const char *module, const char *name) {
     Module *m = find_module(module);
     if (!m) die(module, 0, "Entrypoint module not found.");
@@ -741,12 +749,11 @@ static const char *entry_main(const char *module, const char *name) {
     const char *f = instantiate(m, s->node, s->sig, &none);
     const char *code = ctype(s->sig->ret);
     const char *arg = s->sig->n ? fm("(%s){ .value = 0 }", ctype(s->sig->v[0].type)) : "";
+    entry_status = fm("result.tag == %s_tag_ExitSuccess ? 0 : 1", code);
     return fm("int main(int argc, char** argv) {\n"
               "    au_store_cli_args(argc, argv);\n"
               "    au_init_constants();\n"
-              "    %s result = %s(%s);\n"
-              "    return result.tag == %s_tag_ExitSuccess ? 0 : 1;\n"
-              "}\n", code, f, arg, code);
+              "    %s result = %s(%s);\n", code, f, arg);
 }
 
 void generate(FILE *out, const char *entry_module, const char *entry_name, int user_modules) {
@@ -774,5 +781,17 @@ void generate(FILE *out, const char *entry_module, const char *entry_name, int u
     fprintf(out, "\n/* --- declarations --- */\n%s%s", text(&globals), text(&protos));
     fprintf(out, "static void au_init_constants(void) {\n%s}\n\n", text(&inits));
     fprintf(out, "/* --- functions --- */\n%s%s", text(&bodies), text(&exports));
-    if (main_text) fputs(main_text, out);
+    if (main_text) {
+        fputs(main_text, out);
+        if (needs_threads) /* dietlibc: exit() crashes once a thread has run */
+            fprintf(out, "#ifdef __dietlibc__\n"
+                         "    {\n"
+                         "        extern int fflush(void *stream);\n"
+                         "        extern void _exit(int status);\n"
+                         "        fflush(0);\n"
+                         "        _exit(%s);\n"
+                         "    }\n"
+                         "#endif\n", entry_status);
+        fprintf(out, "    return %s;\n}\n", entry_status);
+    }
 }

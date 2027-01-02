@@ -5,7 +5,7 @@ for anyone else who joins.
 
 ## How we work
 
-- The assistant sends numbered `git format-patch` files (next: 0055). Apply with
+- The assistant sends numbered `git format-patch` files (next: 0056). Apply with
   `git am 00NN-Name.patch`, then `make` if the compiler changed, then push.
 - Keep each step small, and deliver something to push as soon as it works.
 - Prefer pure Austral to C, except where the operating system needs C.
@@ -41,9 +41,10 @@ tracked files.
 - A thread can be started and joined with no compiler change: import
   `pthread_create` with the thread function typed as `Fn[Pointer[T],
   Pointer[T]]`. Tried on x86-64 with glibc (gcc, clang), musl and dietlibc.
-- dietlibc 0.34 (Debian) needs `-lpthread`, and a program which starts a thread
-  crashes at normal exit, even in plain C. Calling `fflush(0)` then `_exit()`
-  avoids it. The compiler would have to do this.
+- A program which imports a `pthread_` function is linked with `-lpthread`.
+  With dietlibc 0.34 (Debian) such a program crashed in `exit()`, even in plain
+  C, so its `main` calls `fflush(0)` and `_exit()` instead. `test/thread/`
+  checks this.
 - `pthread_t` is `int` in dietlibc, so a library should use a C helper which
   includes `pthread.h` instead of assuming its size.
 - A generic function with borrowed state cannot be passed as a value.

@@ -1,0 +1,56 @@
+pragma Unsafe_Module
+
+import Austral.Memory (Pointer, Address, allocate, nullCheck, load, store, deallocate)
+
+pragma Foreign_Import(External_Name => "pthread_create")
+function pthreadCreate(thread: Pointer[Index], attr: Index, start: Fn[Pointer[Int32], Pointer[Int32]], arg: Pointer[Int32]): Int32
+end pthreadCreate
+
+pragma Foreign_Import(External_Name => "pthread_join")
+function pthreadJoin(thread: Index, result: Index): Int32
+end pthreadJoin
+
+function double(arg: Pointer[Int32]): Pointer[Int32]
+    printLn("in the thread")
+    store(arg, load(arg) * 2)
+    return arg
+end double
+
+function newInt(): Pointer[Int32]
+    let addr: Address[Int32] := allocate()
+    case nullCheck(addr) of
+        when Some(value: Pointer[Int32]) do
+            return value
+        when None do
+            abort("Out of memory.")
+    end case
+end newInt
+
+function newHandle(): Pointer[Index]
+    let addr: Address[Index] := allocate()
+    case nullCheck(addr) of
+        when Some(value: Pointer[Index]) do
+            return value
+        when None do
+            abort("Out of memory.")
+    end case
+end newHandle
+
+function main(): ExitCode
+    let number: Pointer[Int32] := newInt()
+    store(number, 21)
+    let handle: Pointer[Index] := newHandle()
+    store(handle, 0)
+    let started: Int32 := pthreadCreate(handle, 0, double, number)
+    if started /= 0 then
+        abort("Could not start the thread.")
+    end if
+    let joined: Int32 := pthreadJoin(load(handle), 0)
+    if joined /= 0 then
+        abort("Could not join the thread.")
+    end if
+    printLn(load(number))
+    deallocate(number)
+    deallocate(handle)
+    return ExitSuccess()
+end main
