@@ -129,8 +129,8 @@ static int compile(int argc, char **argv) {
     if (fclose(f)) die(cfile, 0, "write failed");
     const char *cc = getenv("CC");
     if (!cc || !*cc) cc = "cc";
-    char *cmd = xrealloc(NULL, strlen(cc) + 2 * strlen(output) + 32);
-    sprintf(cmd, "%s -w -o '%s' '%s'", cc, output, cfile);
+    char *cmd = xrealloc(NULL, strlen(cc) + 2 * strlen(output) + 128);
+    sprintf(cmd, "%s -w -o '%s' '%s'%s", cc, output, cfile, gen_libraries());
     /* If the C compiler fails, leave the C file so it can be looked at. */
     if (system(cmd)) return 1;
     if (!keep_c) remove(cfile);

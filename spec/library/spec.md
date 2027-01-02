@@ -25,6 +25,7 @@ close, and what you create you must destroy. The compiler checks this.
 | [Standard.Buffer](#Standard-Buffer) | This module implements the Buffer type, a linear, resizable, heap-allocated buffer. |
 | [Standard.ByteString](#Standard-ByteString) | This module implements the ByteString type, a linear, heap-allocated byte string type. |
 | [Standard.Equality](#Standard-Equality) | Type classes for representing partial and total equivalence relations. |
+| [Standard.GUI.Gtk](#Standard-GUI-Gtk) | A window with widgets and timers, using GTK 3. |
 | [Standard.GUI.Gtkdialog](#Standard-GUI-Gtkdialog) | Windows made with gtkdialog, which must be installed. |
 | [Standard.IO](#Standard-IO) | Capabilities and type classes for input/output. |
 | [Standard.IO.File](#Standard-IO-File) | Reading and writing files. |
@@ -663,6 +664,210 @@ end Equality
 Represents a total equivalence relation.
 
 **Instances:** `PartialEquality(Unit)`, `Equality(Unit)`
+
+<a id="Standard-GUI-Gtk"></a>
+
+## Standard.GUI.Gtk
+
+A window with widgets and timers, using GTK 3. Your program asks for the next
+event and acts on it, so its state stays in ordinary variables. The GTK
+development files must be installed to compile a program which uses this.
+
+**Files**, in `standard/src`, in this order:
+
+    Buffer.aui,Buffer.aum
+    ByteString.aui,ByteString.aum
+    StringBuilder.aui,StringBuilder.aum
+    GUI/Gtk.aui,GUI/Gtk.aum
+
+**Functions:** [acquireGui](#Standard-GUI-Gtk-acquireGui), [addButton](#Standard-GUI-Gtk-addButton), [addLabel](#Standard-GUI-Gtk-addLabel), [addTextBox](#Standard-GUI-Gtk-addTextBox), [closeWindow](#Standard-GUI-Gtk-closeWindow), [nextEvent](#Standard-GUI-Gtk-nextEvent), [openWindow](#Standard-GUI-Gtk-openWindow), [releaseGui](#Standard-GUI-Gtk-releaseGui), [setText](#Standard-GUI-Gtk-setText), [startTimer](#Standard-GUI-Gtk-startTimer), [stopTimer](#Standard-GUI-Gtk-stopTimer), [textOf](#Standard-GUI-Gtk-textOf)
+
+### Types in Standard.GUI.Gtk
+
+<a id="Standard-GUI-Gtk-GuiCapability"></a>
+
+#### GuiCapability
+
+```austral
+type GuiCapability: Linear
+```
+
+Permission to use the screen.
+
+<a id="Standard-GUI-Gtk-Widget"></a>
+
+#### Widget
+
+```austral
+record Widget: Free
+    number: Int32
+end Widget
+```
+
+A label, button or text box in the window.
+
+<a id="Standard-GUI-Gtk-Timer"></a>
+
+#### Timer
+
+```austral
+record Timer: Free
+    number: Int32
+end Timer
+```
+
+A repeating timer.
+
+<a id="Standard-GUI-Gtk-Event"></a>
+
+#### Event
+
+```austral
+union Event: Free
+    case Clicked
+        widget: Widget
+    case Ticked
+        timer: Timer
+    case Closed
+end Event
+```
+
+Something which happened.
+
+### Functions in Standard.GUI.Gtk
+
+<a id="Standard-GUI-Gtk-acquireGui"></a>
+
+#### acquireGui
+
+```austral
+generic [R: Region]
+function acquireGui(root: &![RootCapability, R]): GuiCapability
+```
+
+Get permission to use the screen.
+
+<a id="Standard-GUI-Gtk-addButton"></a>
+
+#### addButton
+
+```austral
+generic [R: Region, T: Region]
+function addButton(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+```
+
+Add a button. Pressing it gives a Clicked event.
+
+<a id="Standard-GUI-Gtk-addLabel"></a>
+
+#### addLabel
+
+```austral
+generic [R: Region, T: Region]
+function addLabel(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+```
+
+Add a line of text.
+
+<a id="Standard-GUI-Gtk-addTextBox"></a>
+
+#### addTextBox
+
+```austral
+generic [R: Region, T: Region]
+function addTextBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+```
+
+Add a one-line text box, holding `text` to start with.
+
+<a id="Standard-GUI-Gtk-closeWindow"></a>
+
+#### closeWindow
+
+```austral
+generic [R: Region]
+function closeWindow(gui: &![GuiCapability, R]): Unit
+```
+
+Close the window and stop its timers.
+
+<a id="Standard-GUI-Gtk-nextEvent"></a>
+
+#### nextEvent
+
+```austral
+generic [R: Region]
+function nextEvent(gui: &![GuiCapability, R]): Event
+```
+
+Show the window and wait for something to happen. Closed means the window has
+gone.
+
+<a id="Standard-GUI-Gtk-openWindow"></a>
+
+#### openWindow
+
+```austral
+generic [R: Region, T: Region]
+function openWindow(gui: &![GuiCapability, R], title: Span[Nat8, T], width: Int32, height: Int32): Bool
+```
+
+Make the window. False if there is no display, or there is already a window.
+Widgets are stacked from the top in the order you add them.
+
+<a id="Standard-GUI-Gtk-releaseGui"></a>
+
+#### releaseGui
+
+```austral
+function releaseGui(gui: GuiCapability): Unit
+```
+
+Give up permission to use the screen. Closes the window if it is open.
+
+<a id="Standard-GUI-Gtk-setText"></a>
+
+#### setText
+
+```austral
+generic [R: Region, T: Region]
+function setText(gui: &![GuiCapability, R], widget: Widget, text: Span[Nat8, T]): Bool
+```
+
+Change the words of a label, button or text box. False if it has gone.
+
+<a id="Standard-GUI-Gtk-startTimer"></a>
+
+#### startTimer
+
+```austral
+generic [R: Region]
+function startTimer(gui: &![GuiCapability, R], milliseconds: Int32): Timer
+```
+
+Start a timer which gives a Ticked event every so many milliseconds.
+
+<a id="Standard-GUI-Gtk-stopTimer"></a>
+
+#### stopTimer
+
+```austral
+generic [R: Region]
+function stopTimer(gui: &![GuiCapability, R], timer: Timer): Unit
+```
+
+Stop a timer.
+
+<a id="Standard-GUI-Gtk-textOf"></a>
+
+#### textOf
+
+```austral
+generic [R: Region]
+function textOf(gui: &![GuiCapability, R], widget: Widget): ByteString
+```
+
+What is in a text box. Empty for other widgets, or once the window is closed.
 
 <a id="Standard-GUI-Gtkdialog"></a>
 
@@ -2709,13 +2914,17 @@ is not valid UTF-8.
 |---|---|
 | [acquireError](#Standard-IO-Terminal-acquireError) | Standard.IO.Terminal |
 | [acquireFilesystem](#Standard-IO-File-acquireFilesystem) | Standard.IO.File |
+| [acquireGui](#Standard-GUI-Gtk-acquireGui) | Standard.GUI.Gtk |
 | [acquireInput](#Standard-IO-Terminal-acquireInput) | Standard.IO.Terminal |
 | [acquireOutput](#Standard-IO-Terminal-acquireOutput) | Standard.IO.Terminal |
 | [acquireProcesses](#Standard-Process-acquireProcesses) | Standard.Process |
 | [acquireSerial](#Standard-IO-Serial-acquireSerial) | Standard.IO.Serial |
 | [acquireTerminal](#Standard-IO-acquireTerminal) | Standard.IO |
 | [addArgument](#Standard-Process-addArgument) | Standard.Process |
+| [addButton](#Standard-GUI-Gtk-addButton) | Standard.GUI.Gtk |
 | [addFunction](#Standard-GUI-Gtkdialog-addFunction) | Standard.GUI.Gtkdialog |
+| [addLabel](#Standard-GUI-Gtk-addLabel) | Standard.GUI.Gtk |
+| [addTextBox](#Standard-GUI-Gtk-addTextBox) | Standard.GUI.Gtk |
 | [addWindow](#Standard-GUI-Gtkdialog-addWindow) | Standard.GUI.Gtkdialog |
 | [allocateEmpty](#Standard-Buffer-allocateEmpty) | Standard.Buffer |
 | [Answer](#Standard-GUI-Gtkdialog-Answer) | Standard.GUI.Gtkdialog |
@@ -2737,6 +2946,7 @@ is not valid UTF-8.
 | [closeInput](#Standard-IO-File-closeInput) | Standard.IO.File |
 | [closeOutput](#Standard-IO-File-closeOutput) | Standard.IO.File |
 | [closeSerial](#Standard-IO-Serial-closeSerial) | Standard.IO.Serial |
+| [closeWindow](#Standard-GUI-Gtk-closeWindow) | Standard.GUI.Gtk |
 | [Command](#Standard-Process-Command) | Standard.Process |
 | [compare](#Standard-Text-compare) | Standard.Text |
 | [compileRegex](#Standard-Regex-compileRegex) | Standard.Regex |
@@ -2761,6 +2971,7 @@ is not valid UTF-8.
 | [equal](#Standard-Text-equal) | Standard.Text |
 | [Equality](#Standard-Equality-Equality) | Standard.Equality |
 | [errorMessage](#Standard-IO-Filesystem-errorMessage) | Standard.IO.Filesystem |
+| [Event](#Standard-GUI-Gtk-Event) | Standard.GUI.Gtk |
 | [field](#Standard-Text-field) | Standard.Text |
 | [fieldCount](#Standard-Text-fieldCount) | Standard.Text |
 | [FileInfo](#Standard-IO-Filesystem-FileInfo) | Standard.IO.Filesystem |
@@ -2782,6 +2993,7 @@ is not valid UTF-8.
 | [getSpan](#Standard-ByteString-getSpan) | Standard.ByteString |
 | [getSpanMut](#Standard-Buffer-getSpanMut) | Standard.Buffer |
 | [getSpanMut](#Standard-ByteString-getSpanMut) | Standard.ByteString |
+| [GuiCapability](#Standard-GUI-Gtk-GuiCapability) | Standard.GUI.Gtk |
 | [hasKey](#Standard-Table-hasKey) | Standard.Table |
 | [hasMatch](#Standard-Regex-hasMatch) | Standard.Regex |
 | [initialize](#Standard-Buffer-initialize) | Standard.Buffer |
@@ -2810,6 +3022,7 @@ is not valid UTF-8.
 | [Match](#Standard-Regex-Match) | Standard.Regex |
 | [matches](#Standard-Text-matches) | Standard.Text |
 | [matchesUtf8](#Standard-Utf8-matchesUtf8) | Standard.Utf8 |
+| [nextEvent](#Standard-GUI-Gtk-nextEvent) | Standard.GUI.Gtk |
 | [nth](#Standard-Buffer-nth) | Standard.Buffer |
 | [nth](#Standard-ByteString-nth) | Standard.ByteString |
 | [openAppend](#Standard-IO-File-openAppend) | Standard.IO.File |
@@ -2817,6 +3030,7 @@ is not valid UTF-8.
 | [openNew](#Standard-IO-File-openNew) | Standard.IO.File |
 | [openRead](#Standard-IO-File-openRead) | Standard.IO.File |
 | [openSerial](#Standard-IO-Serial-openSerial) | Standard.IO.Serial |
+| [openWindow](#Standard-GUI-Gtk-openWindow) | Standard.GUI.Gtk |
 | [openWrite](#Standard-IO-File-openWrite) | Standard.IO.File |
 | [Ordering](#Standard-Order-Ordering) | Standard.Order |
 | [OutputFile](#Standard-IO-File-OutputFile) | Standard.IO.File |
@@ -2839,6 +3053,7 @@ is not valid UTF-8.
 | [Regex](#Standard-Regex-Regex) | Standard.Regex |
 | [releaseError](#Standard-IO-Terminal-releaseError) | Standard.IO.Terminal |
 | [releaseFilesystem](#Standard-IO-File-releaseFilesystem) | Standard.IO.File |
+| [releaseGui](#Standard-GUI-Gtk-releaseGui) | Standard.GUI.Gtk |
 | [releaseInput](#Standard-IO-Terminal-releaseInput) | Standard.IO.Terminal |
 | [releaseOutput](#Standard-IO-Terminal-releaseOutput) | Standard.IO.Terminal |
 | [releaseProcesses](#Standard-Process-releaseProcesses) | Standard.Process |
@@ -2871,11 +3086,14 @@ is not valid UTF-8.
 | [SerialPort](#Standard-IO-Serial-SerialPort) | Standard.IO.Serial |
 | [setEnvironment](#Standard-Process-setEnvironment) | Standard.Process |
 | [setPermissions](#Standard-IO-Filesystem-setPermissions) | Standard.IO.Filesystem |
+| [setText](#Standard-GUI-Gtk-setText) | Standard.GUI.Gtk |
 | [slice](#Standard-Text-slice) | Standard.Text |
 | [StandardError](#Standard-IO-Terminal-StandardError) | Standard.IO.Terminal |
 | [StandardInput](#Standard-IO-Terminal-StandardInput) | Standard.IO.Terminal |
 | [StandardOutput](#Standard-IO-Terminal-StandardOutput) | Standard.IO.Terminal |
 | [startsWith](#Standard-Text-startsWith) | Standard.Text |
+| [startTimer](#Standard-GUI-Gtk-startTimer) | Standard.GUI.Gtk |
+| [stopTimer](#Standard-GUI-Gtk-stopTimer) | Standard.GUI.Gtk |
 | [storeFree](#Standard-Box-storeFree) | Standard.Box |
 | [storeNth](#Standard-Buffer-storeNth) | Standard.Buffer |
 | [storeNth](#Standard-ByteString-storeNth) | Standard.ByteString |
@@ -2885,6 +3103,8 @@ is not valid UTF-8.
 | [swapTransform](#Standard-Buffer-swapTransform) | Standard.Buffer |
 | [Table](#Standard-Table-Table) | Standard.Table |
 | [TerminalCapability](#Standard-IO-TerminalCapability) | Standard.IO |
+| [textOf](#Standard-GUI-Gtk-textOf) | Standard.GUI.Gtk |
+| [Timer](#Standard-GUI-Gtk-Timer) | Standard.GUI.Gtk |
 | [TotalOrder](#Standard-Order-TotalOrder) | Standard.Order |
 | [trim](#Standard-Text-trim) | Standard.Text |
 | [Triple](#Standard-Tuples-Triple) | Standard.Tuples |
@@ -2895,6 +3115,7 @@ is not valid UTF-8.
 | [unboxReadRef](#Standard-Box-unboxReadRef) | Standard.Box |
 | [Utf8Char](#Standard-Utf8-Utf8Char) | Standard.Utf8 |
 | [valueAt](#Standard-Table-valueAt) | Standard.Table |
+| [Widget](#Standard-GUI-Gtk-Widget) | Standard.GUI.Gtk |
 | [writeByte](#Standard-StringBuilder-writeByte) | Standard.StringBuilder |
 | [writeLine](#Standard-IO-File-writeLine) | Standard.IO.File |
 | [writeString](#Standard-StringBuilder-writeString) | Standard.StringBuilder |

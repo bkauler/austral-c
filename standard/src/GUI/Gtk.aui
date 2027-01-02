@@ -1,0 +1,119 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+"""
+A window with widgets and timers, using GTK 3. Your program asks for the next
+event and acts on it, so its state stays in ordinary variables. The GTK
+development files must be installed to compile a program which uses this.
+"""
+import Standard.ByteString (
+    ByteString
+)
+
+module Standard.GUI.Gtk
+
+"""
+Permission to use the screen.
+"""
+type GuiCapability: Linear
+
+"""
+A label, button or text box in the window.
+"""
+record Widget: Free
+    number: Int32
+end Widget
+
+"""
+A repeating timer.
+"""
+record Timer: Free
+    number: Int32
+end Timer
+
+"""
+Something which happened.
+"""
+union Event: Free
+    case Clicked
+        widget: Widget
+    case Ticked
+        timer: Timer
+    case Closed
+end Event
+
+"""
+Get permission to use the screen.
+"""
+generic [R: Region]
+function acquireGui(root: &![RootCapability, R]): GuiCapability
+
+"""
+Give up permission to use the screen. Closes the window if it is open.
+"""
+function releaseGui(gui: GuiCapability): Unit
+
+"""
+Make the window. False if there is no display, or there is already a window.
+Widgets are stacked from the top in the order you add them.
+"""
+generic [R: Region, T: Region]
+function openWindow(gui: &![GuiCapability, R], title: Span[Nat8, T], width: Int32, height: Int32): Bool
+
+"""
+Add a line of text.
+"""
+generic [R: Region, T: Region]
+function addLabel(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+
+"""
+Add a button. Pressing it gives a Clicked event.
+"""
+generic [R: Region, T: Region]
+function addButton(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+
+"""
+Add a one-line text box, holding `text` to start with.
+"""
+generic [R: Region, T: Region]
+function addTextBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+
+"""
+Change the words of a label, button or text box. False if it has gone.
+"""
+generic [R: Region, T: Region]
+function setText(gui: &![GuiCapability, R], widget: Widget, text: Span[Nat8, T]): Bool
+
+"""
+What is in a text box. Empty for other widgets, or once the window is closed.
+"""
+generic [R: Region]
+function textOf(gui: &![GuiCapability, R], widget: Widget): ByteString
+
+"""
+Start a timer which gives a Ticked event every so many milliseconds.
+"""
+generic [R: Region]
+function startTimer(gui: &![GuiCapability, R], milliseconds: Int32): Timer
+
+"""
+Stop a timer.
+"""
+generic [R: Region]
+function stopTimer(gui: &![GuiCapability, R], timer: Timer): Unit
+
+"""
+Show the window and wait for something to happen. Closed means the window has
+gone.
+"""
+generic [R: Region]
+function nextEvent(gui: &![GuiCapability, R]): Event
+
+"""
+Close the window and stop its timers.
+"""
+generic [R: Region]
+function closeWindow(gui: &![GuiCapability, R]): Unit

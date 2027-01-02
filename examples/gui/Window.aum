@@ -1,0 +1,90 @@
+-- A window with a button, a text box and a timer, made with Standard.GUI.Gtk.
+-- From the top of the repository:
+--
+--     S=standard/src
+--     ./austral-c compile $S/Buffer.aui,$S/Buffer.aum \
+--         $S/ByteString.aui,$S/ByteString.aum \
+--         $S/StringBuilder.aui,$S/StringBuilder.aum \
+--         $S/GUI/Gtk.aui,$S/GUI/Gtk.aum \
+--         examples/gui/Window.aum --entrypoint=Window:main --output=window
+--     ./window
+import Standard.ByteString (
+    ByteString,
+    asSpan,
+    destroyByteString
+)
+import Standard.GUI.Gtk (
+    GuiCapability,
+    Widget,
+    Timer,
+    Event,
+    Clicked,
+    Ticked,
+    Closed,
+    acquireGui,
+    releaseGui,
+    openWindow,
+    addLabel,
+    addButton,
+    addTextBox,
+    setText,
+    textOf,
+    startTimer,
+    stopTimer,
+    nextEvent,
+    closeWindow
+)
+
+generic [R: Region]
+function show(gui: &![GuiCapability, R]): Unit
+    let greeting: Widget := addLabel(&~gui, "What is your name?")
+    let name: Widget := addTextBox(&~gui, "Fred")
+    let greet: Widget := addButton(&~gui, "Greet me")
+    let clock: Widget := addLabel(&~gui, "tick")
+    let stop: Widget := addButton(&~gui, "Stop the clock")
+    let quit: Widget := addButton(&~gui, "Quit")
+    let timer: Timer := startTimer(&~gui, 1000)
+
+    -- The program's state is just ordinary variables.
+    var ticked: Bool := true
+    var running: Bool := true
+    while running do
+        case nextEvent(&~gui) of
+            when Clicked(widget: Widget) do
+                if widget.number = greet.number then
+                    let text: ByteString := textOf(&~gui, name)
+                    printLn(asSpan(&text))
+                    let shown: Bool := setText(&~gui, greeting, asSpan(&text))
+                    destroyByteString(text)
+                else if widget.number = stop.number then
+                    stopTimer(&~gui, timer)
+                else if widget.number = quit.number then
+                    running := false
+                end if
+            when Ticked(timer as which: Timer) do
+                ticked := not ticked
+                if ticked then
+                    let shown: Bool := setText(&~gui, clock, "tick")
+                else
+                    let shown: Bool := setText(&~gui, clock, "tock")
+                end if
+            when Closed do
+                running := false
+        end case
+    end while
+    closeWindow(gui)
+    return nil
+end show
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var gui: GuiCapability := acquireGui(&!myRoot)
+    if openWindow(&!gui, "Austral", 300, 200) then
+        show(&!gui)
+    else
+        printLn("There is no display.")
+    end if
+    releaseGui(gui)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main

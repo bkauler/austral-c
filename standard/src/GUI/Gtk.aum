@@ -1,0 +1,147 @@
+--
+-- Part of austral-c, under the Apache License v2.0 with LLVM Exceptions.
+-- See LICENSE file for details.
+--
+-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+--
+pragma Unsafe_Module
+
+import Austral.Memory (
+    Address,
+    Pointer,
+    nullCheck,
+    positiveOffset,
+    load
+)
+import Standard.ByteString (
+    ByteString
+)
+import Standard.StringBuilder (
+    StringBuilder,
+    makeStringBuilder,
+    finalize,
+    writeByte
+)
+
+module Standard.GUI.Gtk
+
+record GuiCapability: Linear
+    unused: Unit
+end GuiCapability
+
+generic [R: Region]
+function acquireGui(root: &![RootCapability, R]): GuiCapability
+    return GuiCapability(unused => nil)
+end acquireGui
+
+function releaseGui(gui: GuiCapability): Unit
+    let { unused: Unit } := gui
+    let closed: Int32 := c_close()
+    return nil
+end releaseGui
+
+generic [R: Region, T: Region]
+function openWindow(gui: &![GuiCapability, R], title: Span[Nat8, T], width: Int32, height: Int32): Bool
+    return c_open(title, spanLength(title), width, height) = 1
+end openWindow
+
+generic [R: Region, T: Region]
+function addLabel(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+    return Widget(number => c_add(1, text, spanLength(text)))
+end addLabel
+
+generic [R: Region, T: Region]
+function addButton(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+    return Widget(number => c_add(2, text, spanLength(text)))
+end addButton
+
+generic [R: Region, T: Region]
+function addTextBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+    return Widget(number => c_add(3, text, spanLength(text)))
+end addTextBox
+
+generic [R: Region, T: Region]
+function setText(gui: &![GuiCapability, R], widget: Widget, text: Span[Nat8, T]): Bool
+    return c_setText(widget.number, text, spanLength(text)) = 1
+end setText
+
+generic [R: Region]
+function textOf(gui: &![GuiCapability, R], widget: Widget): ByteString
+    var builder: StringBuilder := makeStringBuilder()
+    case nullCheck(c_text(widget.number)) of
+        when Some(value as start: Pointer[Nat8]) do
+            var i: Index := 0
+            var byte: Nat8 := load(start)
+            while byte /= 0 do
+                writeByte(&!builder, byte)
+                i := i + 1
+                byte := load(positiveOffset(start, i))
+            end while
+        when None do
+            skip
+    end case
+    return finalize(builder)
+end textOf
+
+generic [R: Region]
+function startTimer(gui: &![GuiCapability, R], milliseconds: Int32): Timer
+    return Timer(number => c_startTimer(milliseconds))
+end startTimer
+
+generic [R: Region]
+function stopTimer(gui: &![GuiCapability, R], timer: Timer): Unit
+    let stopped: Int32 := c_stopTimer(timer.number)
+    return nil
+end stopTimer
+
+generic [R: Region]
+function nextEvent(gui: &![GuiCapability, R]): Event
+    let code: Int32 := c_wait()
+    if code >= 131072 then
+        return Ticked(timer => Timer(number => code - 131072))
+    else if code >= 65536 then
+        return Clicked(widget => Widget(number => code - 65536))
+    end if
+    return Closed()
+end nextEvent
+
+generic [R: Region]
+function closeWindow(gui: &![GuiCapability, R]): Unit
+    let closed: Int32 := c_close()
+    return nil
+end closeWindow
+
+pragma Foreign_Import(External_Name => "au_os_gtk_open")
+generic [T: Region]
+function c_open(title: Span[Nat8, T], length: Index, width: Int32, height: Int32): Int32
+end c_open
+
+pragma Foreign_Import(External_Name => "au_os_gtk_add")
+generic [T: Region]
+function c_add(kind: Int32, text: Span[Nat8, T], length: Index): Int32
+end c_add
+
+pragma Foreign_Import(External_Name => "au_os_gtk_set_text")
+generic [T: Region]
+function c_setText(number: Int32, text: Span[Nat8, T], length: Index): Int32
+end c_setText
+
+pragma Foreign_Import(External_Name => "au_os_gtk_text")
+function c_text(number: Int32): Address[Nat8]
+end c_text
+
+pragma Foreign_Import(External_Name => "au_os_gtk_start_timer")
+function c_startTimer(milliseconds: Int32): Int32
+end c_startTimer
+
+pragma Foreign_Import(External_Name => "au_os_gtk_stop_timer")
+function c_stopTimer(number: Int32): Int32
+end c_stopTimer
+
+pragma Foreign_Import(External_Name => "au_os_gtk_wait")
+function c_wait(): Int32
+end c_wait
+
+pragma Foreign_Import(External_Name => "au_os_gtk_close")
+function c_close(): Int32
+end c_close

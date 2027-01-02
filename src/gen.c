@@ -11,7 +11,11 @@
 #include "prelude_data.h"
 #include "os_helpers.h"
 
-static int needs_os_helpers, needs_serial_helpers;
+static int needs_os_helpers, needs_serial_helpers, needs_gtk_helpers;
+
+const char *gen_libraries(void) {
+    return needs_gtk_helpers ? " -lgtk-3 -lgobject-2.0 -lglib-2.0" : "";
+}
 
 typedef struct { char *p; size_t n, cap; } Buf;
 
@@ -685,6 +689,7 @@ static void emit_function(Fn *f) {
         const char *ext = external_name(foreign);
         if (!strncmp(ext, "au_os_", 6)) needs_os_helpers = 1;
         if (!strncmp(ext, "au_os_serial_", 13)) needs_serial_helpers = 1;
+        if (!strncmp(ext, "au_os_gtk_", 10)) needs_gtk_helpers = 1;
         /* C sees a span as a pointer to its first element, not as au_span_t. */
         Buf cdecls = {0}, cargs = {0};
         int j = 0;
@@ -762,6 +767,7 @@ void generate(FILE *out, const char *entry_module, const char *entry_name, int u
     for (Named *t = nameds; t; t = t->next) define(t);
     if (needs_os_helpers) fputs(os_helpers, out);
     if (needs_serial_helpers) fputs(os_serial_helpers, out);
+    if (needs_gtk_helpers) fputs(os_gtk_helpers, out);
     fputs("#ifdef __dietlibc__\n#define _Exit _exit /* dietlibc has only _exit */\n#endif\n", out);
     fputs((const char *)prelude_c, out);
     fprintf(out, "\n/* --- types --- */\n%s%s", text(&typedefs), text(&structs));
