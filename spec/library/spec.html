@@ -515,12 +515,18 @@ GUI/Gtk.aui,GUI/Gtk.aum</code></pre>
 <p><strong>Functions:</strong> <a
 href="#Standard-GUI-Gtk-acquireGui">acquireGui</a>, <a
 href="#Standard-GUI-Gtk-addButton">addButton</a>, <a
+href="#Standard-GUI-Gtk-addCheckBox">addCheckBox</a>, <a
 href="#Standard-GUI-Gtk-addLabel">addLabel</a>, <a
 href="#Standard-GUI-Gtk-addTextBox">addTextBox</a>, <a
+href="#Standard-GUI-Gtk-beginRow">beginRow</a>, <a
 href="#Standard-GUI-Gtk-closeWindow">closeWindow</a>, <a
+href="#Standard-GUI-Gtk-endRow">endRow</a>, <a
+href="#Standard-GUI-Gtk-isChecked">isChecked</a>, <a
 href="#Standard-GUI-Gtk-nextEvent">nextEvent</a>, <a
 href="#Standard-GUI-Gtk-openWindow">openWindow</a>, <a
 href="#Standard-GUI-Gtk-releaseGui">releaseGui</a>, <a
+href="#Standard-GUI-Gtk-setChecked">setChecked</a>, <a
+href="#Standard-GUI-Gtk-setEnabled">setEnabled</a>, <a
 href="#Standard-GUI-Gtk-setText">setText</a>, <a
 href="#Standard-GUI-Gtk-startTimer">startTimer</a>, <a
 href="#Standard-GUI-Gtk-stopTimer">stopTimer</a>, <a
@@ -535,7 +541,7 @@ href="#Standard-GUI-Gtk-textOf">textOf</a></p>
 <pre class="austral"><code>record Widget: Free
     number: Int32
 end Widget</code></pre>
-<p>A label, button or text box in the window.</p>
+<p>A label, button, checkbox or text box in the window.</p>
 <p><a id="Standard-GUI-Gtk-Timer"></a></p>
 <h4 id="timer">Timer</h4>
 <pre class="austral"><code>record Timer: Free
@@ -563,6 +569,12 @@ function acquireGui(root: &amp;![RootCapability, R]): GuiCapability</code></pre>
 <pre class="austral"><code>generic [R: Region, T: Region]
 function addButton(gui: &amp;![GuiCapability, R], text: Span[Nat8, T]): Widget</code></pre>
 <p>Add a button. Pressing it gives a Clicked event.</p>
+<p><a id="Standard-GUI-Gtk-addCheckBox"></a></p>
+<h4 id="addcheckbox">addCheckBox</h4>
+<pre class="austral"><code>generic [R: Region, T: Region]
+function addCheckBox(gui: &amp;![GuiCapability, R], text: Span[Nat8, T]): Widget</code></pre>
+<p>Add a checkbox, not ticked. Ticking or unticking it gives a Clicked
+event.</p>
 <p><a id="Standard-GUI-Gtk-addLabel"></a></p>
 <h4 id="addlabel">addLabel</h4>
 <pre class="austral"><code>generic [R: Region, T: Region]
@@ -573,11 +585,27 @@ function addLabel(gui: &amp;![GuiCapability, R], text: Span[Nat8, T]): Widget</c
 <pre class="austral"><code>generic [R: Region, T: Region]
 function addTextBox(gui: &amp;![GuiCapability, R], text: Span[Nat8, T]): Widget</code></pre>
 <p>Add a one-line text box, holding <code>text</code> to start with.</p>
+<p><a id="Standard-GUI-Gtk-beginRow"></a></p>
+<h4 id="beginrow">beginRow</h4>
+<pre class="austral"><code>generic [R: Region]
+function beginRow(gui: &amp;![GuiCapability, R]): Unit</code></pre>
+<p>Widgets added from now until endRow go side by side. Rows cannot be
+nested.</p>
 <p><a id="Standard-GUI-Gtk-closeWindow"></a></p>
 <h4 id="closewindow">closeWindow</h4>
 <pre class="austral"><code>generic [R: Region]
 function closeWindow(gui: &amp;![GuiCapability, R]): Unit</code></pre>
 <p>Close the window and stop its timers.</p>
+<p><a id="Standard-GUI-Gtk-endRow"></a></p>
+<h4 id="endrow">endRow</h4>
+<pre class="austral"><code>generic [R: Region]
+function endRow(gui: &amp;![GuiCapability, R]): Unit</code></pre>
+<p>Finish a row.</p>
+<p><a id="Standard-GUI-Gtk-isChecked"></a></p>
+<h4 id="ischecked">isChecked</h4>
+<pre class="austral"><code>generic [R: Region]
+function isChecked(gui: &amp;![GuiCapability, R], widget: Widget): Bool</code></pre>
+<p>Is a checkbox ticked? False for other widgets.</p>
 <p><a id="Standard-GUI-Gtk-nextEvent"></a></p>
 <h4 id="nextevent">nextEvent</h4>
 <pre class="austral"><code>generic [R: Region]
@@ -589,18 +617,29 @@ window has gone.</p>
 <pre class="austral"><code>generic [R: Region, T: Region]
 function openWindow(gui: &amp;![GuiCapability, R], title: Span[Nat8, T], width: Int32, height: Int32): Bool</code></pre>
 <p>Make the window. False if there is no display, or there is already a
-window. Widgets are stacked from the top in the order you add them.</p>
+window. Widgets are stacked from the top in the order you add them,
+except inside a row.</p>
 <p><a id="Standard-GUI-Gtk-releaseGui"></a></p>
 <h4 id="releasegui">releaseGui</h4>
 <pre class="austral"><code>function releaseGui(gui: GuiCapability): Unit</code></pre>
 <p>Give up permission to use the screen. Closes the window if it is
 open.</p>
+<p><a id="Standard-GUI-Gtk-setChecked"></a></p>
+<h4 id="setchecked">setChecked</h4>
+<pre class="austral"><code>generic [R: Region]
+function setChecked(gui: &amp;![GuiCapability, R], widget: Widget, checked: Bool): Unit</code></pre>
+<p>Tick or untick a checkbox. This does not give an event.</p>
+<p><a id="Standard-GUI-Gtk-setEnabled"></a></p>
+<h4 id="setenabled">setEnabled</h4>
+<pre class="austral"><code>generic [R: Region]
+function setEnabled(gui: &amp;![GuiCapability, R], widget: Widget, enabled: Bool): Unit</code></pre>
+<p>A disabled widget is greyed out and does not respond.</p>
 <p><a id="Standard-GUI-Gtk-setText"></a></p>
 <h4 id="settext">setText</h4>
 <pre class="austral"><code>generic [R: Region, T: Region]
 function setText(gui: &amp;![GuiCapability, R], widget: Widget, text: Span[Nat8, T]): Bool</code></pre>
-<p>Change the words of a label, button or text box. False if it has
-gone.</p>
+<p>Change the words of a label, button, checkbox or text box. False if
+it has gone.</p>
 <p><a id="Standard-GUI-Gtk-startTimer"></a></p>
 <h4 id="starttimer">startTimer</h4>
 <pre class="austral"><code>generic [R: Region]
@@ -1895,40 +1934,48 @@ href="#Standard-Process-acquireProcesses">acquireProcesses</a></td>
 <td>Standard.GUI.Gtk</td>
 </tr>
 <tr class="odd">
+<td><a href="#Standard-GUI-Gtk-addCheckBox">addCheckBox</a></td>
+<td>Standard.GUI.Gtk</td>
+</tr>
+<tr class="even">
 <td><a href="#Standard-GUI-Gtkdialog-addFunction">addFunction</a></td>
 <td>Standard.GUI.Gtkdialog</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-GUI-Gtk-addLabel">addLabel</a></td>
 <td>Standard.GUI.Gtk</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-GUI-Gtk-addTextBox">addTextBox</a></td>
 <td>Standard.GUI.Gtk</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-GUI-Gtkdialog-addWindow">addWindow</a></td>
 <td>Standard.GUI.Gtkdialog</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-allocateEmpty">allocateEmpty</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-GUI-Gtkdialog-Answer">Answer</a></td>
 <td>Standard.GUI.Gtkdialog</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-GUI-Gtkdialog-answerText">answerText</a></td>
 <td>Standard.GUI.Gtkdialog</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-GUI-Gtkdialog-answerValue">answerValue</a></td>
 <td>Standard.GUI.Gtkdialog</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-asSpan">asSpan</a></td>
 <td>Standard.ByteString</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-GUI-Gtk-beginRow">beginRow</a></td>
+<td>Standard.GUI.Gtk</td>
 </tr>
 <tr class="even">
 <td><a href="#Standard-Bounded-Bounded">Bounded</a></td>
@@ -2071,158 +2118,166 @@ href="#Standard-Table-destroyEmptyTable">destroyEmptyTable</a></td>
 <td>Standard.Utf8</td>
 </tr>
 <tr class="even">
-<td><a href="#Standard-Text-endsWith">endsWith</a></td>
-<td>Standard.Text</td>
-</tr>
-<tr class="odd">
-<td><a href="#Standard-Table-entryCount">entryCount</a></td>
-<td>Standard.Table</td>
-</tr>
-<tr class="even">
-<td><a href="#Standard-Order-equal">equal</a></td>
-<td>Standard.Order</td>
-</tr>
-<tr class="odd">
-<td><a href="#Standard-Text-equal">equal</a></td>
-<td>Standard.Text</td>
-</tr>
-<tr class="even">
-<td><a href="#Standard-Equality-Equality">Equality</a></td>
-<td>Standard.Equality</td>
-</tr>
-<tr class="odd">
-<td><a href="#Standard-IO-Filesystem-errorMessage">errorMessage</a></td>
-<td>Standard.IO.Filesystem</td>
-</tr>
-<tr class="even">
-<td><a href="#Standard-GUI-Gtk-Event">Event</a></td>
+<td><a href="#Standard-GUI-Gtk-endRow">endRow</a></td>
 <td>Standard.GUI.Gtk</td>
 </tr>
 <tr class="odd">
+<td><a href="#Standard-Text-endsWith">endsWith</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Table-entryCount">entryCount</a></td>
+<td>Standard.Table</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Order-equal">equal</a></td>
+<td>Standard.Order</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-Text-equal">equal</a></td>
+<td>Standard.Text</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-Equality-Equality">Equality</a></td>
+<td>Standard.Equality</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-IO-Filesystem-errorMessage">errorMessage</a></td>
+<td>Standard.IO.Filesystem</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-GUI-Gtk-Event">Event</a></td>
+<td>Standard.GUI.Gtk</td>
+</tr>
+<tr class="even">
 <td><a href="#Standard-Text-field">field</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-fieldCount">fieldCount</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Filesystem-FileInfo">FileInfo</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-IO-Filesystem-fileInfo">fileInfo</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-Filesystem-FileKind">FileKind</a></td>
 <td>Standard.IO.Filesystem</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-IO-File-FilesystemCapability">FilesystemCapability</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-fill">fill</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-StringBuilder-finalize">finalize</a></td>
 <td>Standard.StringBuilder</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-find">find</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Text-findFrom">findFrom</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Text-formatInt">formatInt</a></td>
 <td>Standard.Text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a
 href="#Standard-ByteString-fromByteBuffer">fromByteBuffer</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-fromLiteral">fromLiteral</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Regex-fullMatch">fullMatch</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-get">get</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Process-getEnvironment">getEnvironment</a></td>
 <td>Standard.Process</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-getOr">getOr</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-getSpan">getSpan</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-getSpan">getSpan</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-getSpanMut">getSpanMut</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-ByteString-getSpanMut">getSpanMut</a></td>
 <td>Standard.ByteString</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-GUI-Gtk-GuiCapability">GuiCapability</a></td>
 <td>Standard.GUI.Gtk</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-hasKey">hasKey</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Regex-hasMatch">hasMatch</a></td>
 <td>Standard.Regex</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-initialize">initialize</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-inPlaceMap">inPlaceMap</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-IO-File-InputFile">InputFile</a></td>
 <td>Standard.IO.File</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-insert">insert</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Table-insert">insert</a></td>
 <td>Standard.Table</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#Standard-Buffer-insertBack">insertBack</a></td>
 <td>Standard.Buffer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#Standard-Buffer-insertFront">insertFront</a></td>
 <td>Standard.Buffer</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-GUI-Gtk-isChecked">isChecked</a></td>
+<td>Standard.GUI.Gtk</td>
 </tr>
 <tr class="even">
 <td><a href="#Standard-Utf8-isValid">isValid</a></td>
@@ -2560,6 +2615,14 @@ href="#Standard-IO-Serial-SerialCapability">SerialCapability</a></td>
 <tr class="even">
 <td><a href="#Standard-IO-Serial-SerialPort">SerialPort</a></td>
 <td>Standard.IO.Serial</td>
+</tr>
+<tr class="odd">
+<td><a href="#Standard-GUI-Gtk-setChecked">setChecked</a></td>
+<td>Standard.GUI.Gtk</td>
+</tr>
+<tr class="even">
+<td><a href="#Standard-GUI-Gtk-setEnabled">setEnabled</a></td>
+<td>Standard.GUI.Gtk</td>
 </tr>
 <tr class="odd">
 <td><a href="#Standard-Process-setEnvironment">setEnvironment</a></td>

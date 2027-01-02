@@ -680,7 +680,7 @@ development files must be installed to compile a program which uses this.
     StringBuilder.aui,StringBuilder.aum
     GUI/Gtk.aui,GUI/Gtk.aum
 
-**Functions:** [acquireGui](#Standard-GUI-Gtk-acquireGui), [addButton](#Standard-GUI-Gtk-addButton), [addLabel](#Standard-GUI-Gtk-addLabel), [addTextBox](#Standard-GUI-Gtk-addTextBox), [closeWindow](#Standard-GUI-Gtk-closeWindow), [nextEvent](#Standard-GUI-Gtk-nextEvent), [openWindow](#Standard-GUI-Gtk-openWindow), [releaseGui](#Standard-GUI-Gtk-releaseGui), [setText](#Standard-GUI-Gtk-setText), [startTimer](#Standard-GUI-Gtk-startTimer), [stopTimer](#Standard-GUI-Gtk-stopTimer), [textOf](#Standard-GUI-Gtk-textOf)
+**Functions:** [acquireGui](#Standard-GUI-Gtk-acquireGui), [addButton](#Standard-GUI-Gtk-addButton), [addCheckBox](#Standard-GUI-Gtk-addCheckBox), [addLabel](#Standard-GUI-Gtk-addLabel), [addTextBox](#Standard-GUI-Gtk-addTextBox), [beginRow](#Standard-GUI-Gtk-beginRow), [closeWindow](#Standard-GUI-Gtk-closeWindow), [endRow](#Standard-GUI-Gtk-endRow), [isChecked](#Standard-GUI-Gtk-isChecked), [nextEvent](#Standard-GUI-Gtk-nextEvent), [openWindow](#Standard-GUI-Gtk-openWindow), [releaseGui](#Standard-GUI-Gtk-releaseGui), [setChecked](#Standard-GUI-Gtk-setChecked), [setEnabled](#Standard-GUI-Gtk-setEnabled), [setText](#Standard-GUI-Gtk-setText), [startTimer](#Standard-GUI-Gtk-startTimer), [stopTimer](#Standard-GUI-Gtk-stopTimer), [textOf](#Standard-GUI-Gtk-textOf)
 
 ### Types in Standard.GUI.Gtk
 
@@ -704,7 +704,7 @@ record Widget: Free
 end Widget
 ```
 
-A label, button or text box in the window.
+A label, button, checkbox or text box in the window.
 
 <a id="Standard-GUI-Gtk-Timer"></a>
 
@@ -758,6 +758,17 @@ function addButton(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
 
 Add a button. Pressing it gives a Clicked event.
 
+<a id="Standard-GUI-Gtk-addCheckBox"></a>
+
+#### addCheckBox
+
+```austral
+generic [R: Region, T: Region]
+function addCheckBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+```
+
+Add a checkbox, not ticked. Ticking or unticking it gives a Clicked event.
+
 <a id="Standard-GUI-Gtk-addLabel"></a>
 
 #### addLabel
@@ -780,6 +791,17 @@ function addTextBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
 
 Add a one-line text box, holding `text` to start with.
 
+<a id="Standard-GUI-Gtk-beginRow"></a>
+
+#### beginRow
+
+```austral
+generic [R: Region]
+function beginRow(gui: &![GuiCapability, R]): Unit
+```
+
+Widgets added from now until endRow go side by side. Rows cannot be nested.
+
 <a id="Standard-GUI-Gtk-closeWindow"></a>
 
 #### closeWindow
@@ -790,6 +812,28 @@ function closeWindow(gui: &![GuiCapability, R]): Unit
 ```
 
 Close the window and stop its timers.
+
+<a id="Standard-GUI-Gtk-endRow"></a>
+
+#### endRow
+
+```austral
+generic [R: Region]
+function endRow(gui: &![GuiCapability, R]): Unit
+```
+
+Finish a row.
+
+<a id="Standard-GUI-Gtk-isChecked"></a>
+
+#### isChecked
+
+```austral
+generic [R: Region]
+function isChecked(gui: &![GuiCapability, R], widget: Widget): Bool
+```
+
+Is a checkbox ticked? False for other widgets.
 
 <a id="Standard-GUI-Gtk-nextEvent"></a>
 
@@ -813,7 +857,8 @@ function openWindow(gui: &![GuiCapability, R], title: Span[Nat8, T], width: Int3
 ```
 
 Make the window. False if there is no display, or there is already a window.
-Widgets are stacked from the top in the order you add them.
+Widgets are stacked from the top in the order you add them, except inside a
+row.
 
 <a id="Standard-GUI-Gtk-releaseGui"></a>
 
@@ -825,6 +870,28 @@ function releaseGui(gui: GuiCapability): Unit
 
 Give up permission to use the screen. Closes the window if it is open.
 
+<a id="Standard-GUI-Gtk-setChecked"></a>
+
+#### setChecked
+
+```austral
+generic [R: Region]
+function setChecked(gui: &![GuiCapability, R], widget: Widget, checked: Bool): Unit
+```
+
+Tick or untick a checkbox. This does not give an event.
+
+<a id="Standard-GUI-Gtk-setEnabled"></a>
+
+#### setEnabled
+
+```austral
+generic [R: Region]
+function setEnabled(gui: &![GuiCapability, R], widget: Widget, enabled: Bool): Unit
+```
+
+A disabled widget is greyed out and does not respond.
+
 <a id="Standard-GUI-Gtk-setText"></a>
 
 #### setText
@@ -834,7 +901,7 @@ generic [R: Region, T: Region]
 function setText(gui: &![GuiCapability, R], widget: Widget, text: Span[Nat8, T]): Bool
 ```
 
-Change the words of a label, button or text box. False if it has gone.
+Change the words of a label, button, checkbox or text box. False if it has gone.
 
 <a id="Standard-GUI-Gtk-startTimer"></a>
 
@@ -2922,6 +2989,7 @@ is not valid UTF-8.
 | [acquireTerminal](#Standard-IO-acquireTerminal) | Standard.IO |
 | [addArgument](#Standard-Process-addArgument) | Standard.Process |
 | [addButton](#Standard-GUI-Gtk-addButton) | Standard.GUI.Gtk |
+| [addCheckBox](#Standard-GUI-Gtk-addCheckBox) | Standard.GUI.Gtk |
 | [addFunction](#Standard-GUI-Gtkdialog-addFunction) | Standard.GUI.Gtkdialog |
 | [addLabel](#Standard-GUI-Gtk-addLabel) | Standard.GUI.Gtk |
 | [addTextBox](#Standard-GUI-Gtk-addTextBox) | Standard.GUI.Gtk |
@@ -2931,6 +2999,7 @@ is not valid UTF-8.
 | [answerText](#Standard-GUI-Gtkdialog-answerText) | Standard.GUI.Gtkdialog |
 | [answerValue](#Standard-GUI-Gtkdialog-answerValue) | Standard.GUI.Gtkdialog |
 | [asSpan](#Standard-ByteString-asSpan) | Standard.ByteString |
+| [beginRow](#Standard-GUI-Gtk-beginRow) | Standard.GUI.Gtk |
 | [Bounded](#Standard-Bounded-Bounded) | Standard.Bounded |
 | [Box](#Standard-Box-Box) | Standard.Box |
 | [boxSwap](#Standard-Box-boxSwap) | Standard.Box |
@@ -2965,6 +3034,7 @@ is not valid UTF-8.
 | [Directory](#Standard-IO-Filesystem-Directory) | Standard.IO.Filesystem |
 | [discardInput](#Standard-IO-Serial-discardInput) | Standard.IO.Serial |
 | [encode](#Standard-Utf8-encode) | Standard.Utf8 |
+| [endRow](#Standard-GUI-Gtk-endRow) | Standard.GUI.Gtk |
 | [endsWith](#Standard-Text-endsWith) | Standard.Text |
 | [entryCount](#Standard-Table-entryCount) | Standard.Table |
 | [equal](#Standard-Order-equal) | Standard.Order |
@@ -3003,6 +3073,7 @@ is not valid UTF-8.
 | [insert](#Standard-Table-insert) | Standard.Table |
 | [insertBack](#Standard-Buffer-insertBack) | Standard.Buffer |
 | [insertFront](#Standard-Buffer-insertFront) | Standard.Buffer |
+| [isChecked](#Standard-GUI-Gtk-isChecked) | Standard.GUI.Gtk |
 | [isValid](#Standard-Utf8-isValid) | Standard.Utf8 |
 | [keyAt](#Standard-Table-keyAt) | Standard.Table |
 | [lastError](#Standard-IO-Filesystem-lastError) | Standard.IO.Filesystem |
@@ -3084,6 +3155,8 @@ is not valid UTF-8.
 | [sendText](#Standard-IO-Serial-sendText) | Standard.IO.Serial |
 | [SerialCapability](#Standard-IO-Serial-SerialCapability) | Standard.IO.Serial |
 | [SerialPort](#Standard-IO-Serial-SerialPort) | Standard.IO.Serial |
+| [setChecked](#Standard-GUI-Gtk-setChecked) | Standard.GUI.Gtk |
+| [setEnabled](#Standard-GUI-Gtk-setEnabled) | Standard.GUI.Gtk |
 | [setEnvironment](#Standard-Process-setEnvironment) | Standard.Process |
 | [setPermissions](#Standard-IO-Filesystem-setPermissions) | Standard.IO.Filesystem |
 | [setText](#Standard-GUI-Gtk-setText) | Standard.GUI.Gtk |

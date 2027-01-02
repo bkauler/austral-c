@@ -1,4 +1,4 @@
--- A window with a button, a text box and a timer, made with Standard.GUI.Gtk.
+-- A window with buttons, a checkbox, a text box and a timer, made with Standard.GUI.Gtk.
 -- From the top of the repository:
 --
 --     S=standard/src
@@ -27,6 +27,11 @@ import Standard.GUI.Gtk (
     addLabel,
     addButton,
     addTextBox,
+    addCheckBox,
+    isChecked,
+    setEnabled,
+    beginRow,
+    endRow,
     setText,
     textOf,
     startTimer,
@@ -38,11 +43,15 @@ import Standard.GUI.Gtk (
 generic [R: Region]
 function show(gui: &![GuiCapability, R]): Unit
     let greeting: Widget := addLabel(&~gui, "What is your name?")
+    let box: Widget := addCheckBox(&~gui, "Tick to type a name")
     let name: Widget := addTextBox(&~gui, "Fred")
+    setEnabled(&~gui, name, false)
     let greet: Widget := addButton(&~gui, "Greet me")
     let clock: Widget := addLabel(&~gui, "tick")
+    beginRow(&~gui)
     let stop: Widget := addButton(&~gui, "Stop the clock")
     let quit: Widget := addButton(&~gui, "Quit")
+    endRow(&~gui)
     let timer: Timer := startTimer(&~gui, 1000)
 
     -- The program's state is just ordinary variables.
@@ -56,6 +65,9 @@ function show(gui: &![GuiCapability, R]): Unit
                     printLn(asSpan(&text))
                     let shown: Bool := setText(&~gui, greeting, asSpan(&text))
                     destroyByteString(text)
+                else if widget.number = box.number then
+                    let wanted: Bool := isChecked(&~gui, box)
+                    setEnabled(&~gui, name, wanted)
                 else if widget.number = stop.number then
                     stopTimer(&~gui, timer)
                 else if widget.number = quit.number then

@@ -21,7 +21,7 @@ Permission to use the screen.
 type GuiCapability: Linear
 
 """
-A label, button or text box in the window.
+A label, button, checkbox or text box in the window.
 """
 record Widget: Free
     number: Int32
@@ -58,7 +58,8 @@ function releaseGui(gui: GuiCapability): Unit
 
 """
 Make the window. False if there is no display, or there is already a window.
-Widgets are stacked from the top in the order you add them.
+Widgets are stacked from the top in the order you add them, except inside a
+row.
 """
 generic [R: Region, T: Region]
 function openWindow(gui: &![GuiCapability, R], title: Span[Nat8, T], width: Int32, height: Int32): Bool
@@ -82,7 +83,43 @@ generic [R: Region, T: Region]
 function addTextBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
 
 """
-Change the words of a label, button or text box. False if it has gone.
+Add a checkbox, not ticked. Ticking or unticking it gives a Clicked event.
+"""
+generic [R: Region, T: Region]
+function addCheckBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+
+"""
+Is a checkbox ticked? False for other widgets.
+"""
+generic [R: Region]
+function isChecked(gui: &![GuiCapability, R], widget: Widget): Bool
+
+"""
+Tick or untick a checkbox. This does not give an event.
+"""
+generic [R: Region]
+function setChecked(gui: &![GuiCapability, R], widget: Widget, checked: Bool): Unit
+
+"""
+A disabled widget is greyed out and does not respond.
+"""
+generic [R: Region]
+function setEnabled(gui: &![GuiCapability, R], widget: Widget, enabled: Bool): Unit
+
+"""
+Widgets added from now until endRow go side by side. Rows cannot be nested.
+"""
+generic [R: Region]
+function beginRow(gui: &![GuiCapability, R]): Unit
+
+"""
+Finish a row.
+"""
+generic [R: Region]
+function endRow(gui: &![GuiCapability, R]): Unit
+
+"""
+Change the words of a label, button, checkbox or text box. False if it has gone.
 """
 generic [R: Region, T: Region]
 function setText(gui: &![GuiCapability, R], widget: Widget, text: Span[Nat8, T]): Bool

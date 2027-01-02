@@ -61,6 +61,48 @@ function addTextBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
 end addTextBox
 
 generic [R: Region, T: Region]
+function addCheckBox(gui: &![GuiCapability, R], text: Span[Nat8, T]): Widget
+    return Widget(number => c_add(4, text, spanLength(text)))
+end addCheckBox
+
+generic [R: Region]
+function isChecked(gui: &![GuiCapability, R], widget: Widget): Bool
+    return c_checked(widget.number) = 1
+end isChecked
+
+generic [R: Region]
+function setChecked(gui: &![GuiCapability, R], widget: Widget, checked: Bool): Unit
+    var flag: Int32 := 0
+    if checked then
+        flag := 1
+    end if
+    let done: Int32 := c_setChecked(widget.number, flag)
+    return nil
+end setChecked
+
+generic [R: Region]
+function setEnabled(gui: &![GuiCapability, R], widget: Widget, enabled: Bool): Unit
+    var flag: Int32 := 0
+    if enabled then
+        flag := 1
+    end if
+    let done: Int32 := c_setEnabled(widget.number, flag)
+    return nil
+end setEnabled
+
+generic [R: Region]
+function beginRow(gui: &![GuiCapability, R]): Unit
+    let done: Int32 := c_row(1)
+    return nil
+end beginRow
+
+generic [R: Region]
+function endRow(gui: &![GuiCapability, R]): Unit
+    let done: Int32 := c_row(0)
+    return nil
+end endRow
+
+generic [R: Region, T: Region]
 function setText(gui: &![GuiCapability, R], widget: Widget, text: Span[Nat8, T]): Bool
     return c_setText(widget.number, text, spanLength(text)) = 1
 end setText
@@ -145,3 +187,19 @@ end c_wait
 pragma Foreign_Import(External_Name => "au_os_gtk_close")
 function c_close(): Int32
 end c_close
+
+pragma Foreign_Import(External_Name => "au_os_gtk_row")
+function c_row(begin: Int32): Int32
+end c_row
+
+pragma Foreign_Import(External_Name => "au_os_gtk_checked")
+function c_checked(number: Int32): Int32
+end c_checked
+
+pragma Foreign_Import(External_Name => "au_os_gtk_set_checked")
+function c_setChecked(number: Int32, checked: Int32): Int32
+end c_setChecked
+
+pragma Foreign_Import(External_Name => "au_os_gtk_set_enabled")
+function c_setEnabled(number: Int32, enabled: Int32): Int32
+end c_setEnabled
