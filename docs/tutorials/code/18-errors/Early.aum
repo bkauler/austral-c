@@ -14,10 +14,10 @@ function enter(age: Int32): Unit
     if age < 15 then
         printLn("Too young for this film.")
         handIn(ticket)
-    else
-        printLn("Enjoy the film.")
-        handIn(ticket)
+        return nil
     end if
+    printLn("Enjoy the film.")
+    handIn(ticket)
     return nil
 end enter
 

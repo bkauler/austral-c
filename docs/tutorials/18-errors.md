@@ -26,7 +26,7 @@ trouble, and each has its own answer:
 **Every path through a function must use up every linear value it holds.** An
 error is just another path.
 
-## 3. Check first, or use if and else
+## 3. Leaving early
 
 Here a ticket must be handed in whether or not the visitor is old enough. Save
 this as `Early.aum`:
@@ -49,10 +49,10 @@ function enter(age: Int32): Unit
     if age < 15 then
         printLn("Too young for this film.")
         handIn(ticket)
-    else
-        printLn("Enjoy the film.")
-        handIn(ticket)
+        return nil
     end if
+    printLn("Enjoy the film.")
+    handIn(ticket)
     return nil
 end enter
 
@@ -73,26 +73,18 @@ Output:
     Enjoy the film.
     Handed in ticket for seat 12
 
-Both branches hand in the ticket. Delete the first `handIn(ticket)`:
+There are two ways through `enter`, and each hands in the ticket once. Delete
+the first `handIn(ticket)`:
+
+    `ticket` is not consumed before this return.
+
+Every `return` is checked in this way. A branch which ends in `return` or
+`abort` need not match the others, because the code below never follows it. A
+branch which carries on must match: take out the first `return nil`, and you get
 
     `ticket` is used inconsistently between branches.
 
-In other languages you might write `return nil` inside the first branch and
-leave out the `else`. austral-c refuses that while a linear value is still in
-use:
-
-```ada
-    if age < 15 then
-        handIn(ticket)
-        return nil
-    end if
-    handIn(ticket)
-```
-
-It gives the same message.
-
-So either use `else`, or do your checks **before** you create the linear value.
-A `return` at that point is no trouble, because there is nothing to use up yet.
+because a young visitor's ticket would be handed in twice.
 
 ## 4. Returning the problem
 

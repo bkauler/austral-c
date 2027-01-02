@@ -448,5 +448,21 @@ if "$bin" compile "$tmp/Stop.aum" --entrypoint=Stop:main --output="$tmp/stop" &&
 else fail=$((fail + 1)); echo "failed: output lost on abort"; fi
 report abort $pass $fail
 
+# A branch which returns need not match the others, but must leave nothing.
+pass=0 fail=0
+early() {
+    printf 'record T: Linear\n n: Int32\n end\nfunction drop(t: T): Unit\n let { n: Int32 } := t\n return nil\n end\nfunction f(x: Int32): Unit\n let t: T := T(n => x)\n%b return nil\n end\nfunction main(): ExitCode\n f(1)\n return ExitSuccess()\n end\n' "$1" >"$tmp/Early.aum"
+    "$bin" check "$tmp/Early.aum" >/dev/null 2>&1
+}
+if early ' if x > 0 then\n  drop(t)\n  return nil\n end if\n drop(t)\n'; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "failed: early return"; fi
+for body in ' if x > 0 then\n  return nil\n end if\n drop(t)\n' \
+        ' if x > 0 then\n  drop(t)\n  return nil\n end if\n' \
+        ' if x > 0 then\n  drop(t)\n end if\n drop(t)\n' \
+        ' while x > 0 do\n  if x > 1 then\n   break\n  else\n   drop(t)\n   return nil\n  end if\n end while\n'; do
+    if early "$body"; then fail=$((fail + 1)); echo "accepted: $body"; else pass=$((pass + 1)); fi
+done
+report early-return $pass $fail
+
 rm -rf "$tmp"
 exit $status

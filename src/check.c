@@ -957,9 +957,10 @@ static int leaves(const Node *n) {
     return 0;
 }
 
-/* A branch which ends in `break` or `continue` does not go on to what follows,
- * so it need not agree with the other branches; the jump is checked by itself. */
-static int jumps_away(const Node *n) { return leaves(n) & 2; }
+/* A branch which ends in `return`, `abort`, `break` or `continue` does not go on
+ * to what follows, so it need not agree with the other branches. Each of these
+ * checks for itself that nothing is left behind. */
+static int jumps_away(const Node *n) { return leaves(n) != 0; }
 
 /* A `break` or `continue` must not skip past what has to be done. */
 static void jump(Ctx *c, const Node *n) {

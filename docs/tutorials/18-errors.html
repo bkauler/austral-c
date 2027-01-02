@@ -120,7 +120,7 @@ trouble, and each has its own answer:</p>
 <h2>2. The rule to remember</h2>
 <p><strong>Every path through a function must use up every linear value it holds.</strong> An
 error is just another path.</p>
-<h2>3. Check first, or use if and else</h2>
+<h2>3. Leaving early</h2>
 <p>Here a ticket must be handed in whether or not the visitor is old enough. Save
 this as <code>Early.aum</code>:</p>
 <!-- file: Early.aum -->
@@ -140,10 +140,10 @@ this as <code>Early.aum</code>:</p>
     <span class="k">if</span> <span class="n">age</span> <span class="o">&lt;</span> <span class="m">15</span> <span class="k">then</span>
         <span class="nf">printLn</span><span class="p">(</span><span class="s">"Too young for this film."</span><span class="p">)</span>
         <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
-    <span class="k">else</span>
-        <span class="nf">printLn</span><span class="p">(</span><span class="s">"Enjoy the film."</span><span class="p">)</span>
-        <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
+        <span class="k">return</span> <span class="k">nil</span>
     <span class="k">end</span> <span class="k">if</span>
+    <span class="nf">printLn</span><span class="p">(</span><span class="s">"Enjoy the film."</span><span class="p">)</span>
+    <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
     <span class="k">return</span> <span class="k">nil</span>
 <span class="k">end</span> <span class="n">enter</span>
 
@@ -163,22 +163,16 @@ Handed in ticket for seat 12
 Enjoy the film.
 Handed in ticket for seat 12
 </code></pre>
-<p>Both branches hand in the ticket. Delete the first <code>handIn(ticket)</code>:</p>
+<p>There are two ways through <code>enter</code>, and each hands in the ticket once. Delete
+the first <code>handIn(ticket)</code>:</p>
+<pre><code>`ticket` is not consumed before this return.
+</code></pre>
+<p>Every <code>return</code> is checked in this way. A branch which ends in <code>return</code> or
+<code>abort</code> need not match the others, because the code below never follows it. A
+branch which carries on must match: take out the first <code>return nil</code>, and you get</p>
 <pre><code>`ticket` is used inconsistently between branches.
 </code></pre>
-<p>In other languages you might write <code>return nil</code> inside the first branch and
-leave out the <code>else</code>. austral-c refuses that while a linear value is still in
-use:</p>
-<div class="code"><pre><span></span>    <span class="k">if</span> <span class="n">age</span> <span class="o">&lt;</span> <span class="m">15</span> <span class="k">then</span>
-        <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">nil</span>
-    <span class="k">end</span> <span class="k">if</span>
-    <span class="nf">handIn</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
-</pre></div>
-
-<p>It gives the same message.</p>
-<p>So either use <code>else</code>, or do your checks <strong>before</strong> you create the linear value.
-A <code>return</code> at that point is no trouble, because there is nothing to use up yet.</p>
+<p>because a young visitor's ticket would be handed in twice.</p>
 <h2>4. Returning the problem</h2>
 <p>This is the most common shape. The function returns <code>Either</code>: a reason in
 <code>Left</code>, or the thing you asked for in <code>Right</code>. Save this as <code>Buy.aum</code>:</p>

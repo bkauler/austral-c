@@ -328,9 +328,9 @@ stands:
    loop began: if it was consumed since, it must have been given a new value,
    and if it had already been consumed, it must not have one.
 
-A branch of an `if` or `case` which ends in `break` or `continue` does not go on
-to the code after it, so it need not consume the same variables as the other
-branches.
+A branch of an `if` or `case` which ends in `break`, `continue`, `return` or a
+call to `abort` does not go on to the code after it, so it need not consume the
+same variables as the other branches.
 
 A loop containing a `break` or `continue` which applies to it does not count as
 a `return` at the end of a function.

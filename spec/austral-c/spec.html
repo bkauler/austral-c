@@ -3865,9 +3865,9 @@ given a new value, and if it had already been consumed, it must not have
 one.</p></li>
 </ol>
 <p>A branch of an <code>if</code> or <code>case</code> which ends in
-<code>break</code> or <code>continue</code> does not go on to the code
-after it, so it need not consume the same variables as the other
-branches.</p>
+<code>break</code>, <code>continue</code>, <code>return</code> or a call
+to <code>abort</code> does not go on to the code after it, so it need
+not consume the same variables as the other branches.</p>
 <p>A loop containing a <code>break</code> or <code>continue</code> which
 applies to it does not count as a <code>return</code> at the end of a
 function.</p>
