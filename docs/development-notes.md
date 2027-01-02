@@ -5,7 +5,7 @@ for anyone else who joins.
 
 ## How we work
 
-- The assistant sends numbered `git format-patch` files (next: 0054). Apply with
+- The assistant sends numbered `git format-patch` files (next: 0055). Apply with
   `git am 00NN-Name.patch`, then `make` if the compiler changed, then push.
 - Keep each step small, and deliver something to push as soon as it works.
 - Prefer pure Austral to C, except where the operating system needs C.
@@ -38,10 +38,15 @@ tracked files.
 - Linear types alone do not prevent data races. A free value such as a `Span`
   can point at memory owned elsewhere, and nothing marks a value as unsafe to
   give to another thread.
-- It is not yet known whether the compiler can stay unchanged: a thread needs a
-  function and its data passed to `pthread_create`, and a generic function with
-  borrowed state cannot be passed as a value.
-- dietlibc and older glibc need `-lpthread`.
+- A thread can be started and joined with no compiler change: import
+  `pthread_create` with the thread function typed as `Fn[Pointer[T],
+  Pointer[T]]`. Tried on x86-64 with glibc (gcc, clang), musl and dietlibc.
+- dietlibc 0.34 (Debian) needs `-lpthread`, and a program which starts a thread
+  crashes at normal exit, even in plain C. Calling `fflush(0)` then `_exit()`
+  avoids it. The compiler would have to do this.
+- `pthread_t` is `int` in dietlibc, so a library should use a C helper which
+  includes `pthread.h` instead of assuming its size.
+- A generic function with borrowed state cannot be passed as a value.
 - All GTK calls must come from one thread. A GUI timer needs no threads.
 
 ## On hold
