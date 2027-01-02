@@ -1,0 +1,139 @@
+-- A window which stays alive while a thread does slow work.
+-- From the top of the repository:
+--
+--     S=standard/src
+--     ./austral-c compile $S/Buffer.aui,$S/Buffer.aum \
+--         $S/ByteString.aui,$S/ByteString.aum \
+--         $S/StringBuilder.aui,$S/StringBuilder.aum \
+--         $S/Text.aui,$S/Text.aum \
+--         $S/GUI/Gtk.aui,$S/GUI/Gtk.aum \
+--         $S/Thread.aui,$S/Thread.aum \
+--         examples/gui-threads/Progress.aum --entrypoint=Progress:main --output=progress
+--     ./progress
+pragma Unsafe_Module
+
+import Standard.ByteString (
+    ByteString,
+    asSpan,
+    destroyByteString
+)
+import Standard.Text (
+    formatInt
+)
+import Standard.GUI.Gtk (
+    GuiCapability,
+    Widget,
+    Timer,
+    Event,
+    Clicked,
+    Ticked,
+    Closed,
+    acquireGui,
+    releaseGui,
+    openWindow,
+    addLabel,
+    addButton,
+    setEnabled,
+    setText,
+    startTimer,
+    nextEvent,
+    closeWindow
+)
+import Standard.Thread (
+    Thread,
+    Mutex,
+    start,
+    join,
+    makeMutex,
+    update,
+    get,
+    destroyMutex
+)
+
+-- Wait for a number of millionths of a second. This is the C function.
+pragma Foreign_Import(External_Name => "usleep")
+function usleep(microseconds: Nat32): Int32
+end usleep
+
+-- What the window and the worker thread share.
+record State: Free
+    done: Int64
+    stop: Bool
+end State
+
+function oneMore(state: State): State
+    let { done: Int64, stop: Bool } := state
+    return State(done => done + 1, stop => stop)
+end oneMore
+
+function askToStop(state: State): State
+    let { done: Int64, stop: Bool } := state
+    return State(done => done, stop => true)
+end askToStop
+
+-- The slow work: 100 steps of a tenth of a second. It makes no GTK calls.
+generic [R: Region]
+function work(shared: &[Mutex[State], R]): Unit
+    var running: Bool := true
+    while running do
+        let { done: Int64, stop: Bool } := get(shared)
+        if stop or (done >= 100) then
+            running := false
+        else
+            let slept: Int32 := usleep(100000)
+            update(shared, oneMore)
+        end if
+    end while
+    return nil
+end work
+
+generic [R: Region, S: Region]
+function watch(gui: &![GuiCapability, R], shared: &[Mutex[State], S]): Unit
+    let label: Widget := addLabel(&~gui, "Starting")
+    let stopButton: Widget := addButton(&~gui, "Stop")
+    let timer: Timer := startTimer(&~gui, 200)
+    var running: Bool := true
+    while running do
+        case nextEvent(&~gui) of
+            when Clicked(widget: Widget) do
+                if widget.number = stopButton.number then
+                    update(shared, askToStop)
+                    setEnabled(&~gui, stopButton, false)
+                end if
+            when Ticked(timer as which: Timer) do
+                let { done: Int64, stop: Bool } := get(shared)
+                let text: ByteString := formatInt(done)
+                let shown: Bool := setText(&~gui, label, asSpan(&text))
+                destroyByteString(text)
+            when Closed do
+                running := false
+        end case
+    end while
+    -- The window has gone, so tell the worker not to carry on.
+    update(shared, askToStop)
+    return nil
+end watch
+
+function main(root: RootCapability): ExitCode
+    var myRoot: RootCapability := root
+    var gui: GuiCapability := acquireGui(&!myRoot)
+    if openWindow(&!gui, "Threads", 250, 100) then
+        let mutex: Mutex[State] := makeMutex(State(done => 0, stop => false))
+        borrow shared: &[Mutex[State], R] := &mutex do
+            let action: Fn[&[Mutex[State], R], Unit] := work
+            let worker: Thread[&[Mutex[State], R], Unit] := start(action, shared)
+            watch(&!gui, shared)
+            join(worker)
+            let { done: Int64, stop: Bool } := get(shared)
+            print("Steps done: ")
+            printLn(done)
+        end borrow
+        let last: State := destroyMutex(mutex)
+        closeWindow(&!gui)
+    else
+        printLn("There is no display.")
+    end if
+    releaseGui(gui)
+    surrenderRoot(myRoot)
+    return ExitSuccess()
+end main
