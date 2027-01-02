@@ -9,7 +9,7 @@ style="position:relative;width:892px;height:1262px;">
 **Linear  types**:  linear  types  allow  resources  to  be  
 handled  in  a  provably-safe  manner.  Memory  can  be  
 managed  safely  and  without  runtime  overhead,  
-avoiding  double  free(),  use-after-free  errors,  and
+avoiding  double  free(),  use-after-free  errors,  and 
 double  fetch  errors.  Other  resources  like  ﬁle  or  
 database handles can also be handled safely.
 
@@ -29,10 +29,10 @@ are distinct operations for trap-on-overﬂow arithmetic
 and modular arithmetic, as in Ada.
 
 **Algebraic Data Types**: algebraic data types, as in ML  
-or Haskell, with exhaustiveness checking.
-
+or Haskell, with exhaustiveness checking. 
 
 <br>
+
 ### Anti-features:
 
 
@@ -48,14 +48,14 @@ No reﬂection.
 No Java-style @Annotations.
 No type inference, type information ﬂows in one  direction.  
 No uninitialized variables.  
-No pre/post increment/decrement (x++ in C).
+No pre/post increment/decrement (x++ in C). 
 No ﬁrst-class async.  
 No function overloading (except through typeclasses,  
     where it is bounded).  
 No arithmetic precedence.  
-No variable shadowing.
+No variable shadowing. 
 
 <br><br>
-**Based on https://austral-lang.org/features by Fernando Borretti**
+**Based on https://austral-lang.org/features by Fernando Borretti** 
 
 </div>
